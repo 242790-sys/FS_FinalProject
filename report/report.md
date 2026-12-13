@@ -147,13 +147,21 @@ Sonder uses a three-tier architecture with an extra AI microservice. The React s
 
 # 6. Data Flow Diagrams
 
+![Context-level DFD](diagrams/04-dfd-context.png)
+
+
 **Context level:** external entities Reader, Writer, Editor, Admin and AI Service exchange data with the Sonder system (credentials, articles, reviews, comments, search queries, suggestions, analytics).
+
+![Level 1 DFD](diagrams/05-dfd-level1.png)
 
 **Level 1 processes:** 1 Authenticate (D1 Users); 2 Manage articles (D2 Articles/Versions); 3 Editorial workflow (D2, D3 Reviews); 4 Comments & likes (D4); 5 Notifications (D5); 6 Search & discovery (D2); 7 AI suggestion (D6 AI suggestions, AI Service); 8 Analytics (D8 Views); 9 Administration (D1, D7 Activity logs).
 
 # 7. Database Design
 
 ## 7.1 Entities and Relationships
+
+![Entity relationship diagram](diagrams/03-erd.png)
+
 Main tables: `users`, `articles`, `article_versions`, `article_reviews`, `categories`, `tags`, `article_tags`, `comments`, `article_likes`, `notifications`, `ai_suggestions`, `activity_logs`, `article_views`.
 
 - A user writes many articles (1:N); an article belongs to one category (N:1).
@@ -162,6 +170,9 @@ Main tables: `users`, `articles`, `article_versions`, `article_reviews`, `catego
 - A user receives many notifications; activity logs reference the acting user.
 
 ## 7.2 Constraints and Keys
+
+![Database schema](diagrams/06-database-schema.png)
+
 UUID primary keys; foreign keys with `ON DELETE` rules; `CHECK` on status and role enums; `UNIQUE` on user email (citext), category/tag slugs and (article, user) likes; triggers block UPDATE/DELETE on `article_versions`, `article_reviews` and `activity_logs` (append-only); a GIN index on the article search vector; composite indexes for feeds, dashboards and the activity log.
 
 ## 7.3 Normalisation
@@ -187,6 +198,9 @@ Additional role screens (writer editor with the AI panel, version diff, review q
 
 # 9. Frontend Implementation
 
+![Frontend navigation and component structure](diagrams/07-frontend-navigation.png)
+
+
 - **Structure:** `src/pages` (per role), `src/components`, `src/api` (typed axios client per resource), `src/context` (Auth, Theme, Notifications), `src/hooks`, `src/routes`.
 - **Routing:** React Router with `ProtectedRoute` and `RoleRoute` wrappers; public, writer, editor, admin and account sections.
 - **State:** Context API for auth/theme/notifications; local state for forms; the access token is held in memory only.
@@ -198,6 +212,9 @@ Additional role screens (writer editor with the AI panel, version diff, review q
 
 # 10. Backend Implementation
 
+![Editorial workflow state machine](diagrams/10-workflow-state.png)
+
+
 - **Modules:** auth, users, articles, workflow, reviews, versions, categories, tags, comments, likes, notifications, uploads, search, ai, analytics, activity-log, health.
 - **Pipeline:** helmet → CORS → cookie-parser → ThrottlerGuard → JwtAuthGuard → RolesGuard → ValidationPipe (whitelist DTOs) → controller → service → TypeORM repository.
 - **Business logic:** `WorkflowService` holds a transition table; each transition runs in a transaction that updates the article, writes a review/version, logs activity and creates notifications.
@@ -206,6 +223,9 @@ Additional role screens (writer editor with the AI panel, version diff, review q
 - **Migrations and seeds:** TypeORM migrations; a seed script creates demo users, stories, comments and views.
 
 # 11. API Design and Documentation
+
+![API request flow](diagrams/08-api-flow.png)
+
 
 Base URL `/api/v1`. A complete Postman collection is in `docs/postman/` and a full endpoint reference in `report/api/api-reference.md`.
 
@@ -316,11 +336,16 @@ Errors: 400 validation, 401 unauthenticated, 403 forbidden, 404 not found, 409 i
 | Coverage at threshold | 436 / 445 suggestions kept |
 | Accuracy on kept suggestions | 99.5% |
 
+![AI component flow](diagrams/09-ai-flow.png)
+
 **15.6 Integration:** NestJS `AiClient` calls `/classify`, `/related`, `/reindex` and `/health` with an internal token; suggestions and acceptances are stored in `ai_suggestions` and shown on the admin AI-metrics page (acceptance and agreement rates by label). Published articles are reindexed automatically.
 
 **15.7 Limitations:** only five news categories; English only; TF-IDF does not capture meaning beyond word overlap. Future work: sentence-embedding models and retraining on platform data.
 
 # 16. Deployment and DevOps
+
+![Deployment and CI/CD](diagrams/11-deployment-cicd.png)
+
 - **Repository:** GitHub with `main` and `develop` branches and conventional commits.
 - **CI (GitHub Actions):** backend job (PostgreSQL service, lint, unit, e2e, build); frontend job (lint, test, build, artifact upload); AI-service job (pytest).
 - **Deployment architecture:** a reverse proxy serves the frontend build and forwards `/api` to the Node NestJS process; PostgreSQL and the uvicorn AI service run on the private network; uploads are stored on a persistent volume.
