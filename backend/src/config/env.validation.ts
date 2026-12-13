@@ -1,0 +1,46 @@
+import { DEFAULT_LOW_CONFIDENCE } from './configuration';
+import * as Joi from 'joi';
+import { DURATION_PATTERN } from './duration';
+
+/** Validates every environment variable the API reads. Unknown keys are allowed (OS env). */
+export const envValidationSchema = Joi.object({
+  NODE_ENV: Joi.string()
+    .valid('development', 'production', 'test')
+    .default('development'),
+  PORT: Joi.number().port().default(3000),
+
+  DATABASE_URL: Joi.string()
+    .uri({ scheme: ['postgres', 'postgresql'] })
+    .required(),
+  DATABASE_URL_TEST: Joi.string()
+    .uri({ scheme: ['postgres', 'postgresql'] })
+    .optional(),
+
+  JWT_ACCESS_SECRET: Joi.string().min(32).required(),
+  JWT_ACCESS_TTL: Joi.string().pattern(DURATION_PATTERN).default('15m'),
+  JWT_REFRESH_SECRET: Joi.string().min(32).required(),
+  JWT_REFRESH_TTL: Joi.string().pattern(DURATION_PATTERN).default('7d'),
+
+  CORS_ORIGIN: Joi.string().default('http://localhost:5173'),
+  // 'false' (default), 'true', a hop count (e.g. 1) or a comma list of trusted subnets.
+  TRUST_PROXY: Joi.string().allow('').optional(),
+
+  UPLOAD_DIR: Joi.string().default('./uploads'),
+  UPLOAD_MAX_BYTES: Joi.number().integer().positive().default(5_242_880),
+
+  AI_SERVICE_URL: Joi.string().uri().default('http://localhost:8000'),
+  AI_TIMEOUT_MS: Joi.number().integer().positive().default(3000),
+  AI_SERVICE_TOKEN: Joi.string().allow('').optional(),
+  AI_LOW_CONFIDENCE: Joi.number().min(0).max(1).default(DEFAULT_LOW_CONFIDENCE),
+  AI_REINDEX_ON_START: Joi.string().valid('true', 'false', '').optional(),
+
+  SEED_PASSWORD: Joi.string().optional(),
+
+  THROTTLE_GLOBAL_LIMIT: Joi.number().integer().positive().default(100),
+  THROTTLE_LOGIN_LIMIT: Joi.number().integer().positive().default(10),
+  THROTTLE_REGISTER_LIMIT: Joi.number().integer().positive().default(5),
+  THROTTLE_COMMENT_LIMIT: Joi.number().integer().positive().optional(),
+  THROTTLE_VIEW_LIMIT: Joi.number().integer().positive().optional(),
+
+  ANALYTICS_CACHE_TTL_MS: Joi.number().integer().min(0).default(60_000),
+});
