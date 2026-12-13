@@ -1,0 +1,240 @@
+@import './tokens.css';
+@import './table.css';
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  min-width: 320px;
+  background: var(--canvas);
+  color: var(--text);
+  font-family: var(--font-sans);
+  font-size: var(--text-body);
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1,
+h2,
+h3,
+p {
+  margin: 0;
+}
+
+h1 {
+  font-size: var(--text-page-title);
+  line-height: 1.2;
+  font-weight: 700;
+}
+
+h2 {
+  font-size: 1.25rem;
+  line-height: 1.3;
+  font-weight: 700;
+}
+
+a {
+  color: inherit;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+
+img,
+svg {
+  display: block;
+  max-width: 100%;
+}
+
+/* Icons keep their size in squeezed flex rows (badges, buttons, table cells). */
+svg.lucide {
+  flex-shrink: 0;
+}
+
+/* Visible 2px focus ring on every interactive element (docs/07 §7). */
+:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+.on-rail {
+  --focus-ring: var(--accent);
+}
+
+.visually-hidden {
+  position: absolute !important;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.skip-link {
+  position: absolute;
+  left: var(--space-2);
+  top: -100px;
+  z-index: 100;
+  padding: var(--space-1) var(--space-2);
+  background: var(--accent);
+  color: var(--on-accent);
+  border-radius: var(--radius-control);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.skip-link:focus {
+  top: var(--space-1);
+}
+
+.muted {
+  color: var(--text-muted);
+}
+
+.page {
+  max-width: 960px;
+  margin: 0 auto;
+  padding: var(--space-4);
+}
+
+.page-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--space-2);
+  padding-bottom: var(--space-3);
+  border-bottom: 1px solid var(--border);
+  margin-bottom: var(--space-3);
+}
+
+.page-header p {
+  color: var(--text-muted);
+  margin-top: var(--space-1);
+}
+
+@media (max-width: 767px) {
+  .page {
+    padding: var(--space-3) var(--space-2);
+  }
+
+  /* Touch targets: at least 44px tall on phones (WCAG 2.5.5 / Apple HIG). The :root prefix
+     outranks the component files, which load after this sheet. */
+  :root .btn,
+  :root .btn-sm,
+  :root .tab-link,
+  :root .input,
+  :root .tag-link,
+  :root .page-btn,
+  :root .pagination-size .input,
+  :root .logo {
+    min-height: 44px;
+  }
+
+  :root .logo {
+    display: inline-flex;
+    align-items: center;
+  }
+
+  :root .rte-tool {
+    min-width: 44px;
+    min-height: 44px;
+  }
+
+  :root .btn-ghost,
+  :root .topbar-write,
+  :root .avatar-button {
+    width: 44px;
+    min-width: 44px;
+  }
+
+  :root .page-btn {
+    min-width: 44px;
+  }
+
+  :root .avatar-button {
+    height: 44px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+.title-icon {
+  display: inline;
+  vertical-align: -3px;
+  margin-right: var(--space-1);
+}
+
+.form-section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  max-width: 560px;
+  padding-bottom: var(--space-4);
+}
+
+.form-section + .form-section {
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--border);
+}
+
+.form-section h2 + p {
+  color: var(--text-muted);
+  margin-top: calc(var(--space-1) * -1);
+}
+
+.form-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+}
+
+.readonly-list {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 4px var(--space-2);
+  margin: 0;
+  font-size: var(--text-label);
+}
+
+.readonly-list dt {
+  color: var(--text-muted);
+}
+
+.readonly-list dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.page-header .page-kicker {
+  margin: 0 0 4px;
+  font-size: var(--text-label);
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}

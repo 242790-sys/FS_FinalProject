@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256">
+
+
+      <circle cx="128" cy="128" r="119" fill="#17351F"/>
+      <text x="128" y="155" text-anchor="middle" fill="#F6F2E9" font-family="Georgia, Times New Roman, serif" font-size="112" font-style="italic">S</text>
+      
+    <g transform="translate(122 30) scale(0.57)">
+      <path d="M8 92 C24 70 39 48 58 23 C72 5 91 -2 108 2 C105 20 98 37 82 52 C61 72 34 86 8 92 Z" fill="#B9CBAE"/>
+      <path d="M15 87 C39 62 62 36 96 9" fill="none" stroke="#F6F2E9" stroke-width="2.8" stroke-linecap="round"/>
+      <path d="M39 64 C34 51 31 40 31 30 M55 49 C54 37 54 26 58 17 M69 36 C74 29 81 22 89 17" fill="none" stroke="#F6F2E9" stroke-width="2.2" stroke-linecap="round"/>
+      <path d="M8 92 L0 104" fill="none" stroke="#B9CBAE" stroke-width="3" stroke-linecap="round"/>
+    </g>
+    
+</svg>

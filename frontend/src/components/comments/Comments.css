@@ -1,0 +1,228 @@
+.comments {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  max-width: 70ch;
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--border);
+}
+
+.comments-heading {
+  font-size: 1.25rem;
+}
+
+.comments-note {
+  color: var(--text-muted);
+  font-size: var(--text-label);
+}
+
+.comments-more {
+  align-self: flex-start;
+}
+
+/* Divided list, no cards (DESIGN.md divider-first rule). */
+.comment-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.comment {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: var(--space-2) 0;
+  border-top: 1px solid var(--border);
+  min-width: 0;
+}
+
+.comment-list-top {
+  border-bottom: 1px solid var(--border);
+}
+
+.comment-replies {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  margin-top: 4px;
+  padding-left: var(--space-2);
+  border-left: 1px solid var(--border);
+}
+
+.comment-replies .comment {
+  padding: 12px 0;
+}
+
+.comment-replies .comment:first-child {
+  border-top: 0;
+  padding-top: 4px;
+}
+
+.comment-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  color: var(--text-muted);
+  font-size: var(--text-label);
+}
+
+.comment-author {
+  color: var(--text);
+  font-weight: 700;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+
+.comment-author:hover {
+  text-decoration: underline;
+}
+
+.comment-body {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.comment-body-hidden {
+  padding-left: 12px;
+  border-left: 2px solid var(--border);
+  color: var(--text-muted);
+}
+
+.comment-removed {
+  color: var(--text-muted);
+  font-style: italic;
+}
+
+.comment-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px var(--space-2);
+}
+
+.comment-action {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 32px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--text-muted);
+  font-size: var(--text-label);
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.comment-action:hover:not(:disabled),
+.comment-action[aria-expanded='true'] {
+  color: var(--text);
+}
+
+.comment-action:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
+.comment-composer {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.comment-input {
+  min-height: 88px;
+  resize: vertical;
+}
+
+.comment-composer-footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-1);
+}
+
+.comment-composer-actions {
+  display: flex;
+  gap: var(--space-1);
+  margin-left: auto;
+}
+
+.comment-count {
+  color: var(--text-muted);
+  font-size: 0.8125rem;
+}
+
+.comment-count[data-over] {
+  color: var(--danger);
+  font-weight: 700;
+}
+
+/* ── Like button ─────────────────────────────────────────────────────────── */
+
+.like-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1) var(--space-2);
+}
+
+.like-button[aria-pressed='true'] {
+  background: var(--accent);
+  color: var(--on-accent);
+  border-color: var(--on-accent);
+}
+
+.like-button[aria-pressed='true'] svg {
+  fill: currentColor;
+}
+
+.like-note {
+  color: var(--text-muted);
+  font-size: var(--text-label);
+}
+
+/* ── Editorial feedback thread (right rail) ──────────────────────────────── */
+
+.feedback-thread {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.feedback-thread .comment {
+  padding: 12px 0;
+}
+
+.on-rail .feedback-thread .comment,
+.right-rail .feedback-thread .comment {
+  border-top-color: var(--rail-divider);
+}
+
+.feedback-thread .comment:first-child {
+  border-top: 0;
+  padding-top: 0;
+}
+
+.right-rail .feedback-thread .comment-author,
+.on-rail .feedback-thread .comment-author,
+.right-rail .feedback-thread .comment-body,
+.on-rail .feedback-thread .comment-body {
+  color: var(--rail-text);
+}
+
+.right-rail .feedback-thread .comment-body,
+.on-rail .feedback-thread .comment-body {
+  font-size: var(--text-label);
+}
+
+.right-rail .feedback-thread .comment-replies,
+.on-rail .feedback-thread .comment-replies {
+  border-left-color: var(--rail-divider);
+}
+
+.right-rail .feedback-thread .field-label,
+.on-rail .feedback-thread .field-label {
+  color: var(--rail-text);
+}

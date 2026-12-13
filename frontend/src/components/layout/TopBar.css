@@ -1,0 +1,100 @@
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  height: var(--topbar-height);
+  padding: 0 var(--space-2);
+  background: var(--canvas);
+  border-bottom: 1px solid var(--border);
+}
+
+.topbar-start {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  flex: none;
+}
+
+.logo {
+  display: inline-flex;
+  border-radius: var(--radius-image);
+}
+
+.logo img {
+  height: 32px;
+  width: auto;
+}
+
+.topbar-search {
+  flex: 1 1 auto;
+  margin-left: var(--space-2);
+}
+
+.topbar-end {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  margin-left: auto;
+  flex: none;
+}
+
+.topbar-search-link {
+  display: none;
+}
+
+.topbar-rail-toggle {
+  display: none;
+}
+
+@media (min-width: 768px) and (max-width: 1279px) {
+  .topbar-rail-toggle {
+    display: inline-flex;
+  }
+}
+
+@media (max-width: 767px) {
+  .topbar {
+    gap: var(--space-1);
+    padding: 0 var(--space-1);
+  }
+
+  .topbar-search {
+    display: none;
+  }
+
+  .topbar-search-link {
+    display: inline-flex;
+  }
+
+  .topbar-end {
+    gap: 4px;
+  }
+
+  .topbar-write {
+    width: 40px;
+    padding: 0;
+  }
+
+  .topbar-write-label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+}
+
+@media (max-width: 400px) {
+  /* Log in + Get started must fit beside the 44px icon targets at 375px. */
+  .topbar-end .btn:not(.btn-ghost) {
+    padding: 0 10px;
+  }
+
+  .logo img {
+    height: 28px;
+  }
+}

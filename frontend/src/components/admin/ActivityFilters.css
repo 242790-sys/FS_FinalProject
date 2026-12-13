@@ -1,0 +1,172 @@
+/* Activity-log filters: actor combobox, action multi-select, chosen-filter chip. */
+
+.combo-box,
+.action-filter {
+  position: relative;
+}
+
+.combo-options {
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 0;
+  right: 0;
+  z-index: 20;
+  margin: 0;
+  padding: 4px;
+  list-style: none;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-input);
+  box-shadow: var(--shadow-popover);
+  max-height: 280px;
+  overflow-y: auto;
+}
+
+.combo-option {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-1);
+  min-height: 40px;
+  align-items: center;
+  padding: 6px 10px;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: var(--text-label);
+}
+
+.combo-option-sub {
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+
+.combo-option:hover,
+.combo-option[aria-selected='true'] {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+.combo-option:hover .combo-option-sub,
+.combo-option[aria-selected='true'] .combo-option-sub {
+  color: var(--on-accent);
+}
+
+.actor-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 40px;
+  max-width: 100%;
+  padding: 0 4px 0 12px;
+  border: 1px solid var(--on-accent);
+  border-radius: var(--radius-control);
+  background: var(--accent);
+  color: var(--on-accent);
+  font-size: var(--text-label);
+  font-weight: 700;
+}
+
+.actor-chip-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.actor-chip-remove {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+
+.actor-chip-remove:hover {
+  box-shadow: inset 0 0 0 1px var(--on-accent);
+}
+
+.select-button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-1);
+  text-align: left;
+  cursor: pointer;
+}
+
+.select-button span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.action-panel {
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 0;
+  z-index: 20;
+  width: min(320px, calc(100vw - 32px));
+  max-height: 360px;
+  overflow-y: auto;
+  padding: var(--space-1) var(--space-2);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-input);
+  box-shadow: var(--shadow-popover);
+}
+
+.action-group {
+  margin: 0;
+  padding: var(--space-1) 0;
+  border: 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.action-group legend {
+  padding: 0;
+  font-size: var(--text-label);
+  font-weight: 700;
+  color: var(--text-muted);
+}
+
+.action-option {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  min-height: 36px;
+  font-size: var(--text-label);
+  cursor: pointer;
+}
+
+.action-option input {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--rail);
+}
+
+.action-panel-footer {
+  position: sticky;
+  bottom: calc(var(--space-1) * -1);
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--space-1);
+  padding: var(--space-1) 0;
+  background: var(--surface);
+}
+
+@media (max-width: 767px) {
+  .combo-option,
+  .action-option,
+  .actor-chip {
+    min-height: 44px;
+  }
+
+  .actor-chip-remove {
+    width: 44px;
+    height: 44px;
+  }
+}

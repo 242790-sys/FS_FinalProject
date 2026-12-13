@@ -1,0 +1,53 @@
+.version-diff {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.diff-legend {
+  color: var(--text-muted);
+  font-size: var(--text-label);
+}
+
+.diff-none {
+  font-weight: 700;
+}
+
+.diff-field h3 {
+  margin: 0 0 var(--space-1);
+  font-size: var(--text-body);
+}
+
+.diff-field-state {
+  color: var(--text-muted);
+  font-weight: 400;
+  font-size: var(--text-label);
+}
+
+.diff-text {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  line-height: 1.6;
+  max-width: 70ch;
+}
+
+/* Not colour-only: underline for additions, strike-through for removals. */
+.diff-added {
+  color: var(--text);
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 3px;
+}
+
+.diff-removed {
+  color: var(--text-muted);
+  text-decoration: line-through;
+  text-decoration-thickness: 2px;
+}
+
+.diff-unchanged {
+  font-size: var(--text-label);
+}
+
+.diff-meta dd {
+  overflow-wrap: anywhere;
+}

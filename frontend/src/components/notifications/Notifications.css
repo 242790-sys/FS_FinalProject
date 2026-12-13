@@ -1,0 +1,217 @@
+.notification-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.notification-list > li + li {
+  border-top: 1px solid var(--border);
+}
+
+.notification-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  width: 100%;
+  padding: 12px var(--space-2);
+  border: 0;
+  background: transparent;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color var(--motion-fast) ease;
+}
+
+.notification-item:hover,
+.notification-item:focus-visible {
+  background: var(--canvas);
+}
+
+.notification-item:focus-visible {
+  outline-offset: -2px;
+}
+
+.notification-icon {
+  flex: none;
+  margin-top: 3px;
+  color: var(--text-muted);
+}
+
+.notification-item[data-unread] .notification-icon {
+  color: var(--text);
+}
+
+.notification-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.notification-title {
+  overflow-wrap: anywhere;
+  font-size: var(--text-label);
+  color: var(--text-muted);
+}
+
+.notification-item[data-unread] .notification-title {
+  color: var(--text);
+  font-weight: 700;
+}
+
+.notification-meta {
+  color: var(--text-muted);
+  font-size: 0.8125rem;
+}
+
+.notification-unread {
+  font-weight: 700;
+  color: var(--text);
+}
+
+.notification-dot {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  margin-right: 6px;
+  border-radius: 50%;
+  background: currentColor;
+  vertical-align: 1px;
+}
+
+/* ── Bell + popover (top bar) ─────────────────────────────────────────────── */
+
+.bell {
+  position: relative;
+}
+
+.bell-button {
+  position: relative;
+}
+
+.bell-count {
+  position: absolute;
+  top: 2px;
+  right: 0;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 4px;
+  border-radius: var(--radius-control);
+  background: var(--accent);
+  color: var(--on-accent);
+  border: 1px solid var(--on-accent);
+  font-size: 0.6875rem;
+  font-weight: 700;
+  line-height: 16px;
+  text-align: center;
+  pointer-events: none;
+}
+
+.notification-panel {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 8px);
+  z-index: 40;
+  display: flex;
+  flex-direction: column;
+  width: min(380px, calc(100vw - 32px));
+  max-height: min(520px, calc(100vh - var(--topbar-height) - 24px));
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-panel);
+  box-shadow: var(--shadow-popover);
+  animation: notification-panel-in var(--motion-fast) ease-out;
+}
+
+@keyframes notification-panel-in {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+}
+
+.notification-panel:focus {
+  outline: none;
+}
+
+.notification-panel-header,
+.notification-panel-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-1);
+  padding: 12px var(--space-2);
+}
+
+.notification-panel-header {
+  border-bottom: 1px solid var(--border);
+}
+
+.notification-panel-header h2 {
+  font-size: 1rem;
+}
+
+.notification-panel-body {
+  overflow-y: auto;
+  flex: 1 1 auto;
+}
+
+.notification-panel-footer {
+  border-top: 1px solid var(--border);
+  justify-content: center;
+}
+
+.notification-panel-status {
+  padding: var(--space-2);
+  color: var(--text-muted);
+  font-size: var(--text-label);
+}
+
+.notification-panel .form-error {
+  margin: var(--space-2);
+}
+
+.link-button {
+  padding: 4px 0;
+  border: 0;
+  background: transparent;
+  font-size: var(--text-label);
+  font-weight: 700;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.link-button:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
+/* ── /notifications page ──────────────────────────────────────────────────── */
+
+.notifications-page .notification-list {
+  border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+  margin-bottom: var(--space-3);
+}
+
+.notifications-page .notification-item {
+  padding-left: 0;
+  padding-right: 0;
+}
+
+.notifications-page .notification-item:hover,
+.notifications-page .notification-item:focus-visible {
+  background: var(--surface);
+}
+
+.notifications-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  margin-bottom: var(--space-2);
+}
+
+.notifications-toolbar .tab-nav {
+  margin: 0;
+}

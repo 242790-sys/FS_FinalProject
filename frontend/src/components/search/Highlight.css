@@ -1,0 +1,11 @@
+/* Matches: weight + underline + a neutral tint, so they don't depend on colour alone. */
+.search-mark {
+  background: var(--mark-bg);
+  color: var(--text);
+  font-weight: 700;
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 2px;
+  border-radius: 2px;
+  padding: 0 1px;
+}

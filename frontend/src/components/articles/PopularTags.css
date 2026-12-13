@@ -1,0 +1,34 @@
+.rail-section ul.tag-links,
+ul.tag-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tag-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 32px;
+  padding: 0 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-control);
+  font-size: var(--text-label);
+  text-decoration: none;
+  color: var(--text);
+}
+
+.tag-link:hover {
+  background: var(--surface);
+}
+
+.on-rail .tag-link {
+  border-color: var(--rail-divider);
+  color: var(--rail-text);
+}
+
+.on-rail .tag-link:hover {
+  background: var(--rail-divider);
+}

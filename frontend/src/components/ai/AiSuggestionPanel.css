@@ -1,0 +1,133 @@
+/* AI suggestion panel: sits on the green right rail (docs/07 §4.2). */
+.ai-panel .ai-help,
+.ai-panel .ai-note {
+  margin-top: var(--space-1);
+}
+
+.ai-panel .ai-note {
+  font-size: 0.8125rem;
+}
+
+.ai-panel .ai-notice {
+  margin-top: var(--space-1);
+  color: var(--rail-text);
+}
+
+.ai-result {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.ai-category {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-1);
+}
+
+.ai-panel .ai-category-line,
+.ai-panel .ai-low {
+  color: var(--rail-text);
+  overflow-wrap: anywhere;
+}
+
+.ai-panel .ai-in-use {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--rail-text);
+}
+
+/* Small text buttons for alternatives: underlined, never colour alone. */
+.ai-text-button {
+  padding: 2px 0;
+  border: 0;
+  background: transparent;
+  color: var(--rail-text);
+  font: inherit;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  cursor: pointer;
+}
+
+.ai-text-button[aria-pressed='true'] {
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.ai-text-button:disabled {
+  color: var(--rail-text-muted);
+  text-decoration: line-through;
+  cursor: not-allowed;
+}
+
+.ai-subheading {
+  margin-bottom: 6px;
+  font-size: var(--text-label);
+  font-weight: 700;
+}
+
+.ai-panel .ai-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 0;
+  list-style: none;
+}
+
+.ai-panel .ai-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  max-width: 100%;
+  padding: 2px 4px 2px 10px;
+  border: 1px solid var(--rail-divider);
+  border-radius: var(--radius-control);
+  color: var(--rail-text);
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+.ai-panel .ai-chip.is-added {
+  border-style: dashed;
+  color: var(--rail-text-muted);
+}
+
+.ai-chip-add,
+.ai-chip-state {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+}
+
+.ai-chip-add {
+  border: 0;
+  background: transparent;
+  color: var(--rail-text);
+  cursor: pointer;
+}
+
+.ai-chip-add:hover:not(:disabled) {
+  background: var(--rail-divider);
+}
+
+.ai-chip-add:disabled {
+  color: var(--rail-text-muted);
+  cursor: not-allowed;
+}
+
+.ai-related ul {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.ai-dismiss {
+  align-self: flex-start;
+}

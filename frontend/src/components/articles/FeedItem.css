@@ -1,0 +1,146 @@
+.feed-item {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-3) 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.feed-item-text {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.feed-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  color: var(--text-muted);
+  font-size: var(--text-label);
+  line-height: 1.4;
+}
+
+.feed-meta .avatar {
+  flex: none;
+}
+
+.feed-author {
+  color: var(--text);
+  font-weight: 500;
+  text-decoration: none;
+}
+
+.feed-category {
+  color: var(--text);
+  text-decoration: none;
+}
+
+.feed-author:hover,
+.feed-category:hover {
+  text-decoration: underline;
+}
+
+.feed-title {
+  font-size: 1.25rem;
+  line-height: 1.25;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.feed-title a {
+  text-decoration: none;
+}
+
+.feed-title a:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.feed-excerpt {
+  color: var(--text-muted);
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.feed-stats {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  margin: var(--space-1) 0 0;
+  padding: 0;
+  list-style: none;
+  color: var(--text-muted);
+  font-size: var(--text-label);
+}
+
+.feed-stat {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.feed-thumb {
+  flex: none;
+  width: 100%;
+}
+
+.feed-thumb a {
+  display: block;
+}
+
+@media (min-width: 768px) {
+  .feed-item {
+    flex-direction: row;
+    align-items: flex-start;
+    gap: var(--space-4);
+  }
+
+  .feed-title {
+    font-size: var(--text-article-title);
+  }
+
+  .feed-thumb {
+    width: 160px;
+    margin-top: 28px;
+  }
+}
+
+/* Mobile: thumbnail sits below the title (docs/07 §5). */
+@media (max-width: 767px) {
+  .feed-item {
+    gap: var(--space-1);
+  }
+
+  .feed-item-text {
+    display: contents;
+  }
+
+  .feed-meta {
+    order: 1;
+  }
+
+  .feed-title {
+    order: 2;
+  }
+
+  .feed-thumb {
+    order: 3;
+    margin: var(--space-1) 0;
+  }
+
+  .feed-excerpt {
+    order: 4;
+  }
+
+  .feed-stats {
+    order: 5;
+  }
+}

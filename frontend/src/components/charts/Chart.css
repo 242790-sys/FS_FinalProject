@@ -1,0 +1,126 @@
+/* Chart rules (docs/07 §5): neutral grid, muted axes, accent series, no gradients. */
+.chart {
+  --chart-accent: var(--rail);
+  --chart-neutral: var(--text-muted);
+  margin: 0;
+  min-width: 0;
+}
+
+:root[data-theme='dark'] .chart {
+  --chart-accent: var(--accent);
+}
+
+.chart-plot {
+  width: 100%;
+  min-width: 0;
+}
+
+.chart-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-2);
+  margin-top: var(--space-1);
+  color: var(--text-muted);
+  font-size: var(--text-label);
+}
+
+.chart-legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.chart-swatch {
+  width: 12px;
+  height: 12px;
+  border-radius: 2px;
+}
+
+.chart-swatch.is-accent {
+  background: var(--chart-accent);
+}
+
+.chart-swatch.is-neutral {
+  background: var(--chart-neutral);
+}
+
+/* Numbers in ticks and tooltips line up (tabular figures). */
+.chart .recharts-wrapper,
+.chart text {
+  font-variant-numeric: tabular-nums;
+}
+
+/* SVG legend swatches (BarChart): solid accent, solid grey, or a diagonal hatch. */
+svg.chart-swatch {
+  flex: none;
+  background: none;
+}
+
+svg.chart-swatch.is-accent rect {
+  fill: var(--chart-accent);
+}
+
+svg.chart-swatch.is-neutral rect {
+  fill: var(--chart-neutral);
+}
+
+svg.chart-swatch .swatch-hatch-bg {
+  fill: var(--canvas);
+  stroke: var(--text-muted);
+}
+
+svg.chart-swatch .swatch-hatch {
+  stroke: var(--text-muted);
+  stroke-width: 2;
+}
+
+/* "Show as table" fallback. */
+.chart-table {
+  margin-top: var(--space-1);
+}
+
+.chart-table-body {
+  margin-top: var(--space-1);
+}
+
+/* Stats tables keep their columns and scroll inside their own box on narrow screens. */
+.table-scroll {
+  max-width: 100%;
+  overflow-x: auto;
+}
+
+.stats-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--text-label);
+  font-variant-numeric: tabular-nums;
+}
+
+.stats-table th,
+.stats-table td {
+  padding: 10px 12px 10px 0;
+  border-bottom: 1px solid var(--border);
+  text-align: left;
+  vertical-align: top;
+}
+
+.stats-table thead th {
+  color: var(--text-muted);
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.stats-table tbody th {
+  color: var(--text);
+  font-weight: 500;
+}
+
+.stats-table .num {
+  text-align: right;
+  white-space: nowrap;
+}
+
+.stats-table th:last-child,
+.stats-table td:last-child {
+  padding-right: 0;
+}

@@ -1,0 +1,52 @@
+.range-switch {
+  display: inline-flex;
+  gap: 2px;
+  margin: 0;
+  padding: 3px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-control);
+  min-width: 0;
+}
+
+.range-option {
+  position: relative;
+  display: inline-flex;
+}
+
+/* The radio stays in the accessibility tree and keeps keyboard focus; the label is the target. */
+.range-option input {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.range-option span {
+  display: inline-flex;
+  align-items: center;
+  min-height: 36px;
+  padding: 0 14px;
+  border-radius: var(--radius-control);
+  color: var(--text-muted);
+  font-size: var(--text-label);
+  font-weight: 500;
+  white-space: nowrap;
+  transition: background-color var(--motion-fast) ease;
+}
+
+.range-option:hover span {
+  background: var(--surface);
+  color: var(--text);
+}
+
+.range-option input:checked + span {
+  background: var(--accent);
+  color: var(--on-accent);
+  font-weight: 700;
+}
+
+.range-option input:focus-visible + span {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}

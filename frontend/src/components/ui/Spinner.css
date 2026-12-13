@@ -1,0 +1,32 @@
+.spinner-wrap {
+  display: inline-flex;
+  align-items: center;
+}
+
+.spinner {
+  stroke: currentColor;
+  animation: spin 0.8s linear infinite;
+}
+
+.spinner-track {
+  opacity: 0.25;
+}
+
+.page-loader {
+  display: grid;
+  place-items: center;
+  min-height: 40vh;
+  color: var(--text-muted);
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .spinner {
+    animation: none;
+  }
+}

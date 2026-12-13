@@ -1,0 +1,35 @@
+.related-stories ul {
+  display: flex;
+  flex-direction: column;
+  padding: 0;
+  list-style: none;
+}
+
+.related-stories li {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--rail-divider);
+}
+
+.related-stories li:first-child {
+  padding-top: 4px;
+}
+
+.related-stories li:last-child {
+  border-bottom: 0;
+  padding-bottom: 0;
+}
+
+.related-stories .related-title {
+  color: var(--rail-text);
+  font-weight: 700;
+  font-size: var(--text-label);
+  overflow-wrap: anywhere;
+}
+
+.related-stories .related-meta {
+  color: var(--rail-text-muted);
+  font-size: 0.8125rem;
+}

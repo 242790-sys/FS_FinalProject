@@ -1,0 +1,52 @@
+.review-timeline {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.review-entry {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 12px 0;
+  border-top: 1px solid var(--border);
+}
+
+.on-rail .review-entry {
+  border-top-color: var(--rail-divider);
+}
+
+.review-entry:first-child {
+  border-top: 0;
+  padding-top: 0;
+}
+
+.review-entry-decision {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 700;
+}
+
+.rail-section .review-entry-decision {
+  color: var(--rail-text);
+}
+
+.review-entry-decision svg {
+  flex: none;
+}
+
+.review-entry-meta,
+.review-timeline-empty {
+  color: var(--text-muted);
+  font-size: var(--text-label);
+}
+
+.review-entry-feedback {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.rail-section .review-entry-feedback {
+  color: var(--rail-text);
+}

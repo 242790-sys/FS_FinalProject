@@ -1,0 +1,39 @@
+.review-back {
+  margin-bottom: var(--space-2);
+  font-size: var(--text-label);
+}
+
+.review-back a {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--text-muted);
+  text-decoration: none;
+}
+
+.review-back a:hover {
+  color: var(--text);
+  text-decoration: underline;
+}
+
+.review-kicker {
+  margin: 0;
+  font-size: var(--text-label);
+  font-weight: 700;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1);
+  color: var(--text-muted);
+}
+
+.review-kicker .status-badge {
+  text-transform: none;
+  letter-spacing: normal;
+}
+
+.rail-history-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}

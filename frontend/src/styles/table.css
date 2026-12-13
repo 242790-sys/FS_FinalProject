@@ -1,0 +1,153 @@
+.filters {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  gap: var(--space-2);
+  align-items: end;
+  margin-bottom: var(--space-3);
+}
+
+.filters .filters-wide {
+  grid-column: span 2;
+}
+
+.filters-actions {
+  display: flex;
+  gap: var(--space-1);
+}
+
+.data-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--text-label);
+}
+
+.data-table caption {
+  text-align: left;
+}
+
+.data-table th {
+  text-align: left;
+  font-weight: 700;
+  color: var(--text-muted);
+  padding: var(--space-1) 12px var(--space-1) 0;
+  border-bottom: 1px solid var(--border);
+  white-space: nowrap;
+}
+
+.data-table td {
+  padding: 12px 12px 12px 0;
+  border-bottom: 1px solid var(--border);
+  vertical-align: top;
+}
+
+.data-table .cell-primary {
+  font-weight: 700;
+  font-size: var(--text-body);
+}
+
+.data-table .cell-sub {
+  color: var(--text-muted);
+  overflow-wrap: anywhere;
+}
+
+.data-table .input {
+  min-height: 36px;
+  padding: 4px var(--space-1);
+  font-size: var(--text-label);
+  width: auto;
+}
+
+.status-text {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+}
+
+.cell-note {
+  display: block;
+  margin-top: 4px;
+  color: var(--text-muted);
+  font-size: 0.8125rem;
+}
+
+.table-state {
+  padding: var(--space-3) 0;
+}
+
+.loading-overlay {
+  opacity: 0.6;
+  transition: opacity var(--motion-fast) ease;
+}
+
+.details-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  overflow-wrap: anywhere;
+}
+
+.details-list code {
+  font-size: 0.8125rem;
+}
+
+/* Below 768 px each row becomes a stacked block so the page never scrolls sideways. */
+@media (max-width: 767px) {
+  .filters .filters-wide {
+    grid-column: auto;
+  }
+
+  .data-table thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+  }
+
+  .data-table,
+  .data-table tbody,
+  .data-table tr,
+  .data-table td {
+    display: block;
+    width: 100%;
+  }
+
+  .data-table tr {
+    padding: 12px 0;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .data-table td {
+    display: grid;
+    grid-template-columns: 7.5em minmax(0, 1fr);
+    gap: var(--space-1);
+    padding: 4px 0;
+    border: 0;
+  }
+
+  .data-table td::before {
+    content: attr(data-label);
+    color: var(--text-muted);
+    font-weight: 700;
+  }
+}
+
+.retry-button {
+  margin-top: var(--space-2);
+}
+
+.row-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+}
+
+.data-table a.cell-primary {
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+
+.data-table a.cell-primary:hover {
+  text-decoration: underline;
+}

@@ -1,0 +1,24 @@
+.moderation-list {
+  border-bottom: 1px solid var(--border);
+  margin-bottom: var(--space-3);
+}
+
+.moderation-row {
+  max-width: 80ch;
+}
+
+.moderation-article {
+  color: var(--text-muted);
+  font-size: var(--text-label);
+  overflow-wrap: anywhere;
+}
+
+.moderation-article a {
+  color: var(--text);
+  font-weight: 700;
+}
+
+.moderation-state {
+  font-weight: 700;
+  color: var(--text);
+}

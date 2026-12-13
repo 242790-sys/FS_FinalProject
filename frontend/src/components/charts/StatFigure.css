@@ -1,0 +1,46 @@
+.stat-figures {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: var(--space-3) var(--space-3);
+  margin: 0;
+}
+
+.stat-figure {
+  min-width: 0;
+}
+
+.stat-figure dt {
+  color: var(--text-muted);
+  font-size: var(--text-label);
+  font-weight: 500;
+}
+
+.stat-figure dd {
+  margin: 0;
+}
+
+.stat-figure .stat-value {
+  margin-top: 4px;
+  font-size: var(--text-page-title);
+  font-weight: 700;
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+
+/* Direction is in the words; the arrow repeats it. Muted text, never colour-coded. */
+.stat-figure .stat-change,
+.stat-figure .stat-note {
+  display: flex;
+  align-items: flex-start;
+  gap: 4px;
+  margin-top: 4px;
+  color: var(--text-muted);
+  font-size: var(--text-label);
+  font-variant-numeric: tabular-nums;
+}
+
+.stat-figure .stat-change svg {
+  flex: none;
+  margin-top: 3px;
+}

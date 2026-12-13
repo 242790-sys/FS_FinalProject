@@ -1,0 +1,56 @@
+.right-rail {
+  background: var(--rail);
+  color: var(--rail-text);
+  padding: var(--space-3);
+  /* Hints and errors outside inputs sit on green: use the rail-safe variants. */
+  --text-muted: var(--rail-text-muted);
+  --danger: var(--danger-on-rail);
+}
+
+.right-rail-close {
+  display: none;
+  justify-content: flex-end;
+  margin: calc(var(--space-1) * -1) calc(var(--space-1) * -1) var(--space-1) 0;
+}
+
+.right-rail-slot:not(:empty) + .right-rail-default {
+  display: none;
+}
+
+.rail-section + .rail-section {
+  margin-top: var(--space-3);
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--rail-divider);
+}
+
+.rail-section h2 {
+  font-size: 1rem;
+  margin-bottom: var(--space-1);
+}
+
+.rail-section p,
+.rail-section li {
+  color: var(--rail-text-muted);
+  font-size: var(--text-label);
+}
+
+.rail-section ul {
+  margin: 0;
+  padding-left: 1.1em;
+}
+
+.rail-section a:not(.btn) {
+  color: var(--rail-text);
+}
+
+.rail-tagline {
+  margin-top: var(--space-3);
+  font-size: 0.75rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--rail-text-muted);
+}
+
+.rail-action {
+  margin-top: 12px;
+}

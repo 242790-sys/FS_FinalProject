@@ -1,0 +1,39 @@
+/* Sticks to the bottom of the main column while the article scrolls. */
+.review-actions {
+  position: sticky;
+  bottom: 0;
+  z-index: 10;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-top: var(--space-4);
+  padding: var(--space-2) 0;
+  background: var(--canvas);
+  border-top: 1px solid var(--border);
+}
+
+.review-actions-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+}
+
+.review-actions-reason {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  color: var(--text-muted);
+  font-size: var(--text-label);
+}
+
+.review-actions-reason svg {
+  flex: none;
+  margin-top: 1px;
+}
+
+@media (max-width: 479px) {
+  .review-actions-buttons .btn {
+    flex: 1 1 calc(50% - var(--space-1));
+    justify-content: center;
+  }
+}

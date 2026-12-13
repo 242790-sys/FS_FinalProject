@@ -1,0 +1,43 @@
+.author-header {
+  align-items: flex-start;
+}
+
+.author-header-main {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-2);
+  min-width: 0;
+  flex: 1 1 320px;
+}
+
+.author-header-main .avatar {
+  flex: none;
+}
+
+.author-header-text {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.author-header-text h1 {
+  overflow-wrap: anywhere;
+}
+
+.page-header .author-bio {
+  color: var(--text);
+  margin-top: var(--space-1);
+  max-width: 60ch;
+  overflow-wrap: anywhere;
+}
+
+.page-header .author-meta {
+  margin-top: 4px;
+  font-size: var(--text-label);
+}
+
+.author-stories-heading {
+  font-size: 1rem;
+  color: var(--text-muted);
+}

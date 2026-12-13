@@ -1,0 +1,58 @@
+.metrics-section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding-bottom: var(--space-4);
+}
+
+.metrics-section + .metrics-section {
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--border);
+}
+
+.metrics-note {
+  color: var(--text-muted);
+  font-size: var(--text-label);
+}
+
+.metrics-note code {
+  overflow-wrap: anywhere;
+}
+
+/* Rates as plain text figures in one row (no card per number). */
+.metric-figures {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: var(--space-2) var(--space-3);
+  margin: 0;
+}
+
+.metric-figures dt {
+  color: var(--text-muted);
+  font-size: var(--text-label);
+}
+
+.metric-figures dd {
+  margin: 4px 0 0;
+  font-size: var(--text-page-title);
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.table-scroll {
+  max-width: 100%;
+  overflow-x: auto;
+}
+
+.ai-metrics-page .data-table th[scope='row'] {
+  color: var(--text);
+  font-weight: 700;
+  padding: 12px 12px 12px 0;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.ai-metrics-page .data-table .num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}

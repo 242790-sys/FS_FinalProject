@@ -1,0 +1,79 @@
+/*
+ * Design tokens generated from DESIGN.md front matter (see docs/07-ui-spec.md §2).
+ * Components use these variables only; no hard-coded colours elsewhere.
+ */
+:root[data-theme='dark'] {
+  --canvas: #171717;
+  --surface: #1f1f1f;
+  --text: #f2f2f2;
+  --text-muted: #a6a6a6;
+  --border: #383838;
+  /* Edge of text inputs: >= 3:1 against canvas and surface (WCAG 1.4.11). --border is for dividers. */
+  --control-border: #808080;
+  /* Functional error colour (docs/07 §2 addition). Error text and icon only, always with words. */
+  --danger: #f2b8b5;
+  /* Focus ring on the neutral canvas. */
+  --focus-ring: var(--accent);
+  --overlay: rgb(0 0 0 / 0.6);
+  --shadow-popover: 0 4px 16px rgb(0 0 0 / 0.4);
+  /* Search-match tint (with bold + underline; ~11:1 text contrast). */
+  --mark-bg: #383838;
+  color-scheme: dark;
+}
+
+:root[data-theme='light'] {
+  --canvas: #ffffff;
+  --surface: #f7f7f7;
+  --text: #242424;
+  --text-muted: #6b6b6b;
+  --border: #e5e5e5;
+  --control-border: #767676;
+  --danger: #b3261e;
+  /*
+   * Pale green on white is ~1.1:1 and would fail WCAG 1.4.11, so on the light canvas the
+   * ring uses publication green. Inside the green rails it switches back to pale green.
+   */
+  --focus-ring: var(--rail);
+  --overlay: rgb(0 0 0 / 0.4);
+  --shadow-popover: 0 4px 16px rgb(0 0 0 / 0.12);
+  /* Search-match tint (with bold + underline; ~12:1 text contrast). */
+  --mark-bg: #e5e5e5;
+  color-scheme: light;
+}
+
+:root {
+  --rail: #184118;
+  --rail-text: #f2f2f2;
+  --rail-text-muted: #a6a6a6;
+  --rail-divider: rgb(242 242 242 / 0.16);
+  --accent: #dff0d8;
+  --on-accent: #184118;
+  /* Error text inside the green rails (light-theme --danger is too dark on green). */
+  --danger-on-rail: #f2b8b5;
+
+  --radius-control: 999px;
+  --radius-panel: 12px;
+  --radius-image: 4px;
+  --radius-input: 8px;
+
+  --space-1: 8px;
+  --space-2: 16px;
+  --space-3: 24px;
+  --space-4: 32px;
+
+  --font-sans: Arial, Helvetica, sans-serif;
+  --font-wordmark: Georgia, 'Times New Roman', serif;
+
+  --text-page-title: 1.75rem;
+  --text-article-title: 1.5rem;
+  --text-body: 1rem;
+  --text-label: 0.875rem;
+
+  --topbar-height: 64px;
+  --left-rail-width: 240px;
+  --left-rail-collapsed: 72px;
+  --right-rail-width: 300px;
+
+  --motion-fast: 150ms;
+  --motion-base: 200ms;
+}

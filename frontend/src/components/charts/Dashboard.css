@@ -1,0 +1,183 @@
+/* Analytics dashboards (M8): sections divided by rules, never boxed in cards. */
+.dashboard-header-actions {
+  display: flex;
+  align-items: center;
+}
+
+.dashboard-section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-4) 0;
+  min-width: 0;
+}
+
+.dashboard-section + .dashboard-section,
+.stat-figures + .dashboard-section {
+  border-top: 1px solid var(--border);
+}
+
+.dashboard-section:first-child {
+  padding-top: 0;
+}
+
+.dashboard-section-head h2 {
+  font-size: 1.25rem;
+}
+
+.dashboard-section-head p {
+  margin-top: 4px;
+  color: var(--text-muted);
+  font-size: var(--text-label);
+}
+
+.dashboard-section h3 {
+  font-size: var(--text-body);
+}
+
+/* Two halves side by side on wide screens (a list and a chart), stacked below 768 px. */
+.dashboard-split {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+  gap: var(--space-3);
+}
+
+.dashboard-pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-3);
+}
+
+@media (max-width: 767px) {
+  .dashboard-split,
+  .dashboard-pair {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.dashboard-figures {
+  padding-bottom: var(--space-4);
+}
+
+/* Label/number list (users by role, articles by status). */
+.count-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--text-label);
+}
+
+.count-list li {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-2);
+  padding: 10px 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.count-list .count {
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.dashboard-muted {
+  color: var(--text-muted);
+  font-size: var(--text-label);
+}
+
+/* Sortable column headers are buttons with the sort state in aria-sort. */
+.sort-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.sort-button:hover {
+  color: var(--text);
+}
+
+.stats-table th[aria-sort='ascending'] .sort-button,
+.stats-table th[aria-sort='descending'] .sort-button {
+  color: var(--text);
+}
+
+.stats-table a {
+  overflow-wrap: anywhere;
+}
+
+/* Recent activity: a divided list. */
+.activity-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.activity-list li {
+  padding: 12px 0;
+  border-bottom: 1px solid var(--border);
+  overflow-wrap: anywhere;
+}
+
+.activity-list time {
+  display: block;
+  margin-top: 2px;
+  color: var(--text-muted);
+  font-size: var(--text-label);
+}
+
+/* Loading placeholders: neutral surface blocks, no animation. */
+.dashboard-skeleton {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.skeleton-figures {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: var(--space-3);
+  margin-bottom: var(--space-2);
+}
+
+.skeleton-figures > div {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.skeleton-line,
+.skeleton-block {
+  display: block;
+  height: 14px;
+  border-radius: 4px;
+  background: var(--border);
+}
+
+.skeleton-line.is-short {
+  width: 40%;
+}
+
+.skeleton-line.is-figure {
+  width: 60%;
+  height: 32px;
+}
+
+.skeleton-block {
+  height: 240px;
+}
+
+.most-popular {
+  font-size: var(--text-label);
+  overflow-wrap: anywhere;
+}
+
+.dashboard-note {
+  margin-bottom: var(--space-2);
+}
