@@ -1,0 +1,171 @@
+# 04 · REST API
+
+Base URL: `/api/v1`. JSON in and out (except image upload: `multipart/form-data`).
+
+## 1. Conventions
+
+- **Auth:** `Authorization: Bearer <accessToken>`. A global `JwtAuthGuard` protects everything; routes marked **Public** use `@Public()`.
+- **Roles column:** `R` Reader, `W` Writer, `E` Editor, `A` Admin, `Pub` no login needed. "Own" means the caller must be the author.
+- **Validation:** global `ValidationPipe({ whitelist: true, forbidNonWhitelisted: true, transform: true })`. Unknown fields → 400.
+- **Pagination:** `?page=1&limit=10` (max 50). Response:
+  ```json
+  { "data": [...], "meta": { "page": 1, "limit": 10, "total": 134, "totalPages": 14 } }
+  ```
+- **Errors:** one shape from `AllExceptionsFilter`:
+  ```json
+  {
+    "statusCode": 409,
+    "error": "INVALID_TRANSITION",
+    "message": "This article is a draft. Submit it for review before approving.",
+    "details": [ { "field": "body", "message": "Body must be at least 200 words." } ],
+    "path": "/api/v1/articles/…/review",
+    "timestamp": "2026-12-13T10:00:00Z"
+  }
+  ```
+  `message` is written for a person (NFR-04). Stack traces are never returned.
+- **Status codes:** 200 OK, 201 Created, 204 No Content, 400 invalid input, 401 not logged in, 403 role/ownership, 404 missing (also used when a non-author asks for someone else's draft), 409 state conflict, 413 file too large, 415 bad file type, 422 business validation (submit checks), 429 rate limited.
+
+## 2. Auth
+
+| Method | Path | Roles | Body / Query | Notes |
+|--------|------|-------|--------------|-------|
+| POST | `/auth/register` | Pub | `{ name, email, password, role: "READER"\|"WRITER" }` | 201 user; rate-limited 5/min/IP |
+| POST | `/auth/login` | Pub | `{ email, password }` | 200 `{ accessToken, user }` + httpOnly `refresh_token` cookie; rate-limited 10/min/IP |
+| POST | `/auth/refresh` | Pub (cookie) | — | Rotates refresh token; 200 `{ accessToken, user }` |
+| POST | `/auth/logout` | R W E A | — | Clears cookie and `refresh_token_hash`; 204 |
+| GET | `/auth/me` | R W E A | — | Current user |
+
+## 3. Users
+
+| Method | Path | Roles | Notes |
+|--------|------|-------|-------|
+| PATCH | `/users/me` | R W E A | `{ name, bio }` |
+| POST | `/users/me/avatar` | R W E A | multipart `file` |
+| PATCH | `/users/me/password` | R W E A | `{ currentPassword, newPassword }` |
+| GET | `/users/:id/profile` | Pub | Public profile + their published articles (paginated) |
+| GET | `/admin/users` | A | `?search=&role=&isActive=&page=` |
+| PATCH | `/admin/users/:id/role` | A | `{ role }`; cannot change own role; logged |
+| PATCH | `/admin/users/:id/status` | A | `{ isActive }`; cannot deactivate self; logged |
+
+## 4. Articles
+
+| Method | Path | Roles | Notes |
+|--------|------|-------|-------|
+| GET | `/articles` | Pub | Published only. `?q=&category=&tags=a,b&author=&from=&to=&sort=newest\|oldest\|popular\|relevance&page=&limit=` (FR-08) |
+| GET | `/articles/slug/:slug` | Pub | Published article with author, category, tags |
+| GET | `/articles/:id` | W(own) E A | Any status, for the editor and review screens |
+| GET | `/me/articles` | W | Own articles. `?status=DRAFT,CHANGES_REQUESTED&page=` |
+| POST | `/articles` | W | `{ title, excerpt?, bodyHtml?, categoryId?, tags?: string[] }` → DRAFT |
+| PATCH | `/articles/:id` | W(own) | Same fields; allowed in DRAFT and CHANGES_REQUESTED only (moves the latter to DRAFT). `status` is not an accepted field |
+| DELETE | `/articles/:id` | W(own, DRAFT) A | Soft delete; 204 |
+| POST | `/articles/:id/cover` | W(own) | multipart `file`: jpg/png/webp ≤ 5 MB |
+| POST | `/articles/:id/views` | Pub | Records a view; de-duplicated per viewer per 30 min; 204 |
+| POST | `/articles/:id/like` | R W E A | Idempotent; 204 |
+| DELETE | `/articles/:id/like` | R W E A | 204 |
+| GET | `/articles/:id/related` | Pub | Up to 4 published articles |
+
+## 5. Workflow & reviews
+
+| Method | Path | Roles | Notes |
+|--------|------|-------|-------|
+| POST | `/articles/:id/submit` | W(own) | DRAFT → UNDER_REVIEW; 422 with `details` if incomplete |
+| GET | `/reviews/queue` | E A | UNDER_REVIEW articles, oldest `submitted_at` first; excludes the caller's own |
+| POST | `/articles/:id/review/start` | E A | Notifies author once per round; no status change |
+| POST | `/articles/:id/review` | E A (not author) | `{ decision: "APPROVED"\|"CHANGES_REQUESTED"\|"REJECTED", feedback?, publish?: boolean }` |
+| GET | `/articles/:id/reviews` | W(own) E A | Review history (timeline) |
+| GET | `/reviews/publish-queue` | E A | APPROVED articles |
+| POST | `/articles/:id/publish` | E A | APPROVED → PUBLISHED |
+
+Full rules: [05-editorial-workflow.md](05-editorial-workflow.md).
+
+## 6. Versions
+
+| Method | Path | Roles | Notes |
+|--------|------|-------|-------|
+| GET | `/articles/:id/versions` | W(own) E A | List: number, reason, author, date |
+| GET | `/articles/:id/versions/:n` | W(own) E A | Full snapshot |
+| POST | `/articles/:id/versions/:n/restore` | W(own, editable status) A | Creates a new version; 201 |
+
+## 7. Categories & tags
+
+| Method | Path | Roles | Notes |
+|--------|------|-------|-------|
+| GET | `/categories` | Pub | With published article counts |
+| POST | `/categories` | A | `{ name, description?, aiLabel? }` |
+| PATCH | `/categories/:id` | A | |
+| DELETE | `/categories/:id` | A | 409 if it has articles |
+| GET | `/tags` | Pub | `?q=` prefix search for the tag input; top 20 |
+| GET | `/tags/popular` | Pub | For the right rail |
+| PATCH | `/tags/:id` | A | Rename |
+| DELETE | `/tags/:id` | A | Removes from articles (versions keep tag names) |
+
+## 8. Comments
+
+| Method | Path | Roles | Notes |
+|--------|------|-------|-------|
+| GET | `/articles/:id/comments` | Pub | PUBLIC, VISIBLE or HIDDEN (body replaced), paginated, with replies |
+| POST | `/articles/:id/comments` | R W E A | `{ body, parentId? }`; article must be PUBLISHED |
+| GET | `/articles/:id/feedback` | W(own) E A | EDITORIAL thread |
+| POST | `/articles/:id/feedback` | W(own) E A | `{ body, parentId? }` |
+| DELETE | `/comments/:id` | Own comment, E A | Soft delete (`DELETED`) |
+| PATCH | `/comments/:id/moderate` | E A | `{ state: "HIDDEN"\|"VISIBLE" }`; logged |
+| GET | `/moderation/comments` | E A | Recent public comments, filter by state |
+
+## 9. Notifications
+
+| Method | Path | Roles | Notes |
+|--------|------|-------|-------|
+| GET | `/notifications` | R W E A | `?unread=true&page=` |
+| GET | `/notifications/unread-count` | R W E A | `{ count }` — polled every 30 s |
+| PATCH | `/notifications/:id/read` | R W E A | Own only |
+| PATCH | `/notifications/read-all` | R W E A | |
+
+## 10. AI
+
+| Method | Path | Roles | Notes |
+|--------|------|-------|-------|
+| POST | `/articles/:id/ai/suggest` | W(own) | Runs classification on current content; stores and returns suggestion. 503 `AI_UNAVAILABLE` if the AI service is down (UI shows a calm message; writing continues) |
+| PATCH | `/ai/suggestions/:id` | W(own) | `{ acceptedCategory: boolean, acceptedTags: string[] }` — records what the writer used |
+| GET | `/admin/ai/metrics` | A | Live acceptance rate and agreement with final categories |
+
+Response of `suggest`:
+```json
+{
+  "id": "…",
+  "modelVersion": "tfidf-lr-2026.12",
+  "category": { "label": "tech", "categoryId": "…", "name": "Technology", "confidence": 0.87 },
+  "alternatives": [ { "label": "business", "name": "Business", "confidence": 0.07 } ],
+  "tags": ["artificial-intelligence", "healthcare", "machine-learning"],
+  "related": [ { "id": "…", "title": "…", "slug": "…", "score": 0.41 } ]
+}
+```
+
+## 11. Analytics
+
+| Method | Path | Roles | Returns |
+|--------|------|-------|---------|
+| GET | `/analytics/writer` | W | `?range=7d\|30d\|90d` totals, per-article table, views per day |
+| GET | `/analytics/editor` | E A | pending count, avg time in review, decisions per week, recent activity |
+| GET | `/analytics/admin` | A | users by role, registrations per week, articles by status, published per week, comments per week, top categories |
+
+## 12. Activity logs, uploads, health
+
+| Method | Path | Roles | Notes |
+|--------|------|-------|-------|
+| GET | `/admin/activity-logs` | A | `?actor=&action=a,b&entityType=&entityId=&from=&to=&page=&limit=` → `{data:[{id, at, actor:{id,name,role}\|null, action, entityType, entityId, entityTitle?, ip? (keyed hash), meta}], meta}` — newest first, read-only |
+| GET | `/admin/activity-logs/actions` | A | sorted list of action codes recorded so far (for the filter) |
+| GET | `/uploads/:file` | Pub | Static, served with `Content-Disposition: inline`, `X-Content-Type-Options: nosniff` |
+| GET | `/health` | Pub | `{ status: "ok", db: "up", ai: "up"\|"down" }` |
+
+Malformed JSON bodies return 400 `MALFORMED_JSON`. The AI service `/health` also returns `recommended_threshold` (0.65).
+
+## 13. Internal AI service contract (not public)
+
+Called only by the API, with header `X-Internal-Token: $AI_SERVICE_TOKEN`.
+
+| Method | Path | Body | Response |
+|--------|------|------|----------|
+| POST | `/classify` | `{ title, text }` | `{ model_version, category: {label, confidence}, alternatives: [...], tags: [...] }` |
+| POST | `/related` | `{ article_id?, title, text, k: 4 }` | `{ items: [{ article_id, score }] }` |
+| POST | `/reindex` | `{ articles: [{ id, title, text, tags }] }` | `{ indexed: n }` — API calls this on publish and at start-up |
+| GET | `/health` | — | `{ status, model_version }` |

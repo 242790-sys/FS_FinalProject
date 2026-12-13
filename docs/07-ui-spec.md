@@ -1,0 +1,162 @@
+# 07 · UI Specification
+
+Visual rules live in [`DESIGN.md`](../DESIGN.md) ("The Independent Editorial Desk"). This document says **which screens exist, what is on them, and how `DESIGN.md` applies to each**. If the two disagree on looks, `DESIGN.md` wins.
+
+## 1. Brand
+
+- **Name:** Sonder. Tagline (footer lockup): READ • WRITE • DISCOVER.
+- **Assets:** `Design/Sonder_Logo_Pack/sonder_logo_pack/svg/` → copy into `frontend/public/brand/`.
+
+| Use | File |
+|-----|------|
+| Top bar, light theme | `sonder-primary-horizontal.svg` |
+| Top bar, dark theme | `sonder-primary-horizontal-dark-bg.svg` |
+| Collapsed rail / mobile header | `sonder-quill-mark-white.svg` (on green) or `sonder-monogram.svg` |
+| Footer | `sonder-footer-lockup.svg` |
+| Favicon / PWA | `sonder-favicon.svg`, `sonder-app-icon.svg` |
+
+- **Palette reconciliation [Decision]:** the logo pack uses forest `#17351F` and sage `#B9CBAE`; `DESIGN.md` uses publication green `#184118` and pale green `#DFF0D8`. The **UI uses `DESIGN.md` tokens**. Logo files keep their own colours; they are close enough that they read as one brand. Do not add the logo-pack colours as extra UI tokens.
+
+## 2. Tokens
+
+Generate `frontend/src/styles/tokens.css` from the `DESIGN.md` front matter:
+
+```css
+:root[data-theme="dark"] {
+  --canvas: #171717; --surface: #1F1F1F;
+  --text: #F2F2F2;   --text-muted: #A6A6A6; --border: #383838;
+}
+:root[data-theme="light"] {
+  --canvas: #FFFFFF; --surface: #F7F7F7;
+  --text: #242424;   --text-muted: #6B6B6B; --border: #E5E5E5;
+}
+:root {
+  --rail: #184118; --rail-text: #F2F2F2; --accent: #DFF0D8; --on-accent: #184118;
+  --radius-control: 999px; --radius-panel: 12px; --radius-image: 4px;
+  --space-1: 8px; --space-2: 16px; --space-3: 24px; --space-4: 32px;
+  --font-sans: Arial, Helvetica, sans-serif;
+  --font-wordmark: Georgia, 'Times New Roman', serif;
+}
+```
+
+**Addition [Decision]:** `DESIGN.md` has no error colour. Validation and failure messages need one functional token: `--danger: #B3261E` (light) / `#F2B8B5` (dark), used **only** for error text and the error icon, always with words. It is not a decorative accent.
+
+Dark is the default theme; a toggle in the profile menu switches to light and is remembered.
+
+## 3. App shell
+
+```
+┌──────────────────────────────── Top bar ─────────────────────────────────┐
+│ ☰  Sonder        [ 🔍 Search Sonder        ]        [Write]  🔔3  (avatar) │
+├────────────┬───────────────────────────────────────────┬─────────────────┤
+│ Left rail  │ Main column (neutral canvas)               │ Right rail      │
+│ (green)    │                                           │ (green)         │
+│ Home       │                                           │ contextual      │
+│ Library    │                                           │                 │
+│ Stories    │                                           │                 │
+│ Review…    │                                           │                 │
+└────────────┴───────────────────────────────────────────┴─────────────────┘
+```
+
+- **Left rail items by role** (current item: pale-green background + `aria-current="page"`):
+
+| Reader | Writer adds | Editor adds | Admin adds |
+|--------|-------------|-------------|------------|
+| Home, Search, Library (liked), Profile | My stories, Stats | Review queue, Publish queue, Moderation, Editorial stats | Dashboard, Users, Categories & tags, Activity log, Settings |
+
+- **Top bar:** "Write" button (Writer/Admin) uses the primary action style; notification bell with unread count (text count, not just a dot); avatar menu: Profile, Theme, Log out.
+- **Responsive:** ≥ 1280 px all three regions; 768–1279 px right rail collapses to a toggleable panel; < 768 px left rail becomes a drawer, right-rail content moves below the main content. No horizontal scrolling.
+
+## 4. Routes and screens
+
+### 4.1 Public / Reader
+
+| Route | Screen | Main column | Right rail |
+|-------|--------|-------------|------------|
+| `/` | Home feed | Tabs: **Latest · Popular · {category}**; feed items (avatar, author, date → title → excerpt → thumbnail right → reading time, likes, comments); pagination "Load more" | Popular tags, Top writers, "Start writing" prompt for Readers |
+| `/article/:slug` | Article | Cover, title, author line, body at max ~70ch, tags, like button, comments (one-level replies) | Author card, Related articles (AI), article info |
+| `/search?q=` | Search | Search field + filter row (Category, Tags, Author, Date range, Sort), results reuse feed item, result count, empty state with suggestions | Active filters summary |
+| `/category/:slug`, `/tag/:slug` | Topic pages | Feed filtered | Related tags |
+| `/@:userId` | Author profile | Bio, published articles | — |
+| `/login`, `/register` | Auth | Centred form on neutral canvas, no rails; register asks name, email, password, "I want to: Read / Write" | — |
+| `/notifications` | Notifications (mobile; desktop uses a popover) | List, unread first marker, "Mark all as read" | — |
+
+### 4.2 Writer
+
+| Route | Screen | Notes |
+|-------|--------|-------|
+| `/me/stories` | My stories | Tabs by status: Drafts · In review · Changes requested · Published · Not accepted. Rows: title, status label, last updated, views (published). Actions per row depend on status (Edit, View feedback, View). Empty state: "No drafts yet. Write your first story." + Write button |
+| `/write`, `/write/:id` | Article editor | Toolbar: save state ("Saved · 2 min ago" / "Saving…" / "Unsaved changes"), Preview, Version history, **Submit for review**. Central: title field, excerpt, TipTap body, cover upload. Right rail: **Category** select, **Tags** input (max 5), **AI suggestions** panel, editor feedback thread when status was CHANGES_REQUESTED. Read-only banner when locked ("In review — you can't edit until an editor responds.") |
+| `/write/:id/versions` | Version history | List left (vN, reason, author, date), selected version preview, "Compare with current" diff, **Restore this version** (with confirm dialog) |
+| `/me/stats` | Writer dashboard | Range switch 7/30/90 days; totals row (Views, Comments, Likes); views-over-time line chart; per-article table sortable by views |
+
+**AI suggestion panel** (right rail, writer editor):
+- Button **Suggest category & tags** (disabled until title + ~50 words).
+- Result: "Suggested category: **Technology** (87%)" + [Use] ; alternatives as small text links; tag chips each with "+"; [Dismiss].
+- Low confidence: "No confident suggestion. Closest: Technology (38%), Business (31%)."
+- Unavailable: "Suggestions are unavailable right now. You can still choose a category yourself."
+- Small note: "Suggestions are optional. Editors decide what gets published."
+
+**Submit validation:** submitting an incomplete article shows an inline list at the top of the editor ("Add a category", "Body needs at least 200 words — currently 143") and focuses the first problem field.
+
+### 4.3 Editor
+
+| Route | Screen | Notes |
+|-------|--------|-------|
+| `/editor/queue` | Review queue | Rows: title, author, category, submitted (relative time), waiting time, "Being reviewed by …" if claimed. Sort oldest first. Count in page title |
+| `/editor/review/:id` | Review workspace | Main: article as readers would see it. Right rail: author, status, version reviewed, AI suggestion (context), review history timeline, editorial feedback thread. Sticky action bar: **Approve**, **Approve & publish**, **Request changes**, **Reject**. Request changes / Reject open a dialog with a required feedback field. Reject dialog states it can't be undone |
+| `/editor/publish` | Publish queue | APPROVED articles; **Publish** with confirm |
+| `/editor/moderation` | Comment moderation | Recent comments with article link; Hide / Restore / Delete |
+| `/editor/stats` | Editorial dashboard | Pending reviews, average time in review, decisions per week (bar chart), recent activity list |
+
+### 4.4 Admin
+
+| Route | Screen | Notes |
+|-------|--------|-------|
+| `/admin` | Platform dashboard | Sections (not one card per number): People (users by role, registrations chart), Content (articles by status, published per week), Engagement (views, comments per week), Top categories |
+| `/admin/users` | Users | Search, role filter; change role (select + confirm), deactivate/reactivate. Own row cannot be demoted |
+| `/admin/taxonomy` | Categories & tags | Categories table with AI label mapping; tags list with usage counts, rename, delete |
+| `/admin/activity` | Activity log | Filters: actor, action, entity, date; table with timestamp, actor, action, target, details (from/to status) |
+| `/admin/ai` | AI metrics | Model version, offline evaluation summary, live acceptance rates |
+| `/admin/settings` | Settings | Site name, default theme, comments on/off, max tags |
+
+## 5. Shared components
+
+| Component | Behaviour notes |
+|-----------|-----------------|
+| `FeedItem` | Divider below, no card. Title is the strongest element. Thumbnail right on ≥ 768 px, below title on mobile. Whole title is the link; engagement icons have `aria-label`s |
+| `StatusBadge` | Icon + text label from [05 §6](05-editorial-workflow.md#6-writer-facing-status-language). Published/Approved use pale-green fill; others neutral outline. Never colour alone |
+| `Button` | Variants: `primary` (pale green / green text, pill), `secondary` (transparent, border), `danger` (neutral with explicit wording + confirm dialog), `ghost` (icon only, needs `aria-label`, ≥ 40×40 px target) |
+| `SearchField` | Pill, icon, placeholder "Search Sonder"; `/` focuses it; Enter goes to `/search` |
+| `Pagination` | Feed: "Load more"; tables: numbered pages with page size |
+| `EmptyState` | One sentence + one action; no illustrations |
+| `ConfirmDialog` | Used for Reject, Publish, Restore, Delete, role changes. Title says the action; button repeats the verb ("Reject article") |
+| `Chart*` | Recharts wrappers: neutral grid, `--text-muted` axes, single series in `--accent` on dark / `--rail` on light; tooltips; table fallback |
+| `Toast` | Short confirmations ("Submitted for review"); errors stay inline next to what failed |
+
+## 6. Copy rules
+
+- Use plain verbs: "Submit for review", "Request changes", "Publish now".
+- Errors say what happened and what to do: "Your session expired. Log in again to keep editing." — not "Error 401".
+- Avoid filler marketing language on app screens. Keep marketing-style copy to the landing and empty states only.
+
+## 7. Accessibility
+
+- WCAG 2.1 AA contrast for text on canvas and on the green rails (muted `#A6A6A6` on `#184118` ≈ 4.8:1 — OK for normal text; do not go lighter-green on green).
+- Visible focus ring: 2 px `--accent` outline + offset, on every interactive element.
+- Keyboard: full navigation; dialogs trap focus and close on Esc; drawer returns focus to the menu button.
+- Landmarks: `header`, `nav` (left rail), `main`, `aside` (right rail).
+- Form fields have visible labels; errors linked with `aria-describedby`.
+- Respect `prefers-reduced-motion`; motion is limited to short fades/slides (≤ 200 ms).
+
+## Review checklist
+
+Before a screen is "done":
+- [ ] Rails green, main column neutral, in both themes.
+- [ ] Pale green only on selection, focus, primary actions.
+- [ ] No cards around feed items; dividers instead. No gradients, glow, glass, neon.
+- [ ] Title > excerpt > metadata hierarchy holds.
+- [ ] Statuses and errors have text, not only colour.
+- [ ] Works at 375, 768, 1280, 1440 px; no horizontal scroll.
+- [ ] Keyboard-only pass and visible focus.
+- [ ] Empty, loading, error states exist.

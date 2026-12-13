@@ -1,0 +1,15 @@
+# Optional: for machines with Docker. Without Docker, use a local PostgreSQL and
+# scripts/setup-local-db.ps1 instead. api / ai / web services are added in later milestones.
+services:
+  postgres:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: sonder
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD}
+      POSTGRES_DB: sonder
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+volumes:
+  pgdata:

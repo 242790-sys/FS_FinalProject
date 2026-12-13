@@ -1,0 +1,28 @@
+node_modules/
+dist/
+build/
+coverage/
+.env
+.env.*
+!.env.example
+uploads/
+*.log
+.DS_Store
+.vscode/
+.idea/
+__pycache__/
+.venv/
+*.pyc
+ai-service/models/*.joblib
+backups/
+*.dump
+
+# Local tooling / assistant files (not part of the submission)
+CLAUDE.md
+AGENTS.md
+.claude/
+.agents/
+
+# Licensed dataset and trained model binaries (reproduce with ai-service/training scripts)
+ai-service/data/bbc/
+ai-service/models/*.joblib
