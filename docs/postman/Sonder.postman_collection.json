@@ -1,0 +1,4517 @@
+{
+  "info": {
+    "name": "Sonder API",
+    "description": "Sonder REST API (NestJS) under /api/v1. Select the \"Sonder (local)\" environment, fill in email/password of a seeded user (password: SEED_PASSWORD in backend/.env — never commit it), run Auth → Login, then any request. Requests needing another role: log in again as that user. Error shape: { statusCode, error, message, details?, path, timestamp }.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_postman_id": "b5f0a3a2-0a7e-4d2e-9c55-50f6d1a1e001"
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{accessToken}}",
+        "type": "string"
+      }
+    ]
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:3000/api/v1",
+      "type": "string"
+    },
+    {
+      "key": "accessToken",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "userId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "targetUserId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "articleId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "articleSlug",
+      "value": "the-bakery-that-became-a-co-operative",
+      "type": "string"
+    },
+    {
+      "key": "publishedArticleId",
+      "value": "dd3a72ea-f401-57a6-83a3-ac8ea7a8c286",
+      "type": "string"
+    },
+    {
+      "key": "categoryId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "tagId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "commentId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "notificationId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "suggestionId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "versionNumber",
+      "value": "1",
+      "type": "string"
+    },
+    {
+      "key": "uploadFile",
+      "value": "",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "Auth",
+      "description": "Register, login (stores accessToken), refresh, logout, current user. Login 10/min/IP, register 5/min/IP.",
+      "item": [
+        {
+          "name": "Login",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "login"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{email}}\",\n  \"password\": \"{{password}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Public. Returns `{ accessToken, user }` and sets the httpOnly `refresh_token` cookie (Path=/api/v1/auth). The test script stores the token in the `accessToken` collection variable. Fill `email` / `password` in the environment (never commit the password)."
+          },
+          "response": [
+            {
+              "name": "200 OK — logged in",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/auth/login",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "auth",
+                    "login"
+                  ]
+                },
+                "auth": {
+                  "type": "noauth"
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"email\": \"writer1@sonder.test\",\n  \"password\": \"••••\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "description": "Public. Returns `{ accessToken, user }` and sets the httpOnly `refresh_token` cookie (Path=/api/v1/auth). The test script stores the token in the `accessToken` collection variable. Fill `email` / `password` in the environment (never commit the password)."
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"accessToken\": \"<redacted>\",\n  \"user\": {\n    \"id\": \"b4412716-8341-4884-aafa-3e64fea00a7b\",\n    \"name\": \"Wren Hayes\",\n    \"email\": \"writer1@sonder.test\",\n    \"role\": \"WRITER\",\n    \"bio\": \"Writes about cities, transit and the people in them.\",\n    \"avatarUrl\": null,\n    \"isActive\": true,\n    \"createdAt\": \"2026-12-13T18:41:30.000Z\",\n    \"lastLoginAt\": \"2026-12-13T18:41:30.000Z\"\n  }\n}"
+            },
+            {
+              "name": "401 Wrong password",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/auth/login",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "auth",
+                    "login"
+                  ]
+                },
+                "auth": {
+                  "type": "noauth"
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"email\": \"writer1@sonder.test\",\n  \"password\": \"••••\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "description": "Public. Returns `{ accessToken, user }` and sets the httpOnly `refresh_token` cookie (Path=/api/v1/auth). The test script stores the token in the `accessToken` collection variable. Fill `email` / `password` in the environment (never commit the password)."
+              },
+              "status": "Unauthorized",
+              "code": 401,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"statusCode\": 401,\n  \"error\": \"INVALID_CREDENTIALS\",\n  \"message\": \"Email or password is incorrect.\",\n  \"path\": \"/api/v1/auth/login\",\n  \"timestamp\": \"2026-12-13T18:41:30.000Z\"\n}"
+            },
+            {
+              "name": "403 Account deactivated",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/auth/login",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "auth",
+                    "login"
+                  ]
+                },
+                "auth": {
+                  "type": "noauth"
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"email\": \"{{email}}\",\n  \"password\": \"{{password}}\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "description": "Public. Returns `{ accessToken, user }` and sets the httpOnly `refresh_token` cookie (Path=/api/v1/auth). The test script stores the token in the `accessToken` collection variable. Fill `email` / `password` in the environment (never commit the password)."
+              },
+              "status": "Forbidden",
+              "code": 403,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"statusCode\": 403,\n  \"error\": \"ACCOUNT_DEACTIVATED\",\n  \"message\": \"This account has been deactivated. Contact an administrator if you think this is a mistake.\",\n  \"path\": \"/api/v1/auth/login\",\n  \"timestamp\": \"2026-12-13T18:41:30.000Z\"\n}"
+            }
+          ],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', () => pm.response.to.have.status(200));",
+                  "const j = pm.response.json();",
+                  "pm.test('Has accessToken and user', () => { pm.expect(j.accessToken).to.be.a('string'); pm.expect(j.user).to.have.property('role'); });",
+                  "if (j.accessToken) { pm.collectionVariables.set('accessToken', j.accessToken); pm.collectionVariables.set('userId', j.user.id); }"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Register",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/auth/register",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "register"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"New Reader\",\n  \"email\": \"new.reader@sonder.test\",\n  \"password\": \"ChangeMe123\",\n  \"role\": \"READER\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Public. `role` is READER (default) or WRITER. Password ≥ 8 chars with a letter and a digit."
+          },
+          "response": [
+            {
+              "name": "201 Created",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/auth/register",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "auth",
+                    "register"
+                  ]
+                },
+                "auth": {
+                  "type": "noauth"
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"name\": \"New Reader\",\n  \"email\": \"new.reader@sonder.test\",\n  \"password\": \"ChangeMe123\",\n  \"role\": \"READER\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "description": "Public. `role` is READER (default) or WRITER. Password ≥ 8 chars with a letter and a digit."
+              },
+              "status": "Created",
+              "code": 201,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"id\": \"7f1c…\",\n  \"name\": \"New Reader\",\n  \"email\": \"new.reader@sonder.test\",\n  \"role\": \"READER\",\n  \"bio\": null,\n  \"avatarUrl\": null,\n  \"isActive\": true,\n  \"createdAt\": \"2026-12-13T18:41:30.000Z\",\n  \"lastLoginAt\": null\n}"
+            },
+            {
+              "name": "400 Missing email",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/auth/register",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "auth",
+                    "register"
+                  ]
+                },
+                "auth": {
+                  "type": "noauth"
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"name\": \"API Test Person\",\n  \"password\": \"••••\",\n  \"role\": \"READER\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "description": "Public. `role` is READER (default) or WRITER. Password ≥ 8 chars with a letter and a digit."
+              },
+              "status": "Bad Request",
+              "code": 400,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"statusCode\": 400,\n  \"error\": \"VALIDATION_ERROR\",\n  \"message\": \"Email is too long.\",\n  \"details\": [\n    {\n      \"field\": \"email\",\n      \"message\": \"Email is too long.\"\n    }\n  ],\n  \"path\": \"/api/v1/auth/register\",\n  \"timestamp\": \"2026-12-13T18:41:30.000Z\"\n}"
+            },
+            {
+              "name": "409 Email taken",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/auth/register",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "auth",
+                    "register"
+                  ]
+                },
+                "auth": {
+                  "type": "noauth"
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"name\": \"New Reader\",\n  \"email\": \"new.reader@sonder.test\",\n  \"password\": \"ChangeMe123\",\n  \"role\": \"READER\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "description": "Public. `role` is READER (default) or WRITER. Password ≥ 8 chars with a letter and a digit."
+              },
+              "status": "Conflict",
+              "code": 409,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"statusCode\": 409,\n  \"error\": \"EMAIL_TAKEN\",\n  \"message\": \"An account with this email already exists. Log in instead, or use a different email.\",\n  \"details\": [\n    {\n      \"field\": \"email\",\n      \"message\": \"This email is already registered.\"\n    }\n  ],\n  \"path\": \"/api/v1/auth/register\",\n  \"timestamp\": \"2026-12-13T18:41:30.000Z\"\n}"
+            }
+          ],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is one of 201/400/409', () => pm.expect(pm.response.code).to.be.oneOf([201, 400, 409]));",
+                  "pm.test('Error has the standard shape', () => { if (pm.response.code >= 400) { const j = pm.response.json(); pm.expect(j).to.have.keys('statusCode','error','message','path','timestamp', ...(j.details ? ['details'] : [])); } });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Refresh access token",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/auth/refresh",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "refresh"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "description": "Public, uses the `refresh_token` cookie set by login (Postman keeps it in its cookie jar). Rotates the cookie and returns `{ accessToken, user }`."
+          },
+          "response": [
+            {
+              "name": "401 No/invalid cookie",
+              "originalRequest": {
+                "method": "POST",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/auth/refresh",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "auth",
+                    "refresh"
+                  ]
+                },
+                "auth": {
+                  "type": "noauth"
+                },
+                "description": "Public, uses the `refresh_token` cookie set by login (Postman keeps it in its cookie jar). Rotates the cookie and returns `{ accessToken, user }`."
+              },
+              "status": "Unauthorized",
+              "code": 401,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"statusCode\": 401,\n  \"error\": \"INVALID_REFRESH_TOKEN\",\n  \"message\": \"Your session has expired. Please log in again.\",\n  \"path\": \"/api/v1/auth/refresh\",\n  \"timestamp\": \"2026-12-13T18:41:30.000Z\"\n}"
+            }
+          ],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is one of 200/401', () => pm.expect(pm.response.code).to.be.oneOf([200, 401]));",
+                  "if (pm.response.code === 200) pm.collectionVariables.set('accessToken', pm.response.json().accessToken);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Current user",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/auth/me",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "me"
+              ]
+            }
+          },
+          "response": [
+            {
+              "name": "200 OK",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/auth/me",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "auth",
+                    "me"
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"id\": \"b4412716-8341-4884-aafa-3e64fea00a7b\",\n  \"name\": \"Wren Hayes\",\n  \"email\": \"writer1@sonder.test\",\n  \"role\": \"WRITER\",\n  \"bio\": \"…\",\n  \"avatarUrl\": null,\n  \"isActive\": true,\n  \"createdAt\": \"2026-12-13T18:41:30.000Z\",\n  \"lastLoginAt\": \"2026-12-13T18:41:30.000Z\"\n}"
+            },
+            {
+              "name": "401 No token",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/auth/me",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "auth",
+                    "me"
+                  ]
+                }
+              },
+              "status": "Unauthorized",
+              "code": 401,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"statusCode\": 401,\n  \"error\": \"UNAUTHORIZED\",\n  \"message\": \"Please log in to continue.\",\n  \"path\": \"/api/v1/auth/me\",\n  \"timestamp\": \"2026-12-13T18:41:30.000Z\"\n}"
+            }
+          ],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Current user — no token (expect 401)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/auth/me",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "me"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 401', () => pm.response.to.have.status(401));",
+                  "pm.test('Error has the standard shape', () => { if (pm.response.code >= 400) { const j = pm.response.json(); pm.expect(j).to.have.keys('statusCode','error','message','path','timestamp', ...(j.details ? ['details'] : [])); } });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Logout",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/auth/logout",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "logout"
+              ]
+            },
+            "description": "Clears the refresh cookie and the stored refresh hash. 204."
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 204', () => pm.response.to.have.status(204));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Users/Profile",
+      "description": "Own profile and public profiles.",
+      "item": [
+        {
+          "name": "Update my profile",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/users/me",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "users",
+                "me"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Wren Hayes\",\n  \"bio\": \"Writes about cities and transit.\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Change my password",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/users/me/password",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "users",
+                "me",
+                "password"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"currentPassword\": \"{{password}}\",\n  \"newPassword\": \"{{newPassword}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "204 on success; 400 `INVALID_CURRENT_PASSWORD` if the current password is wrong. Keeps the current session."
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is one of 204/400', () => pm.expect(pm.response.code).to.be.oneOf([204, 400]));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Public profile",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/users/{{userId}}/profile",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "users",
+                "{{userId}}",
+                "profile"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "description": "Public. `{ id, name, bio, avatarUrl, role, publishedCount, joinedAt }`; 404 for unknown or deactivated users. Their articles: `GET /articles?author=:id`."
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is one of 200/404', () => pm.expect(pm.response.code).to.be.oneOf([200, 404]));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Articles",
+      "description": "Public feed and detail, the writer's own articles, create/update/delete.",
+      "item": [
+        {
+          "name": "Public feed",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/articles?page=1&limit=10&sort=newest",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "articles"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "limit",
+                  "value": "10"
+                },
+                {
+                  "key": "sort",
+                  "value": "newest"
+                }
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Paginated', () => pm.expect(pm.response.json()).to.have.keys('data','meta'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Published article by slug",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/articles/slug/{{articleSlug}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "articles",
+                "slug",
+                "{{articleSlug}}"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "description": "Public (optional Bearer sets `likedByMe`)."
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is one of 200/404', () => pm.expect(pm.response.code).to.be.oneOf([200, 404]));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Create article (writer)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/articles",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "articles"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"[API test] How hospitals use machine learning\",\n  \"excerpt\": \"A short summary.\",\n  \"bodyHtml\": \"<p>Draft body…</p>\",\n  \"categoryId\": \"{{categoryId}}\",\n  \"tags\": [\n    \"machine-learning\",\n    \"health\"\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "WRITER, ADMIN. Creates a DRAFT (201). Unknown fields such as `status` → 400. More than 5 tags → 400 `TOO_MANY_TAGS`."
+          },
+          "response": [
+            {
+              "name": "201 Created (DRAFT)",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/articles",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "articles"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"title\": \"[API test] How hospitals use machine learning\",\n  \"excerpt\": \"A short summary.\",\n  \"bodyHtml\": \"<p>Draft body…</p>\",\n  \"categoryId\": \"{{categoryId}}\",\n  \"tags\": [\n    \"machine-learning\",\n    \"health\"\n  ]\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "description": "WRITER, ADMIN. Creates a DRAFT (201). Unknown fields such as `status` → 400. More than 5 tags → 400 `TOO_MANY_TAGS`."
+              },
+              "status": "Created",
+              "code": 201,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"id\": \"3cc10306-331b-45a7-a45f-003759adb468\",\n  \"title\": \"How hospitals use machine learning\",\n  \"slug\": null,\n  \"excerpt\": \"A short summary of the article.\",\n  \"coverImageUrl\": null,\n  \"status\": \"DRAFT\",\n  \"readingMinutes\": 2,\n  \"currentVersion\": 1,\n  \"viewCount\": 0,\n  \"likeCount\": 0,\n  \"commentCount\": 0,\n  \"category\": {\n    \"id\": \"d270ed42-1e0d-4837-b027-e634323704ed\",\n    \"name\": \"Technology\",\n    \"slug\": \"technology\"\n  },\n  \"tags\": [\n    {\n      \"id\": \"ec07e924-c585-4259-bc4d-fb39963c35d1\",\n      \"name\": \"Machine Learning\",\n      \"slug\": \"machine-learning\"\n    }\n  ],\n  \"author\": {\n    \"id\": \"b4412716-8341-4884-aafa-3e64fea00a7b\",\n    \"name\": \"Wren Hayes\",\n    \"avatarUrl\": null\n  },\n  \"createdAt\": \"2026-12-13T18:41:30.000Z\",\n  \"updatedAt\": \"2026-12-13T18:41:30.000Z\",\n  \"submittedAt\": null,\n  \"approvedAt\": null,\n  \"publishedAt\": null,\n  \"bodyHtml\": \"<p>Draft body…</p>\"\n}"
+            },
+            {
+              "name": "403 Reader cannot create",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/articles",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "articles"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"title\": \"[API test] How hospitals use machine learning\",\n  \"excerpt\": \"A short summary.\",\n  \"bodyHtml\": \"<p>Draft body…</p>\",\n  \"categoryId\": \"{{categoryId}}\",\n  \"tags\": [\n    \"machine-learning\",\n    \"health\"\n  ]\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "description": "WRITER, ADMIN. Creates a DRAFT (201). Unknown fields such as `status` → 400. More than 5 tags → 400 `TOO_MANY_TAGS`."
+              },
+              "status": "Forbidden",
+              "code": 403,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"statusCode\": 403,\n  \"error\": \"FORBIDDEN\",\n  \"message\": \"Your role doesn't have access to this. Ask an administrator if you need it.\",\n  \"path\": \"/api/v1/articles\",\n  \"timestamp\": \"2026-12-13T18:41:30.000Z\"\n}"
+            },
+            {
+              "name": "400 Unknown field",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/articles",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "articles"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"title\": \"x\",\n  \"status\": \"PUBLISHED\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "description": "WRITER, ADMIN. Creates a DRAFT (201). Unknown fields such as `status` → 400. More than 5 tags → 400 `TOO_MANY_TAGS`."
+              },
+              "status": "Bad Request",
+              "code": 400,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"statusCode\": 400,\n  \"error\": \"VALIDATION_ERROR\",\n  \"message\": \"\\\"status\\\" is not an accepted field.\",\n  \"details\": [\n    {\n      \"field\": \"status\",\n      \"message\": \"\\\"status\\\" is not an accepted field.\"\n    }\n  ],\n  \"path\": \"/api/v1/articles\",\n  \"timestamp\": \"2026-12-13T18:41:30.000Z\"\n}"
+            }
+          ],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 201', () => pm.response.to.have.status(201));",
+                  "const j = pm.response.json();",
+                  "pm.test('Draft created', () => pm.expect(j.status).to.eql('DRAFT'));",
+                  "pm.collectionVariables.set('articleId', j.id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Get article by id",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/articles/{{articleId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "articles",
+                "{{articleId}}"
+              ]
+            },
+            "description": "WRITER (own), EDITOR (not drafts), ADMIN. Others/malformed id/unknown id → 404."
+          },
+          "response": [
+            {
+              "name": "200 OK",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/articles/{{articleId}}",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "articles",
+                    "{{articleId}}"
+                  ]
+                },
+                "description": "WRITER (own), EDITOR (not drafts), ADMIN. Others/malformed id/unknown id → 404."
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"id\": \"3cc10306-331b-45a7-a45f-003759adb468\",\n  \"title\": \"How hospitals use machine learning\",\n  \"slug\": null,\n  \"excerpt\": \"A short summary of the article.\",\n  \"coverImageUrl\": null,\n  \"status\": \"DRAFT\",\n  \"readingMinutes\": 2,\n  \"currentVersion\": 3,\n  \"viewCount\": 0,\n  \"likeCount\": 0,\n  \"commentCount\": 0,\n  \"category\": {\n    \"id\": \"d270ed42-1e0d-4837-b027-e634323704ed\",\n    \"name\": \"Technology\",\n    \"slug\": \"technology\"\n  },\n  \"tags\": [\n    {\n      \"id\": \"ec07e924-c585-4259-bc4d-fb39963c35d1\",\n      \"name\": \"Machine Learning\",\n      \"slug\": \"machine-learning\"\n    }\n  ],\n  \"author\": {\n    \"id\": \"b4412716-8341-4884-aafa-3e64fea00a7b\",\n    \"name\": \"Wren Hayes\",\n    \"avatarUrl\": null\n  },\n  \"createdAt\": \"2026-12-13T18:41:30.000Z\",\n  \"updatedAt\": \"2026-12-13T18:41:30.000Z\",\n  \"submittedAt\": null,\n  \"approvedAt\": null,\n  \"publishedAt\": null,\n  \"bodyHtml\": \"<p>…</p>\"\n}"
+            },
+            {
+              "name": "404 Not found (also non-UUID id)",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/articles/{{articleId}}",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "articles",
+                    "{{articleId}}"
+                  ]
+                },
+                "description": "WRITER (own), EDITOR (not drafts), ADMIN. Others/malformed id/unknown id → 404."
+              },
+              "status": "Not Found",
+              "code": 404,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"statusCode\": 404,\n  \"error\": \"NOT_FOUND\",\n  \"message\": \"Article not found.\",\n  \"path\": \"/api/v1/articles/not-a-uuid\",\n  \"timestamp\": \"2026-12-13T18:41:30.000Z\"\n}"
+            }
+          ],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Update article",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/articles/{{articleId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "articles",
+                "{{articleId}}"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"[API test] How hospitals use machine learning (edited)\",\n  \"tags\": [\n    \"machine-learning\"\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Author only; DRAFT or CHANGES_REQUESTED (CHANGES_REQUESTED → DRAFT). Otherwise 409 `ARTICLE_LOCKED`."
+          },
+          "response": [
+            {
+              "name": "200 OK",
+              "originalRequest": {
+                "method": "PATCH",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/articles/{{articleId}}",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "articles",
+                    "{{articleId}}"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"title\": \"[API test] How hospitals use machine learning (edited)\",\n  \"tags\": [\n    \"machine-learning\"\n  ]\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "description": "Author only; DRAFT or CHANGES_REQUESTED (CHANGES_REQUESTED → DRAFT). Otherwise 409 `ARTICLE_LOCKED`."
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"id\": \"3cc10306-331b-45a7-a45f-003759adb468\",\n  \"title\": \"How hospitals use machine learning\",\n  \"slug\": null,\n  \"excerpt\": \"A short summary of the article.\",\n  \"coverImageUrl\": null,\n  \"status\": \"DRAFT\",\n  \"readingMinutes\": 2,\n  \"currentVersion\": 3,\n  \"viewCount\": 0,\n  \"likeCount\": 0,\n  \"commentCount\": 0,\n  \"category\": {\n    \"id\": \"d270ed42-1e0d-4837-b027-e634323704ed\",\n    \"name\": \"Technology\",\n    \"slug\": \"technology\"\n  },\n  \"tags\": [\n    {\n      \"id\": \"ec07e924-c585-4259-bc4d-fb39963c35d1\",\n      \"name\": \"Machine Learning\",\n      \"slug\": \"machine-learning\"\n    }\n  ],\n  \"author\": {\n    \"id\": \"b4412716-8341-4884-aafa-3e64fea00a7b\",\n    \"name\": \"Wren Hayes\",\n    \"avatarUrl\": null\n  },\n  \"createdAt\": \"2026-12-13T18:41:30.000Z\",\n  \"updatedAt\": \"2026-12-13T18:41:30.000Z\",\n  \"submittedAt\": null,\n  \"approvedAt\": null,\n  \"publishedAt\": null\n}"
+            },
+            {
+              "name": "409 Locked (under review)",
+              "originalRequest": {
+                "method": "PATCH",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/articles/{{articleId}}",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "articles",
+                    "{{articleId}}"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"title\": \"[API test] How hospitals use machine learning (edited)\",\n  \"tags\": [\n    \"machine-learning\"\n  ]\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "description": "Author only; DRAFT or CHANGES_REQUESTED (CHANGES_REQUESTED → DRAFT). Otherwise 409 `ARTICLE_LOCKED`."
+              },
+              "status": "Conflict",
+              "code": 409,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"statusCode\": 409,\n  \"error\": \"ARTICLE_LOCKED\",\n  \"message\": \"This article is in review. You can't edit it until the editor is done.\",\n  \"path\": \"/api/v1/articles/3cc10306-331b-45a7-a45f-003759adb468\",\n  \"timestamp\": \"2026-12-13T18:41:30.000Z\"\n}"
+            }
+          ],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "My articles",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/me/articles?status=DRAFT,CHANGES_REQUESTED&page=1",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "me",
+                "articles"
+              ],
+              "query": [
+                {
+                  "key": "status",
+                  "value": "DRAFT,CHANGES_REQUESTED"
+                },
+                {
+                  "key": "page",
+                  "value": "1"
+                }
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Delete article",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/articles/{{articleId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "articles",
+                "{{articleId}}"
+              ]
+            },
+            "description": "Author while DRAFT, or ADMIN (any). Soft delete, 204."
+          },
+          "response": [
+            {
+              "name": "204 Deleted",
+              "originalRequest": {
+                "method": "DELETE",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/articles/{{articleId}}",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "articles",
+                    "{{articleId}}"
+                  ]
+                },
+                "description": "Author while DRAFT, or ADMIN (any). Soft delete, 204."
+              },
+              "status": "No Content",
+              "code": 204,
+              "_postman_previewlanguage": "text",
+              "header": [],
+              "cookie": [],
+              "body": ""
+            },
+            {
+              "name": "409 Not a draft",
+              "originalRequest": {
+                "method": "DELETE",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/articles/{{articleId}}",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "articles",
+                    "{{articleId}}"
+                  ]
+                },
+                "description": "Author while DRAFT, or ADMIN (any). Soft delete, 204."
+              },
+              "status": "Conflict",
+              "code": 409,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"statusCode\": 409,\n  \"error\": \"ARTICLE_LOCKED\",\n  \"message\": \"Only drafts can be deleted. This article has already been submitted.\",\n  \"path\": \"/api/v1/articles/3cc10306-331b-45a7-a45f-003759adb468\",\n  \"timestamp\": \"2026-12-13T18:41:30.000Z\"\n}"
+            }
+          ],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 204', () => pm.response.to.have.status(204));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Record a view",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/articles/{{articleId}}/view",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "articles",
+                "{{articleId}}",
+                "view"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "description": "Public (Bearer optional). PUBLISHED only, de-duplicated per viewer per 30 min. 204."
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is one of 204/404', () => pm.expect(pm.response.code).to.be.oneOf([204, 404]));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Categories & Tags",
+      "description": "Public lists; admin-only changes.",
+      "item": [
+        {
+          "name": "List categories",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/categories",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "categories"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "response": [
+            {
+              "name": "200 OK",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/categories",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "categories"
+                  ]
+                },
+                "auth": {
+                  "type": "noauth"
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "[\n  {\n    \"id\": \"81b95dcb-a0dc-4e38-9f41-0d4d13d6289e\",\n    \"name\": \"Business\",\n    \"slug\": \"business\",\n    \"description\": \"Companies, markets, work …\",\n    \"aiLabel\": \"business\",\n    \"publishedCount\": 6,\n    \"createdAt\": \"2026-12-13T18:41:30.000Z\",\n    \"updatedAt\": \"2026-12-13T18:41:30.000Z\"\n  }\n]"
+            }
+          ],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', () => pm.response.to.have.status(200));",
+                  "const j = pm.response.json();",
+                  "if (j.length) pm.collectionVariables.set('categoryId', j[0].id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Create category (admin)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/categories",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "categories"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Science\",\n  \"description\": \"Research and discovery.\",\n  \"aiLabel\": \"science\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is one of 201/409', () => pm.expect(pm.response.code).to.be.oneOf([201, 409]));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Update category (admin)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/categories/{{categoryId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "categories",
+                "{{categoryId}}"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"description\": \"Updated description.\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Delete category (admin)",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/categories/{{categoryId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "categories",
+                "{{categoryId}}"
+              ]
+            },
+            "description": "409 `CATEGORY_IN_USE` if any article uses it."
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is one of 204/409', () => pm.expect(pm.response.code).to.be.oneOf([204, 409]));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Tag autocomplete",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/tags?q=mach",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "tags"
+              ],
+              "query": [
+                {
+                  "key": "q",
+                  "value": "mach"
+                }
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Popular tags",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/tags/popular?limit=20",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "tags",
+                "popular"
+              ],
+              "query": [
+                {
+                  "key": "limit",
+                  "value": "20"
+                }
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', () => pm.response.to.have.status(200));",
+                  "const j = pm.response.json(); if (j.length) pm.collectionVariables.set('tagId', j[0].id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Rename tag (admin)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/tags/{{tagId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "tags",
+                "{{tagId}}"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Machine Learning\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is one of 200/409', () => pm.expect(pm.response.code).to.be.oneOf([200, 409]));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Delete tag (admin)",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/tags/{{tagId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "tags",
+                "{{tagId}}"
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 204', () => pm.response.to.have.status(204));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Uploads",
+      "description": "Cover image upload (multipart) and serving stored images.",
+      "item": [
+        {
+          "name": "Upload cover image",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/articles/{{articleId}}/cover",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "articles",
+                "{{articleId}}",
+                "cover"
+              ]
+            },
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "file",
+                  "type": "file",
+                  "src": []
+                }
+              ]
+            },
+            "description": "Author, editable status. Field `file`: JPEG/PNG/WebP ≤ UPLOAD_MAX_BYTES (5 MB). Type checked by magic bytes. 413 `FILE_TOO_LARGE`, 415 `UNSUPPORTED_FILE_TYPE`, 400 `FILE_REQUIRED`. Returns the article (200)."
+          },
+          "response": [
+            {
+              "name": "415 Wrong type",
+              "originalRequest": {
+                "method": "POST",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/articles/{{articleId}}/cover",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "articles",
+                    "{{articleId}}",
+                    "cover"
+                  ]
+                },
+                "body": {
+                  "mode": "formdata",
+                  "formdata": [
+                    {
+                      "key": "file",
+                      "type": "file",
+                      "src": []
+                    }
+                  ]
+                },
+                "description": "Author, editable status. Field `file`: JPEG/PNG/WebP ≤ UPLOAD_MAX_BYTES (5 MB). Type checked by magic bytes. 413 `FILE_TOO_LARGE`, 415 `UNSUPPORTED_FILE_TYPE`, 400 `FILE_REQUIRED`. Returns the article (200)."
+              },
+              "status": "Unsupported Media Type",
+              "code": 415,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"statusCode\": 415,\n  \"error\": \"UNSUPPORTED_FILE_TYPE\",\n  \"message\": \"Upload a JPG, PNG or WebP image.\",\n  \"details\": [\n    {\n      \"field\": \"file\",\n      \"message\": \"Must be a JPG, PNG or WebP image.\"\n    }\n  ],\n  \"path\": \"/api/v1/articles/3cc10306-331b-45a7-a45f-003759adb468/cover\",\n  \"timestamp\": \"2026-12-13T18:41:30.000Z\"\n}"
+            },
+            {
+              "name": "413 Too large",
+              "originalRequest": {
+                "method": "POST",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/articles/{{articleId}}/cover",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "articles",
+                    "{{articleId}}",
+                    "cover"
+                  ]
+                },
+                "body": {
+                  "mode": "formdata",
+                  "formdata": [
+                    {
+                      "key": "file",
+                      "type": "file",
+                      "src": []
+                    }
+                  ]
+                },
+                "description": "Author, editable status. Field `file`: JPEG/PNG/WebP ≤ UPLOAD_MAX_BYTES (5 MB). Type checked by magic bytes. 413 `FILE_TOO_LARGE`, 415 `UNSUPPORTED_FILE_TYPE`, 400 `FILE_REQUIRED`. Returns the article (200)."
+              },
+              "status": "Payload Too Large",
+              "code": 413,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"statusCode\": 413,\n  \"error\": \"FILE_TOO_LARGE\",\n  \"message\": \"This image is too large. The limit is 5 MB.\",\n  \"details\": [\n    {\n      \"field\": \"file\",\n      \"message\": \"File too large.\"\n    }\n  ],\n  \"path\": \"/api/v1/articles/3cc10306-331b-45a7-a45f-003759adb468/cover\",\n  \"timestamp\": \"2026-12-13T18:41:30.000Z\"\n}"
+            }
+          ],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Remove cover image",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/articles/{{articleId}}/cover",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "articles",
+                "{{articleId}}",
+                "cover"
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Get uploaded file",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/uploads/{{uploadFile}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "uploads",
+                "{{uploadFile}}"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "description": "Public. `<uuid>.jpg|png|webp`; nosniff, inline."
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is one of 200/404', () => pm.expect(pm.response.code).to.be.oneOf([200, 404]));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Workflow",
+      "description": "DRAFT → UNDER_REVIEW → CHANGES_REQUESTED / APPROVED / REJECTED → PUBLISHED. Log in as the right role before each step.",
+      "item": [
+        {
+          "name": "Submit for review (writer)",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/articles/{{articleId}}/submit",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "articles",
+                "{{articleId}}",
+                "submit"
+              ]
+            },
+            "description": "Author. DRAFT → UNDER_REVIEW. 422 `ARTICLE_INCOMPLETE` with `details` (title, ≥ 200 words, category, ≤ 5 tags)."
+          },
+          "response": [
+            {
+              "name": "200 Submitted",
+              "originalRequest": {
+                "method": "POST",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/articles/{{articleId}}/submit",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "articles",
+                    "{{articleId}}",
+                    "submit"
+                  ]
+                },
+                "description": "Author. DRAFT → UNDER_REVIEW. 422 `ARTICLE_INCOMPLETE` with `details` (title, ≥ 200 words, category, ≤ 5 tags)."
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"id\": \"3cc10306-331b-45a7-a45f-003759adb468\",\n  \"title\": \"How hospitals use machine learning\",\n  \"slug\": null,\n  \"excerpt\": \"A short summary of the article.\",\n  \"coverImageUrl\": null,\n  \"status\": \"UNDER_REVIEW\",\n  \"readingMinutes\": 2,\n  \"currentVersion\": 3,\n  \"viewCount\": 0,\n  \"likeCount\": 0,\n  \"commentCount\": 0,\n  \"category\": {\n    \"id\": \"d270ed42-1e0d-4837-b027-e634323704ed\",\n    \"name\": \"Technology\",\n    \"slug\": \"technology\"\n  },\n  \"tags\": [\n    {\n      \"id\": \"ec07e924-c585-4259-bc4d-fb39963c35d1\",\n      \"name\": \"Machine Learning\",\n      \"slug\": \"machine-learning\"\n    }\n  ],\n  \"author\": {\n    \"id\": \"b4412716-8341-4884-aafa-3e64fea00a7b\",\n    \"name\": \"Wren Hayes\",\n    \"avatarUrl\": null\n  },\n  \"createdAt\": \"2026-12-13T18:41:30.000Z\",\n  \"updatedAt\": \"2026-12-13T18:41:30.000Z\",\n  \"submittedAt\": \"2026-12-13T18:41:30.000Z\",\n  \"approvedAt\": null,\n  \"publishedAt\": null\n}"
+            },
+            {
+              "name": "422 Incomplete",
+              "originalRequest": {
+                "method": "POST",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/articles/{{articleId}}/submit",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "articles",
+                    "{{articleId}}",
+                    "submit"
+                  ]
+                },
+                "description": "Author. DRAFT → UNDER_REVIEW. 422 `ARTICLE_INCOMPLETE` with `details` (title, ≥ 200 words, category, ≤ 5 tags)."
+              },
+              "status": "Unprocessable Entity",
+              "code": 422,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"statusCode\": 422,\n  \"error\": \"ARTICLE_INCOMPLETE\",\n  \"message\": \"This article is not ready for review yet. Fix the items listed and submit again.\",\n  \"details\": [\n    {\n      \"field\": \"bodyHtml\",\n      \"message\": \"Body needs at least 200 words — currently 6.\"\n    },\n    {\n      \"field\": \"categoryId\",\n      \"message\": \"Add a category.\"\n    }\n  ],\n  \"path\": \"/api/v1/articles/3cc10306-331b-45a7-a45f-003759adb468/submit\",\n  \"timestamp\": \"2026-12-13T18:41:30.000Z\"\n}"
+            }
+          ],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is one of 200/422', () => pm.expect(pm.response.code).to.be.oneOf([200, 422]));",
+                  "if (pm.response.code === 422) pm.test('Has details', () => pm.expect(pm.response.json().details).to.be.an('array').that.is.not.empty);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Review queue (editor)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/reviews/queue?page=1&limit=10",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "reviews",
+                "queue"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "limit",
+                  "value": "10"
+                }
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Start review (editor)",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/articles/{{articleId}}/review/start",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "articles",
+                "{{articleId}}",
+                "review",
+                "start"
+              ]
+            },
+            "description": "EDITOR, ADMIN (not the author). No status change; notifies the author once per round."
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Decide: request changes (editor)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/articles/{{articleId}}/review",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "articles",
+                "{{articleId}}",
+                "review"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"decision\": \"CHANGES_REQUESTED\",\n  \"feedback\": \"Please add a source for the second paragraph.\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "EDITOR, ADMIN (not author). `decision`: APPROVED | CHANGES_REQUESTED | REJECTED; feedback required unless APPROVED; `publish: true` only with APPROVED."
+          },
+          "response": [
+            {
+              "name": "200 Changes requested",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/articles/{{articleId}}/review",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "articles",
+                    "{{articleId}}",
+                    "review"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"decision\": \"CHANGES_REQUESTED\",\n  \"feedback\": \"Please add a source for the second paragraph.\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "description": "EDITOR, ADMIN (not author). `decision`: APPROVED | CHANGES_REQUESTED | REJECTED; feedback required unless APPROVED; `publish: true` only with APPROVED."
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"id\": \"3cc10306-331b-45a7-a45f-003759adb468\",\n  \"title\": \"How hospitals use machine learning\",\n  \"slug\": null,\n  \"excerpt\": \"A short summary of the article.\",\n  \"coverImageUrl\": null,\n  \"status\": \"CHANGES_REQUESTED\",\n  \"readingMinutes\": 2,\n  \"currentVersion\": 3,\n  \"viewCount\": 0,\n  \"likeCount\": 0,\n  \"commentCount\": 0,\n  \"category\": {\n    \"id\": \"d270ed42-1e0d-4837-b027-e634323704ed\",\n    \"name\": \"Technology\",\n    \"slug\": \"technology\"\n  },\n  \"tags\": [\n    {\n      \"id\": \"ec07e924-c585-4259-bc4d-fb39963c35d1\",\n      \"name\": \"Machine Learning\",\n      \"slug\": \"machine-learning\"\n    }\n  ],\n  \"author\": {\n    \"id\": \"b4412716-8341-4884-aafa-3e64fea00a7b\",\n    \"name\": \"Wren Hayes\",\n    \"avatarUrl\": null\n  },\n  \"createdAt\": \"2026-12-13T18:41:30.000Z\",\n  \"updatedAt\": \"2026-12-13T18:41:30.000Z\",\n  \"submittedAt\": \"2026-12-13T18:41:30.000Z\",\n  \"approvedAt\": null,\n  \"publishedAt\": null\n}"
+            },
+            {
+              "name": "400 Feedback required",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/articles/{{articleId}}/review",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "articles",
+                    "{{articleId}}",
+                    "review"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"decision\": \"CHANGES_REQUESTED\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "description": "EDITOR, ADMIN (not author). `decision`: APPROVED | CHANGES_REQUESTED | REJECTED; feedback required unless APPROVED; `publish: true` only with APPROVED."
+              },
+              "status": "Bad Request",
+              "code": 400,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"statusCode\": 400,\n  \"error\": \"FEEDBACK_REQUIRED\",\n  \"message\": \"Add feedback so the writer knows what to change or why it was not accepted.\",\n  \"details\": [\n    {\n      \"field\": \"feedback\",\n      \"message\": \"Feedback is required for this decision.\"\n    }\n  ],\n  \"path\": \"/api/v1/articles/3cc10306-331b-45a7-a45f-003759adb468/review\",\n  \"timestamp\": \"2026-12-13T18:41:30.000Z\"\n}"
+            },
+            {
+              "name": "403 Writer cannot review",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/articles/{{articleId}}/review",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "articles",
+                    "{{articleId}}",
+                    "review"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"decision\": \"CHANGES_REQUESTED\",\n  \"feedback\": \"Please add a source for the second paragraph.\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "description": "EDITOR, ADMIN (not author). `decision`: APPROVED | CHANGES_REQUESTED | REJECTED; feedback required unless APPROVED; `publish: true` only with APPROVED."
+              },
+              "status": "Forbidden",
+              "code": 403,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"statusCode\": 403,\n  \"error\": \"FORBIDDEN\",\n  \"message\": \"Your role doesn't have access to this. Ask an administrator if you need it.\",\n  \"path\": \"/api/v1/articles/3cc10306-331b-45a7-a45f-003759adb468/review\",\n  \"timestamp\": \"2026-12-13T18:41:30.000Z\"\n}"
+            },
+            {
+              "name": "409 Not under review",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/articles/{{articleId}}/review",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "articles",
+                    "{{articleId}}",
+                    "review"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"decision\": \"CHANGES_REQUESTED\",\n  \"feedback\": \"Please add a source for the second paragraph.\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "description": "EDITOR, ADMIN (not author). `decision`: APPROVED | CHANGES_REQUESTED | REJECTED; feedback required unless APPROVED; `publish: true` only with APPROVED."
+              },
+              "status": "Conflict",
+              "code": 409,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"statusCode\": 409,\n  \"error\": \"INVALID_TRANSITION\",\n  \"message\": \"This article was not accepted. Only articles in review can be reviewed.\",\n  \"path\": \"/api/v1/articles/3cc10306-331b-45a7-a45f-003759adb468/review\",\n  \"timestamp\": \"2026-12-13T18:41:30.000Z\"\n}"
+            }
+          ],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Error has the standard shape', () => { if (pm.response.code >= 400) { const j = pm.response.json(); pm.expect(j).to.have.keys('statusCode','error','message','path','timestamp', ...(j.details ? ['details'] : [])); } });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Decide: approve (editor)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/articles/{{articleId}}/review",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "articles",
+                "{{articleId}}",
+                "review"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"decision\": \"APPROVED\",\n  \"feedback\": \"Ready to go.\",\n  \"publish\": false\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Decide: reject (editor)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/articles/{{articleId}}/review",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "articles",
+                "{{articleId}}",
+                "review"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"decision\": \"REJECTED\",\n  \"feedback\": \"Out of scope for Sonder.\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Publish queue (editor)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/reviews/publish-queue",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "reviews",
+                "publish-queue"
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Publish (editor)",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/articles/{{articleId}}/publish",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "articles",
+                "{{articleId}}",
+                "publish"
+              ]
+            },
+            "description": "EDITOR, ADMIN. APPROVED → PUBLISHED (cannot be undone). Else 409 `INVALID_TRANSITION`."
+          },
+          "response": [
+            {
+              "name": "200 Published",
+              "originalRequest": {
+                "method": "POST",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/articles/{{articleId}}/publish",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "articles",
+                    "{{articleId}}",
+                    "publish"
+                  ]
+                },
+                "description": "EDITOR, ADMIN. APPROVED → PUBLISHED (cannot be undone). Else 409 `INVALID_TRANSITION`."
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"id\": \"3cc10306-331b-45a7-a45f-003759adb468\",\n  \"title\": \"How hospitals use machine learning\",\n  \"slug\": \"how-hospitals-use-machine-learning\",\n  \"excerpt\": \"A short summary of the article.\",\n  \"coverImageUrl\": null,\n  \"status\": \"PUBLISHED\",\n  \"readingMinutes\": 2,\n  \"currentVersion\": 3,\n  \"viewCount\": 0,\n  \"likeCount\": 0,\n  \"commentCount\": 0,\n  \"category\": {\n    \"id\": \"d270ed42-1e0d-4837-b027-e634323704ed\",\n    \"name\": \"Technology\",\n    \"slug\": \"technology\"\n  },\n  \"tags\": [\n    {\n      \"id\": \"ec07e924-c585-4259-bc4d-fb39963c35d1\",\n      \"name\": \"Machine Learning\",\n      \"slug\": \"machine-learning\"\n    }\n  ],\n  \"author\": {\n    \"id\": \"b4412716-8341-4884-aafa-3e64fea00a7b\",\n    \"name\": \"Wren Hayes\",\n    \"avatarUrl\": null\n  },\n  \"createdAt\": \"2026-12-13T18:41:30.000Z\",\n  \"updatedAt\": \"2026-12-13T18:41:30.000Z\",\n  \"submittedAt\": null,\n  \"approvedAt\": null,\n  \"publishedAt\": \"2026-12-13T18:41:30.000Z\"\n}"
+            },
+            {
+              "name": "409 Not approved",
+              "originalRequest": {
+                "method": "POST",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/articles/{{articleId}}/publish",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "articles",
+                    "{{articleId}}",
+                    "publish"
+                  ]
+                },
+                "description": "EDITOR, ADMIN. APPROVED → PUBLISHED (cannot be undone). Else 409 `INVALID_TRANSITION`."
+              },
+              "status": "Conflict",
+              "code": 409,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"statusCode\": 409,\n  \"error\": \"INVALID_TRANSITION\",\n  \"message\": \"This article is already in review. Only approved articles can be published.\",\n  \"path\": \"/api/v1/articles/3cc10306-331b-45a7-a45f-003759adb468/publish\",\n  \"timestamp\": \"2026-12-13T18:41:30.000Z\"\n}"
+            }
+          ],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is one of 200/409', () => pm.expect(pm.response.code).to.be.oneOf([200, 409]));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Reviews",
+      "description": "Review history of an article.",
+      "item": [
+        {
+          "name": "Review history",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/articles/{{articleId}}/reviews",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "articles",
+                "{{articleId}}",
+                "reviews"
+              ]
+            },
+            "description": "Author, EDITOR, ADMIN. Newest first."
+          },
+          "response": [
+            {
+              "name": "200 OK",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/articles/{{articleId}}/reviews",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "articles",
+                    "{{articleId}}",
+                    "reviews"
+                  ]
+                },
+                "description": "Author, EDITOR, ADMIN. Newest first."
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "[\n  {\n    \"id\": \"df130810-a3eb-4b97-bc9f-fe4c07c3029a\",\n    \"decision\": \"CHANGES_REQUESTED\",\n    \"feedback\": \"Please add a source for the second paragraph.\",\n    \"reviewer\": {\n      \"id\": \"594be50b-08db-4999-bb78-44fbbf3f5b2c\",\n      \"name\": \"Elena Park\"\n    },\n    \"versionNumber\": 3,\n    \"createdAt\": \"2026-12-13T18:41:30.000Z\"\n  }\n]"
+            }
+          ],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Versions",
+      "description": "Append-only snapshots (SAVE, SUBMIT, RESTORE, PUBLISH).",
+      "item": [
+        {
+          "name": "List versions",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/articles/{{articleId}}/versions",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "articles",
+                "{{articleId}}",
+                "versions"
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', () => pm.response.to.have.status(200));",
+                  "const j = pm.response.json(); if (j.length) pm.collectionVariables.set('versionNumber', j[j.length - 1].versionNumber);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Get one version",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/articles/{{articleId}}/versions/{{versionNumber}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "articles",
+                "{{articleId}}",
+                "versions",
+                "{{versionNumber}}"
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Restore a version",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/articles/{{articleId}}/versions/{{versionNumber}}/restore",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "articles",
+                "{{articleId}}",
+                "versions",
+                "{{versionNumber}}",
+                "restore"
+              ]
+            },
+            "description": "Author (or ADMIN), DRAFT / CHANGES_REQUESTED only. 201 article detail; 409 `ARTICLE_LOCKED` otherwise."
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is one of 201/409', () => pm.expect(pm.response.code).to.be.oneOf([201, 409]));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Comments & Moderation",
+      "description": "Public comments, editorial feedback thread, moderation.",
+      "item": [
+        {
+          "name": "List comments (public)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/articles/{{publishedArticleId}}/comments?page=1&limit=10",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "articles",
+                "{{publishedArticleId}}",
+                "comments"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "limit",
+                  "value": "10"
+                }
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Post comment",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/articles/{{publishedArticleId}}/comments",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "articles",
+                "{{publishedArticleId}}",
+                "comments"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"body\": \"Great read — thanks for writing this.\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Any logged-in user; article must be PUBLISHED (409 `COMMENTS_CLOSED`). 1–2000 chars, plain text. Per-user rate limit (429)."
+          },
+          "response": [
+            {
+              "name": "201 Created",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/articles/{{publishedArticleId}}/comments",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "articles",
+                    "{{publishedArticleId}}",
+                    "comments"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"body\": \"Great read — thanks for writing this.\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "description": "Any logged-in user; article must be PUBLISHED (409 `COMMENTS_CLOSED`). 1–2000 chars, plain text. Per-user rate limit (429)."
+              },
+              "status": "Created",
+              "code": 201,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"id\": \"e091cc4e-bd18-4816-b47c-1002351b19e6\",\n  \"body\": \"Great read — thanks for writing this.\",\n  \"state\": \"VISIBLE\",\n  \"author\": {\n    \"id\": \"…\",\n    \"name\": \"Ravi Menon\",\n    \"avatarUrl\": null\n  },\n  \"parentId\": null,\n  \"createdAt\": \"2026-12-13T18:41:30.000Z\",\n  \"updatedAt\": \"2026-12-13T18:41:30.000Z\",\n  \"replies\": []\n}"
+            },
+            {
+              "name": "400 Empty body",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/articles/{{publishedArticleId}}/comments",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "articles",
+                    "{{publishedArticleId}}",
+                    "comments"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"body\": \"Great read — thanks for writing this.\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "description": "Any logged-in user; article must be PUBLISHED (409 `COMMENTS_CLOSED`). 1–2000 chars, plain text. Per-user rate limit (429)."
+              },
+              "status": "Bad Request",
+              "code": 400,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"statusCode\": 400,\n  \"error\": \"VALIDATION_ERROR\",\n  \"message\": \"Write something before posting.\",\n  \"details\": [\n    {\n      \"field\": \"body\",\n      \"message\": \"Write something before posting.\"\n    }\n  ],\n  \"path\": \"/api/v1/articles/3cc10306-331b-45a7-a45f-003759adb468/comments\",\n  \"timestamp\": \"2026-12-13T18:41:30.000Z\"\n}"
+            },
+            {
+              "name": "409 Not published",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/articles/{{publishedArticleId}}/comments",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "articles",
+                    "{{publishedArticleId}}",
+                    "comments"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"body\": \"Great read — thanks for writing this.\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "description": "Any logged-in user; article must be PUBLISHED (409 `COMMENTS_CLOSED`). 1–2000 chars, plain text. Per-user rate limit (429)."
+              },
+              "status": "Conflict",
+              "code": 409,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"statusCode\": 409,\n  \"error\": \"COMMENTS_CLOSED\",\n  \"message\": \"Comments open once the article is published.\",\n  \"path\": \"/api/v1/articles/3cc10306-331b-45a7-a45f-003759adb468/comments\",\n  \"timestamp\": \"2026-12-13T18:41:30.000Z\"\n}"
+            }
+          ],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 201', () => pm.response.to.have.status(201));",
+                  "pm.collectionVariables.set('commentId', pm.response.json().id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Reply to a comment",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/articles/{{publishedArticleId}}/comments",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "articles",
+                "{{publishedArticleId}}",
+                "comments"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"body\": \"Agreed!\",\n  \"parentId\": \"{{commentId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 201', () => pm.response.to.have.status(201));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Editorial feedback thread",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/articles/{{articleId}}/feedback",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "articles",
+                "{{articleId}}",
+                "feedback"
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Post editorial feedback",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/articles/{{articleId}}/feedback",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "articles",
+                "{{articleId}}",
+                "feedback"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"body\": \"Could you expand the conclusion?\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 201', () => pm.response.to.have.status(201));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Delete comment",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/comments/{{commentId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "comments",
+                "{{commentId}}"
+              ]
+            },
+            "description": "Own comment, EDITOR, ADMIN. Soft delete, 204."
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 204', () => pm.response.to.have.status(204));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Moderate comment (editor)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/comments/{{commentId}}/moderate",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "comments",
+                "{{commentId}}",
+                "moderate"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"state\": \"HIDDEN\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Moderation list (editor)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/moderation/comments?state=VISIBLE&page=1",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "moderation",
+                "comments"
+              ],
+              "query": [
+                {
+                  "key": "state",
+                  "value": "VISIBLE"
+                },
+                {
+                  "key": "page",
+                  "value": "1"
+                }
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Likes",
+      "description": "Idempotent like / unlike of PUBLISHED articles.",
+      "item": [
+        {
+          "name": "Like article",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/articles/{{publishedArticleId}}/like",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "articles",
+                "{{publishedArticleId}}",
+                "like"
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 204', () => pm.response.to.have.status(204));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Unlike article",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/articles/{{publishedArticleId}}/like",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "articles",
+                "{{publishedArticleId}}",
+                "like"
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 204', () => pm.response.to.have.status(204));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Notifications",
+      "description": "The caller's own notifications.",
+      "item": [
+        {
+          "name": "List notifications",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/notifications?unread=true&page=1",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "notifications"
+              ],
+              "query": [
+                {
+                  "key": "unread",
+                  "value": "true"
+                },
+                {
+                  "key": "page",
+                  "value": "1"
+                }
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', () => pm.response.to.have.status(200));",
+                  "const j = pm.response.json(); if (j.data.length) pm.collectionVariables.set('notificationId', j.data[0].id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Unread count",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/notifications/unread-count",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "notifications",
+                "unread-count"
+              ]
+            }
+          },
+          "response": [
+            {
+              "name": "200 OK",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/notifications/unread-count",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "notifications",
+                    "unread-count"
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"count\": 3\n}"
+            }
+          ],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Mark one read",
+          "request": {
+            "method": "PATCH",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/notifications/{{notificationId}}/read",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "notifications",
+                "{{notificationId}}",
+                "read"
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is one of 200/404', () => pm.expect(pm.response.code).to.be.oneOf([200, 404]));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Mark all read",
+          "request": {
+            "method": "PATCH",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/notifications/read-all",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "notifications",
+                "read-all"
+              ]
+            }
+          },
+          "response": [
+            {
+              "name": "200 OK",
+              "originalRequest": {
+                "method": "PATCH",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/notifications/read-all",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "notifications",
+                    "read-all"
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"updated\": 3\n}"
+            }
+          ],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Search",
+      "description": "Full-text search with filters, facets, author autocomplete.",
+      "item": [
+        {
+          "name": "Search articles with filters",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/articles?q=machine learning&category=technology&tags=ai,health&tagMode=any&from=2026-01-01&to=2026-12-31&sort=relevance&page=1&limit=10",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "articles"
+              ],
+              "query": [
+                {
+                  "key": "q",
+                  "value": "machine learning"
+                },
+                {
+                  "key": "category",
+                  "value": "technology"
+                },
+                {
+                  "key": "tags",
+                  "value": "ai,health"
+                },
+                {
+                  "key": "tagMode",
+                  "value": "any"
+                },
+                {
+                  "key": "author",
+                  "value": "{{userId}}",
+                  "disabled": true
+                },
+                {
+                  "key": "from",
+                  "value": "2026-01-01"
+                },
+                {
+                  "key": "to",
+                  "value": "2026-12-31"
+                },
+                {
+                  "key": "sort",
+                  "value": "relevance"
+                },
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "limit",
+                  "value": "10"
+                }
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "description": "Public. With `q`, items have a `headline` (matches wrapped in « »), `meta.query` echoes the search. Bad dates/sort → 400; from > to → 400 `INVALID_DATE_RANGE`."
+          },
+          "response": [
+            {
+              "name": "400 from after to",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/articles?q=machine learning&category=technology&tags=ai,health&tagMode=any&from=2026-01-01&to=2026-12-31&sort=relevance&page=1&limit=10",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "articles"
+                  ],
+                  "query": [
+                    {
+                      "key": "q",
+                      "value": "machine learning"
+                    },
+                    {
+                      "key": "category",
+                      "value": "technology"
+                    },
+                    {
+                      "key": "tags",
+                      "value": "ai,health"
+                    },
+                    {
+                      "key": "tagMode",
+                      "value": "any"
+                    },
+                    {
+                      "key": "author",
+                      "value": "{{userId}}",
+                      "disabled": true
+                    },
+                    {
+                      "key": "from",
+                      "value": "2026-01-01"
+                    },
+                    {
+                      "key": "to",
+                      "value": "2026-12-31"
+                    },
+                    {
+                      "key": "sort",
+                      "value": "relevance"
+                    },
+                    {
+                      "key": "page",
+                      "value": "1"
+                    },
+                    {
+                      "key": "limit",
+                      "value": "10"
+                    }
+                  ]
+                },
+                "auth": {
+                  "type": "noauth"
+                },
+                "description": "Public. With `q`, items have a `headline` (matches wrapped in « »), `meta.query` echoes the search. Bad dates/sort → 400; from > to → 400 `INVALID_DATE_RANGE`."
+              },
+              "status": "Bad Request",
+              "code": 400,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"statusCode\": 400,\n  \"error\": \"INVALID_DATE_RANGE\",\n  \"message\": \"The \\\"from\\\" date must be on or before the \\\"to\\\" date.\",\n  \"details\": [\n    {\n      \"field\": \"from\",\n      \"message\": \"Must be on or before \\\"to\\\".\"\n    }\n  ],\n  \"path\": \"/api/v1/articles?from=2026-12-10&to=2026-12-01\",\n  \"timestamp\": \"2026-12-13T18:41:30.000Z\"\n}"
+            }
+          ],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Search facets",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/search/facets?q=machine learning",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "search",
+                "facets"
+              ],
+              "query": [
+                {
+                  "key": "q",
+                  "value": "machine learning"
+                }
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Author autocomplete",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/authors?q=no",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "authors"
+              ],
+              "query": [
+                {
+                  "key": "q",
+                  "value": "no"
+                }
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "AI",
+      "description": "Classification suggestions and related articles (AI service behind the API).",
+      "item": [
+        {
+          "name": "Suggest category & tags",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/articles/{{articleId}}/ai/suggest",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "articles",
+                "{{articleId}}",
+                "ai",
+                "suggest"
+              ]
+            },
+            "description": "Author (WRITER/ADMIN), DRAFT or CHANGES_REQUESTED. 503 `AI_UNAVAILABLE` if the AI service is down; 422 `AI_NEEDS_CONTENT` if title and body are empty."
+          },
+          "response": [
+            {
+              "name": "200 Suggestion",
+              "originalRequest": {
+                "method": "POST",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/articles/{{articleId}}/ai/suggest",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "articles",
+                    "{{articleId}}",
+                    "ai",
+                    "suggest"
+                  ]
+                },
+                "description": "Author (WRITER/ADMIN), DRAFT or CHANGES_REQUESTED. 503 `AI_UNAVAILABLE` if the AI service is down; 422 `AI_NEEDS_CONTENT` if title and body are empty."
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"id\": \"2f279a90-14ea-425f-9ede-c587bc9e4daa\",\n  \"articleId\": \"3cc10306-331b-45a7-a45f-003759adb468\",\n  \"modelVersion\": \"tfidf-lr-cal-2026.12\",\n  \"category\": {\n    \"label\": \"tech\",\n    \"categoryId\": \"d270ed42-1e0d-4837-b027-e634323704ed\",\n    \"name\": \"Technology\",\n    \"confidence\": 0.958\n  },\n  \"alternatives\": [\n    {\n      \"label\": \"sport\",\n      \"categoryId\": \"db549da8-14da-4201-8858-8fdebb9bfe4c\",\n      \"name\": \"Sport\",\n      \"confidence\": 0.017\n    }\n  ],\n  \"tags\": [\n    \"machine-learning\",\n    \"software\"\n  ],\n  \"lowConfidence\": false,\n  \"acceptedCategory\": null,\n  \"acceptedTags\": null,\n  \"finalCategoryLabel\": null,\n  \"createdAt\": \"2026-12-13T18:41:30.000Z\",\n  \"related\": []\n}"
+            },
+            {
+              "name": "503 AI unavailable",
+              "originalRequest": {
+                "method": "POST",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/articles/{{articleId}}/ai/suggest",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "articles",
+                    "{{articleId}}",
+                    "ai",
+                    "suggest"
+                  ]
+                },
+                "description": "Author (WRITER/ADMIN), DRAFT or CHANGES_REQUESTED. 503 `AI_UNAVAILABLE` if the AI service is down; 422 `AI_NEEDS_CONTENT` if title and body are empty."
+              },
+              "status": "Service Unavailable",
+              "code": 503,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"statusCode\": 503,\n  \"error\": \"AI_UNAVAILABLE\",\n  \"message\": \"Suggestions aren't available right now. Keep writing; you can choose a category and tags yourself.\",\n  \"path\": \"/api/v1/articles/3cc10306-331b-45a7-a45f-003759adb468/ai/suggest\",\n  \"timestamp\": \"2026-12-13T18:41:30.000Z\"\n}"
+            }
+          ],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', () => pm.response.to.have.status(200));",
+                  "const j = pm.response.json();",
+                  "pm.test('Has category', () => pm.expect(j.category).to.have.property('label'));",
+                  "pm.collectionVariables.set('suggestionId', j.id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Latest suggestion",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/articles/{{articleId}}/ai/latest",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "articles",
+                "{{articleId}}",
+                "ai",
+                "latest"
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is one of 200/404', () => pm.expect(pm.response.code).to.be.oneOf([200, 404]));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Record accepted suggestion",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/ai/suggestions/{{suggestionId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "ai",
+                "suggestions",
+                "{{suggestionId}}"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"acceptedCategory\": true,\n  \"acceptedTags\": [\n    \"machine-learning\"\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Related articles",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/articles/{{publishedArticleId}}/related",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "articles",
+                "{{publishedArticleId}}",
+                "related"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "description": "Public. `{ items (≤ 4), source: \"ai\" | \"fallback\" }`."
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Analytics",
+      "description": "Dashboards. `range=7d|30d|90d` (default 30d); anything else → 400.",
+      "item": [
+        {
+          "name": "Writer dashboard",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/analytics/writer?range=30d",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "analytics",
+                "writer"
+              ],
+              "query": [
+                {
+                  "key": "range",
+                  "value": "30d"
+                }
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Writer dashboard — invalid range (expect 400)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/analytics/writer?range=5d",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "analytics",
+                "writer"
+              ],
+              "query": [
+                {
+                  "key": "range",
+                  "value": "5d"
+                }
+              ]
+            }
+          },
+          "response": [
+            {
+              "name": "400 Invalid range",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/analytics/writer?range=5d",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "analytics",
+                    "writer"
+                  ],
+                  "query": [
+                    {
+                      "key": "range",
+                      "value": "5d"
+                    }
+                  ]
+                }
+              },
+              "status": "Bad Request",
+              "code": 400,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"statusCode\": 400,\n  \"error\": \"VALIDATION_ERROR\",\n  \"message\": \"range must be 7d, 30d or 90d.\",\n  \"details\": [\n    {\n      \"field\": \"range\",\n      \"message\": \"range must be 7d, 30d or 90d.\"\n    }\n  ],\n  \"path\": \"/api/v1/analytics/writer?range=5d\",\n  \"timestamp\": \"2026-12-13T18:41:30.000Z\"\n}"
+            }
+          ],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 400', () => pm.response.to.have.status(400));",
+                  "pm.test('Error has the standard shape', () => { if (pm.response.code >= 400) { const j = pm.response.json(); pm.expect(j).to.have.keys('statusCode','error','message','path','timestamp', ...(j.details ? ['details'] : [])); } });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Editor dashboard",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/analytics/editor?range=30d",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "analytics",
+                "editor"
+              ],
+              "query": [
+                {
+                  "key": "range",
+                  "value": "30d"
+                }
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Admin dashboard",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/analytics/admin?range=30d",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "analytics",
+                "admin"
+              ],
+              "query": [
+                {
+                  "key": "range",
+                  "value": "30d"
+                }
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Admin",
+      "description": "ADMIN only: users, activity logs, AI metrics.",
+      "item": [
+        {
+          "name": "List users",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/admin/users?search=&role=WRITER&isActive=true&page=1",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "admin",
+                "users"
+              ],
+              "query": [
+                {
+                  "key": "search",
+                  "value": ""
+                },
+                {
+                  "key": "role",
+                  "value": "WRITER"
+                },
+                {
+                  "key": "isActive",
+                  "value": "true"
+                },
+                {
+                  "key": "page",
+                  "value": "1"
+                }
+              ]
+            }
+          },
+          "response": [
+            {
+              "name": "403 Not an admin",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/admin/users?search=&role=WRITER&isActive=true&page=1",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "admin",
+                    "users"
+                  ],
+                  "query": [
+                    {
+                      "key": "search",
+                      "value": ""
+                    },
+                    {
+                      "key": "role",
+                      "value": "WRITER"
+                    },
+                    {
+                      "key": "isActive",
+                      "value": "true"
+                    },
+                    {
+                      "key": "page",
+                      "value": "1"
+                    }
+                  ]
+                }
+              },
+              "status": "Forbidden",
+              "code": 403,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"statusCode\": 403,\n  \"error\": \"FORBIDDEN\",\n  \"message\": \"Your role doesn't have access to this. Ask an administrator if you need it.\",\n  \"path\": \"/api/v1/admin/users\",\n  \"timestamp\": \"2026-12-13T18:41:30.000Z\"\n}"
+            }
+          ],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Change user role",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/admin/users/{{targetUserId}}/role",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "admin",
+                "users",
+                "{{targetUserId}}",
+                "role"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"role\": \"EDITOR\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Cannot change own role (403 `CANNOT_CHANGE_OWN_ROLE`). Logged; clears the user's refresh token."
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is one of 200/403', () => pm.expect(pm.response.code).to.be.oneOf([200, 403]));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Activate / deactivate user",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/admin/users/{{targetUserId}}/status",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "admin",
+                "users",
+                "{{targetUserId}}",
+                "status"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"isActive\": false\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is one of 200/403', () => pm.expect(pm.response.code).to.be.oneOf([200, 403]));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Activity logs",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/admin/activity-logs?action=ARTICLE_SUBMITTED,ARTICLE_PUBLISHED&entityType=ARTICLE&from=2026-12-01&page=1",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "admin",
+                "activity-logs"
+              ],
+              "query": [
+                {
+                  "key": "action",
+                  "value": "ARTICLE_SUBMITTED,ARTICLE_PUBLISHED"
+                },
+                {
+                  "key": "entityType",
+                  "value": "ARTICLE"
+                },
+                {
+                  "key": "from",
+                  "value": "2026-12-01"
+                },
+                {
+                  "key": "page",
+                  "value": "1"
+                }
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Activity log action codes",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/admin/activity-logs/actions",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "admin",
+                "activity-logs",
+                "actions"
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "AI metrics",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/admin/ai/metrics",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "admin",
+                "ai",
+                "metrics"
+              ]
+            }
+          },
+          "response": [
+            {
+              "name": "200 OK",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/admin/ai/metrics",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "admin",
+                    "ai",
+                    "metrics"
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"modelVersion\": \"tfidf-lr-cal-2026.12\",\n  \"aiStatus\": \"up\",\n  \"suggestions\": 14,\n  \"categoryAcceptance\": {\n    \"numerator\": 9,\n    \"denominator\": 12,\n    \"rate\": 0.75\n  },\n  \"tagAcceptance\": {\n    \"numerator\": 20,\n    \"denominator\": 40,\n    \"rate\": 0.5\n  },\n  \"agreement\": {\n    \"numerator\": 10,\n    \"denominator\": 12,\n    \"rate\": 0.833\n  },\n  \"byLabel\": []\n}"
+            },
+            {
+              "name": "403 Writer",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/admin/ai/metrics",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "admin",
+                    "ai",
+                    "metrics"
+                  ]
+                }
+              },
+              "status": "Forbidden",
+              "code": 403,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"statusCode\": 403,\n  \"error\": \"FORBIDDEN\",\n  \"message\": \"Your role doesn't have access to this. Ask an administrator if you need it.\",\n  \"path\": \"/api/v1/admin/ai/metrics\",\n  \"timestamp\": \"2026-12-13T18:41:30.000Z\"\n}"
+            }
+          ],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Health",
+      "description": "",
+      "item": [
+        {
+          "name": "Health",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/health",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "health"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "response": [
+            {
+              "name": "200 OK",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/health",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "health"
+                  ]
+                },
+                "auth": {
+                  "type": "noauth"
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"status\": \"ok\",\n  \"db\": \"up\",\n  \"ai\": \"up\"\n}"
+            }
+          ],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', () => pm.response.to.have.status(200));",
+                  "pm.test('status ok', () => pm.expect(pm.response.json().status).to.eql('ok'));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
