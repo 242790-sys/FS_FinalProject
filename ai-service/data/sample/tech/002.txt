@@ -1,0 +1,1 @@
+Researchers have developed a machine learning system that can detect diseases in medical scans. The software was trained on thousands of images and matched the accuracy of specialists.

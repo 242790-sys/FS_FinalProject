@@ -1,0 +1,259 @@
+{
+  "model_version": "tfidf-lr-cal-2026.12",
+  "trained_at": "2026-12-13T14:15:43+00:00",
+  "dataset": {
+    "name": "bbc",
+    "description": "BBC News dataset (data/bbc/)",
+    "is_sample": false,
+    "n_documents": 2225,
+    "n_train": 1780,
+    "n_test": 445
+  },
+  "labels": [
+    "business",
+    "entertainment",
+    "politics",
+    "sport",
+    "tech"
+  ],
+  "params": {
+    "C": 10.0,
+    "ngram_range": [
+      1,
+      1
+    ],
+    "sublinear_tf": true,
+    "stop_words": "english"
+  },
+  "split": {
+    "test_size": 0.2,
+    "stratified": true,
+    "random_state": 42
+  },
+  "cv": {
+    "folds": 5,
+    "grid": {
+      "C": [
+        1.0,
+        10.0,
+        100.0
+      ],
+      "ngram_range": [
+        [
+          1,
+          1
+        ],
+        [
+          1,
+          2
+        ]
+      ]
+    },
+    "scoring": "f1_macro",
+    "best_score": 0.9841
+  },
+  "test": {
+    "accuracy": 0.9888,
+    "macro_f1": 0.9884
+  },
+  "confidence": {
+    "calibration": "sigmoid (Platt), CalibratedClassifierCV(cv=5, ensemble=False)",
+    "selection_data": "5-fold out-of-fold predictions on the training split",
+    "rule": "smallest threshold on a 0.05 grid whose kept suggestions are >= 99% accurate",
+    "target_accuracy": 0.99,
+    "recommended_threshold": 0.65,
+    "ece_uncalibrated_oof": 0.1125,
+    "ece_calibrated_oof": 0.0118,
+    "uncalibrated_table": [
+      {
+        "threshold": 0.3,
+        "coverage": 0.9972,
+        "accuracy_kept": 0.9848,
+        "accuracy_flagged": 0.8,
+        "n_flagged": 5
+      },
+      {
+        "threshold": 0.35,
+        "coverage": 0.9927,
+        "accuracy_kept": 0.9864,
+        "accuracy_flagged": 0.6923,
+        "n_flagged": 13
+      },
+      {
+        "threshold": 0.4,
+        "coverage": 0.9865,
+        "accuracy_kept": 0.988,
+        "accuracy_flagged": 0.7083,
+        "n_flagged": 24
+      },
+      {
+        "threshold": 0.45,
+        "coverage": 0.9764,
+        "accuracy_kept": 0.9908,
+        "accuracy_flagged": 0.7143,
+        "n_flagged": 42
+      },
+      {
+        "threshold": 0.5,
+        "coverage": 0.9635,
+        "accuracy_kept": 0.9936,
+        "accuracy_flagged": 0.7385,
+        "n_flagged": 65
+      },
+      {
+        "threshold": 0.55,
+        "coverage": 0.9455,
+        "accuracy_kept": 0.9947,
+        "accuracy_flagged": 0.8041,
+        "n_flagged": 97
+      },
+      {
+        "threshold": 0.6,
+        "coverage": 0.9275,
+        "accuracy_kept": 0.9958,
+        "accuracy_flagged": 0.8372,
+        "n_flagged": 129
+      },
+      {
+        "threshold": 0.65,
+        "coverage": 0.9034,
+        "accuracy_kept": 0.9981,
+        "accuracy_flagged": 0.8547,
+        "n_flagged": 172
+      },
+      {
+        "threshold": 0.7,
+        "coverage": 0.8747,
+        "accuracy_kept": 0.9987,
+        "accuracy_flagged": 0.8834,
+        "n_flagged": 223
+      },
+      {
+        "threshold": 0.75,
+        "coverage": 0.8393,
+        "accuracy_kept": 0.9987,
+        "accuracy_flagged": 0.9091,
+        "n_flagged": 286
+      },
+      {
+        "threshold": 0.8,
+        "coverage": 0.7854,
+        "accuracy_kept": 0.9986,
+        "accuracy_flagged": 0.9319,
+        "n_flagged": 382
+      },
+      {
+        "threshold": 0.85,
+        "coverage": 0.7197,
+        "accuracy_kept": 1.0,
+        "accuracy_flagged": 0.9439,
+        "n_flagged": 499
+      },
+      {
+        "threshold": 0.9,
+        "coverage": 0.6107,
+        "accuracy_kept": 1.0,
+        "accuracy_flagged": 0.9596,
+        "n_flagged": 693
+      }
+    ],
+    "table": [
+      {
+        "threshold": 0.3,
+        "coverage": 1.0,
+        "accuracy_kept": 0.9815,
+        "accuracy_flagged": null,
+        "n_flagged": 0
+      },
+      {
+        "threshold": 0.35,
+        "coverage": 0.9989,
+        "accuracy_kept": 0.982,
+        "accuracy_flagged": 0.5,
+        "n_flagged": 2
+      },
+      {
+        "threshold": 0.4,
+        "coverage": 0.9989,
+        "accuracy_kept": 0.982,
+        "accuracy_flagged": 0.5,
+        "n_flagged": 2
+      },
+      {
+        "threshold": 0.45,
+        "coverage": 0.9978,
+        "accuracy_kept": 0.9825,
+        "accuracy_flagged": 0.5,
+        "n_flagged": 4
+      },
+      {
+        "threshold": 0.5,
+        "coverage": 0.9961,
+        "accuracy_kept": 0.9836,
+        "accuracy_flagged": 0.4286,
+        "n_flagged": 7
+      },
+      {
+        "threshold": 0.55,
+        "coverage": 0.9904,
+        "accuracy_kept": 0.987,
+        "accuracy_flagged": 0.4118,
+        "n_flagged": 17
+      },
+      {
+        "threshold": 0.6,
+        "coverage": 0.9815,
+        "accuracy_kept": 0.9897,
+        "accuracy_flagged": 0.5455,
+        "n_flagged": 33
+      },
+      {
+        "threshold": 0.65,
+        "coverage": 0.9708,
+        "accuracy_kept": 0.9925,
+        "accuracy_flagged": 0.6154,
+        "n_flagged": 52
+      },
+      {
+        "threshold": 0.7,
+        "coverage": 0.9674,
+        "accuracy_kept": 0.9942,
+        "accuracy_flagged": 0.6034,
+        "n_flagged": 58
+      },
+      {
+        "threshold": 0.75,
+        "coverage": 0.9612,
+        "accuracy_kept": 0.9959,
+        "accuracy_flagged": 0.6232,
+        "n_flagged": 69
+      },
+      {
+        "threshold": 0.8,
+        "coverage": 0.9511,
+        "accuracy_kept": 0.9965,
+        "accuracy_flagged": 0.6897,
+        "n_flagged": 87
+      },
+      {
+        "threshold": 0.85,
+        "coverage": 0.9382,
+        "accuracy_kept": 0.9964,
+        "accuracy_flagged": 0.7545,
+        "n_flagged": 110
+      },
+      {
+        "threshold": 0.9,
+        "coverage": 0.9169,
+        "accuracy_kept": 0.9975,
+        "accuracy_flagged": 0.8041,
+        "n_flagged": 148
+      }
+    ],
+    "ece_calibrated_test": 0.0083
+  },
+  "versions": {
+    "python": "3.15.3",
+    "scikit_learn": "1.10.0"
+  }
+}

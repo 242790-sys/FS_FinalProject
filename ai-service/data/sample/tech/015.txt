@@ -1,0 +1,1 @@
+The robotics start-up demonstrated a warehouse robot that can pick and pack parcels on its own. Its sensors and software let it recognise thousands of different products.
