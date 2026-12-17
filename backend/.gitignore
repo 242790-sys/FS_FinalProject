@@ -4,6 +4,6 @@ coverage/
 .env
 .env.*
 !.env.example
-uploads/
+/uploads/
 *.log
 *.tsbuildinfo
