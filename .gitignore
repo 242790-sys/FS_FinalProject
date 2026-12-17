@@ -27,3 +27,6 @@ AGENTS.md
 # Licensed dataset and trained model binaries (reproduce with ai-service/training scripts)
 ai-service/data/bbc/
 ai-service/models/*.joblib
+
+# Study guides (kept locally, not published)
+guides/
