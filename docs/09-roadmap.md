@@ -24,6 +24,7 @@ Activity logging (FR-12) is cheap to wire in from M1 via `ActivityLogService.rec
 | # | Improvement | Status | Scope |
 |---|-------------|--------|-------|
 | I1 | Comment links and touch size (FR-06) | Done | A comment notification opens the story at that comment, fetching older pages when needed; if the comment is gone it opens the comments section. Comment actions are 44px tall on phones |
+| I2 | Optional article summary for editors | Done | On request, a hosted model (Groq, `openai/gpt-oss-120b`) summarises a submitted story in the review workspace. Daily limits, one retry, works without a key, provider kept behind one interface ([06 §10](06-ai-component.md#10-optional-article-summary-for-editors)). The classifier is unchanged |
 
 ## 2. Advanced-feature coverage (brief §8, needs 4–5)
 

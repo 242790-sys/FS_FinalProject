@@ -15,6 +15,15 @@ for p in (ROOT, ROOT / "training"):
 TOKEN = "test-internal-token"
 
 
+@pytest.fixture(autouse=True)
+def no_real_provider(monkeypatch):
+    """Importing the app loads .env, so drop the developer's key: tests never call Groq."""
+    import app.main  # noqa: F401
+
+    for name in ("GROQ_API_KEY", "GROQ_MODEL", "SUMMARY_PROVIDER"):
+        monkeypatch.delenv(name, raising=False)
+
+
 @pytest.fixture(scope="session")
 def model_dir(tmp_path_factory) -> Path:
     import corpus

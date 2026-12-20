@@ -34,12 +34,16 @@ export const envValidationSchema = Joi.object({
   AI_LOW_CONFIDENCE: Joi.number().min(0).max(1).default(DEFAULT_LOW_CONFIDENCE),
   AI_REINDEX_ON_START: Joi.string().valid('true', 'false', '').optional(),
 
+  AI_SUMMARY_DAILY_LIMIT: Joi.number().integer().min(0).default(40),
+  AI_SUMMARY_USER_DAILY_LIMIT: Joi.number().integer().min(0).default(10),
+
   SEED_PASSWORD: Joi.string().optional(),
 
   THROTTLE_GLOBAL_LIMIT: Joi.number().integer().positive().default(100),
   THROTTLE_LOGIN_LIMIT: Joi.number().integer().positive().default(10),
   THROTTLE_REGISTER_LIMIT: Joi.number().integer().positive().default(5),
   THROTTLE_COMMENT_LIMIT: Joi.number().integer().positive().optional(),
+  THROTTLE_SUMMARY_LIMIT: Joi.number().integer().positive().optional(),
   THROTTLE_VIEW_LIMIT: Joi.number().integer().positive().optional(),
 
   ANALYTICS_CACHE_TTL_MS: Joi.number().integer().min(0).default(60_000),

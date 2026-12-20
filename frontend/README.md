@@ -39,7 +39,7 @@ src/
 ├── components/
 │   ├── layout/   AppShell, TopBar, LeftRail, RightRail (+ RightRailContent slot), MobileDrawer, AvatarMenu, SearchField
 │   ├── search/   SearchFilters (filter row), AuthorFilter (combobox), Highlight (« » → <mark>)
-│   ├── ai/       AiSuggestionPanel (editor rail), RelatedStories (article rail), AiContextNote (review rail)
+│   ├── ai/       AiSuggestionPanel (editor rail), RelatedStories (article rail), AiContextNote and SummaryHelper (review rail)
 │   ├── charts/   GroupedBarChart, LineChart, BarChart (Recharts wrappers), ChartTableFallback, StatFigure, RangeSwitch, DashboardParts (skeleton, error, section)
 │   ├── articles/ FeedItem, ArticleFeed (Load more), StatusBadge, CoverImage, ArticleBody, TagInput, PopularTags, LikeButton
 │   ├── comments/ CommentsSection, CommentComposer (2000-char counter), CommentHeader/CommentBody, FeedbackThread
@@ -163,6 +163,7 @@ API calls live in `src/api/ai.ts` (suggest, record use, latest suggestion, relat
 | `/write/:id?`        | AI suggestions panel    | Right rail under Category and Tags (see below)                                                                                                                          |
 | `/article/:slug`     | Related stories         | Right rail between the author card and article info: title, author, reading time from `GET /articles/:id/related`. Hidden when empty or on error. No AI branding        |
 | `/editor/review/:id` | AI suggestion (context) | "AI suggested: Technology, 87% · tags …" from `GET /articles/:id/ai/latest`. Hidden on 404 (or any error). No actions                                                   |
+| `/editor/review/:id` | AI summary (optional) | `SummaryHelper`: shows the stored summary or **Summarise story** (`/articles/:id/ai/summary`). Not on drafts. Errors are one sentence; the review actions are unaffected |
 | `/admin/ai`          | AI metrics              | Admin rail item "AI metrics". Model version, suggestions made, pointer to `ai-service/reports/evaluation.md`; the three live rates as text; per-label bar chart + table |
 
 **AI suggestions panel** (`components/ai/AiSuggestionPanel.tsx`, docs/07 §4.2)

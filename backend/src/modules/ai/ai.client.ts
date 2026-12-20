@@ -20,6 +20,13 @@ export interface AiRelatedItem {
   score: number;
 }
 
+export interface AiArticleSummary {
+  model: string;
+  summary: string;
+  keyPoints: string[];
+  truncated: boolean;
+}
+
 export interface AiHealth {
   status: string;
   modelVersion: string | null;
@@ -50,7 +57,7 @@ export class AiServiceError extends Error {
 }
 
 interface RequestOptions {
-  /** Overrides AI_TIMEOUT_MS (background reindex only). */
+  /** Overrides AI_TIMEOUT_MS (background reindex and summaries only). */
   timeoutMs?: number;
   /** Don't log the failure (health probes). */
   quiet?: boolean;
@@ -117,6 +124,32 @@ export class AiClient {
       ? body.tags.filter((t): t is string => typeof t === 'string')
       : [];
     return { modelVersion: body.model_version, category, alternatives, tags };
+  }
+
+  /** Optional helper: the AI service asks a hosted model, so it gets far longer to answer. */
+  async summarise(title: string, text: string): Promise<AiArticleSummary> {
+    const body = await this.request(
+      'POST',
+      '/summarise',
+      { title: clip(title, AI_MAX_TITLE), text: clip(text, AI_MAX_TEXT) },
+      { timeoutMs: SUMMARY_TIMEOUT_MS },
+    );
+    if (
+      !isRecord(body) ||
+      typeof body.summary !== 'string' ||
+      typeof body.model !== 'string' ||
+      !Array.isArray(body.key_points)
+    ) {
+      throw this.fail(new AiServiceError('bad_response', '/summarise'));
+    }
+    return {
+      model: body.model.slice(0, 80),
+      summary: body.summary,
+      keyPoints: body.key_points.filter(
+        (p): p is string => typeof p === 'string',
+      ),
+      truncated: body.truncated === true,
+    };
   }
 
   async related(input: {
@@ -228,6 +261,8 @@ export class AiClient {
 /** Input limits enforced by the AI service (ai-service/app/main.py); longer text gets a 422 there. */
 export const AI_MAX_TITLE = 300;
 export const AI_MAX_TEXT = 100_000;
+/** Above the AI service's own worst case: two 15 s attempts and a 5 s wait (app/summary.py). */
+export const SUMMARY_TIMEOUT_MS = 40_000;
 
 function clip(value: string, max: number): string {
   return value.length > max ? value.slice(0, max) : value;

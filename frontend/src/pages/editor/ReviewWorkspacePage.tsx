@@ -5,6 +5,7 @@ import { getArticle } from '../../api/articles';
 import { getErrorCode, getErrorMessage, getStatus } from '../../api/errors';
 import { listReviews, reviewArticle, startReview } from '../../api/reviews';
 import { AiContextNote } from '../../components/ai/AiContextNote';
+import { SummaryHelper } from '../../components/ai/SummaryHelper';
 import { ArticleBody } from '../../components/articles/ArticleBody';
 import { CoverImage } from '../../components/articles/CoverImage';
 import { StatusBadge } from '../../components/articles/StatusBadge';
@@ -279,6 +280,7 @@ function ReviewWorkspace({ id }: { id: string }) {
           </p>
         </section>
         <AiContextNote articleId={a.id} />
+        {a.status !== 'DRAFT' && <SummaryHelper articleId={a.id} />}
         <section className="rail-section" aria-labelledby="review-history-heading">
           <h2 id="review-history-heading">Review history</h2>
           {reviewsError ? (

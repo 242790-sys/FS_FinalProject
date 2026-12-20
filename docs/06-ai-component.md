@@ -1,6 +1,6 @@
 # 06 · AI Component: Content Classification & Recommendation
 
-Covers FR-07.4, FR-08.3, FR-11 and NFR-10. Following the brief, this is the **one** primary AI feature; it assists writers and never makes editorial decisions.
+Covers FR-07.4, FR-08.3, FR-11 and NFR-10. Following the brief, this is the **one** primary AI feature; it assists writers and never makes editorial decisions. A small optional helper that summarises a story for editors is described separately in [§10](#10-optional-article-summary-for-editors).
 
 ## 1. What it does
 
@@ -51,11 +51,11 @@ Example (from the brief): *"The Future of Artificial Intelligence in Healthcare"
 
 ## 5. Integration rules (NFR-10)
 
-- The AI service has **no database credentials** and only exposes `/classify`, `/related`, `/reindex`, `/health` behind an internal token.
+- The AI service has **no database credentials** and only exposes `/classify`, `/related`, `/reindex`, `/summarise` (§10) and `/health`; all but `/health` need an internal token.
 - Suggestions are shown as chips in the writer's right rail: **Use category**, each tag as an add chip, **Dismiss**. Nothing is applied automatically.
 - Writers can always choose any category or tag manually.
 - No workflow endpoint (review, publish) calls the AI service. AI output is visible to editors as context only ("AI suggested: Technology, 87%").
-- Calls time out after 3 s; failures are logged and surfaced as a calm, non-blocking message.
+- Calls time out after 3 s (summaries: §10); failures are logged and surfaced as a calm, non-blocking message.
 
 ## 6. Evaluation plan
 
@@ -92,3 +92,36 @@ uvicorn app.main:app --port 8000
 ## 9. Stretch upgrade
 
 Replace TF-IDF features with `sentence-transformers/all-MiniLM-L6-v2` embeddings + Logistic Regression for classification, and embeddings for related articles. Keep the same evaluation script and only switch if macro F1 improves on the same test split.
+
+## 10. Optional article summary for editors
+
+In the review workspace an editor can press **Summarise story** to get two or three sentences and up to five key points. It is a reading aid: it gives no opinion on publishing, changes nothing, and the review works the same without it. The classifier (§1–§9) remains the primary AI feature and shares no code path with it.
+
+| | |
+|---|---|
+| Model | `openai/gpt-oss-120b`, hosted by Groq, with a strict JSON answer |
+| Where | `ai-service/app/summary.py` → `POST /summarise`; `backend/src/modules/ai/summary.service.ts`; `SummaryHelper` in the frontend |
+| Who | Editors and admins, on any story except a draft |
+| Runs | Only on a click. The result is stored and reused by every editor until the story changes |
+
+**What leaves Sonder.** The title and plain text of that one story (the first 16,000 bytes, about 2,600 English words). No names, emails, comments, feedback or ids are added. Drafts are never sent. The panel tells the editor this before they click. Groq's terms (section 4.2, read on 20 December 2026) say inputs and outputs are not used for training. They are not kept by default, but can be held for up to 30 days to investigate faults or abuse unless Zero Data Retention is turned on under Data Controls in the Groq console.
+
+**The key** is `GROQ_API_KEY` in `ai-service/.env` (git-ignored). Only the AI service reads it; the API, the browser and the logs never see it. Logs hold the model name, token count and error kind, never story text, the model's answer or a provider's error text.
+
+**Limits.** The Groq account allows 100 requests a day and 8,000 tokens a minute (checked with `check_groq.py` on 20 December 2026).
+
+| Limit | Default | Setting |
+|-------|---------|---------|
+| Summaries in 24 hours, all of Sonder | 40 | `AI_SUMMARY_DAILY_LIMIT` |
+| Summaries in 24 hours, one editor | 10 | `AI_SUMMARY_USER_DAILY_LIMIT` |
+| Attempts a minute, one editor | 5 | `THROTTLE_SUMMARY_LIMIT` |
+
+A summary uses at most two requests, so 40 a day stays under 100. Failed attempts are not counted in the daily limits; if they use up Groq's own quota, Groq refuses and the editor sees the limit message.
+
+**Failures.** Each request may take 15 s. A network error, 5xx or 429 is tried once more, after `Retry-After` when that is 5 s or less. A wrong key, a refused request or an unusable answer is not retried. Without a key, or with Groq or the whole AI service down, the panel shows a short message and everything else keeps working.
+
+**Cost.** $0 on Groq's Free plan. Keep the account on that plan: on the paid plan the same model costs about $0.0024 per summary (about $0.10 a day at the default limit).
+
+**Changing provider.** Add a class with `name`, `model` and `complete()` next to `GroqProvider`, register it in `PROVIDERS` and set `SUMMARY_PROVIDER`. Retries, the input limit, the prompt and the output check are shared. No backend or frontend change is needed.
+
+**Known limits.** A language model can get a detail wrong, so the panel asks the editor to check it against the story. A story can contain text aimed at the model; the instructions tell it to ignore that, and the answer is only ever shown as plain text.

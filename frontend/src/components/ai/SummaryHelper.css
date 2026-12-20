@@ -1,0 +1,35 @@
+/* Optional summary on the green right rail of the review workspace (docs/07 §4.3). */
+.summary-helper,
+.summary-result {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.summary-helper h2 {
+  margin-bottom: 0;
+}
+
+.summary-helper .summary-text,
+.summary-helper .summary-result li {
+  color: var(--rail-text);
+  overflow-wrap: anywhere;
+}
+
+/* .btn takes its colours from the centre column; this one sits on the green rail. */
+.summary-helper .summary-button {
+  align-self: flex-start;
+  border-color: var(--rail-text-muted);
+  color: var(--rail-text);
+}
+
+.summary-helper .summary-button:hover:not(:disabled) {
+  border-color: var(--rail-text);
+  background: var(--rail-divider);
+}
+
+@media (max-width: 767px) {
+  .summary-helper .summary-button {
+    min-height: 44px;
+  }
+}

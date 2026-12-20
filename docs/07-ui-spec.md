@@ -105,10 +105,12 @@ Dark is the default theme; a toggle in the profile menu switches to light and is
 | Route | Screen | Notes |
 |-------|--------|-------|
 | `/editor/queue` | Review queue | Rows: title, author, category, submitted (relative time), waiting time, "Being reviewed by …" if claimed. Sort oldest first. Count in page title |
-| `/editor/review/:id` | Review workspace | Main: article as readers would see it. Right rail: author, status, version reviewed, AI suggestion (context), review history timeline, editorial feedback thread. Sticky action bar: **Approve**, **Approve & publish**, **Request changes**, **Reject**. Request changes / Reject open a dialog with a required feedback field. Reject dialog states it can't be undone |
+| `/editor/review/:id` | Review workspace | Main: article as readers would see it. Right rail: author, status, version reviewed, AI suggestion (context), optional AI summary, review history timeline, editorial feedback thread. Sticky action bar: **Approve**, **Approve & publish**, **Request changes**, **Reject**. Request changes / Reject open a dialog with a required feedback field. Reject dialog states it can't be undone |
 | `/editor/publish` | Publish queue | APPROVED articles; **Publish** with confirm |
 | `/editor/moderation` | Comment moderation | Recent comments with article link; Hide / Restore / Delete |
 | `/editor/stats` | Editorial dashboard | Pending reviews, average time in review, decisions per week (bar chart), recent activity list |
+
+**AI summary panel** (right rail, review workspace, not on drafts): heading "AI summary (optional)", a sentence saying the story's title and text go to an outside AI service, and **Summarise story**. While it runs: "Summarising…". The result shows the summary, key points, the model and time, and "It can be wrong, so check it against the story"; focus moves to it. If the story changes later: "The story has changed since this summary was written" with **Summarise again**. Errors are one sentence under the button; the review actions are never blocked. The button is 44px tall on phones.
 
 ### 4.4 Admin
 

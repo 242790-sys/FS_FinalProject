@@ -25,7 +25,7 @@ Sonder is a CMS for writers, editors and readers. Writers draft articles, an AI 
 - Email delivery of notifications (in-app only). **[Decision]**
 - Unpublishing or editing an already published article (see [05](05-editorial-workflow.md#published-articles)). **[Decision]**
 - Social login / OAuth.
-- Multiple AI features beyond classification and recommendation (the brief explicitly advises one primary AI feature).
+- Multiple AI features beyond classification and recommendation (the brief explicitly advises one primary AI feature). The one exception is the optional article summary for editors ([06 §10](06-ai-component.md#10-optional-article-summary-for-editors)): a small helper that nothing else depends on.
 
 ---
 

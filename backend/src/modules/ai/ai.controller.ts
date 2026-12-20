@@ -7,6 +7,7 @@ import {
   Param,
   Patch,
   Post,
+  UseGuards,
 } from '@nestjs/common';
 import { CurrentUser } from '../../common/decorators/current-user.decorator';
 import { Public } from '../../common/decorators/public.decorator';
@@ -18,6 +19,8 @@ import { AiMetrics, SuggestionView, SuggestResponse } from './ai-rules';
 import { AiService } from './ai.service';
 import { UpdateSuggestionDto } from './dto/update-suggestion.dto';
 import { RelatedResponse, RelatedService } from './related.service';
+import { SummaryThrottleGuard } from './summary-throttle.guard';
+import { SummaryService, SummaryView } from './summary.service';
 
 /** docs/04 §10 (AI) and §4 `/articles/:id/related`. */
 @Controller()
@@ -25,6 +28,7 @@ export class AiController {
   constructor(
     private readonly ai: AiService,
     private readonly related: RelatedService,
+    private readonly summaries: SummaryService,
   ) {}
 
   /** Writer (own article, DRAFT / CHANGES_REQUESTED). 503 AI_UNAVAILABLE when the AI is down. */
@@ -46,6 +50,28 @@ export class AiController {
     @Param('id', uuidParam('Article')) id: string,
   ): Promise<SuggestionView> {
     return this.ai.latestFor(id, user);
+  }
+
+  /** The stored summary or `{ summary: null }`. Never contacts the AI service. */
+  @Get('articles/:id/ai/summary')
+  @Roles(Role.EDITOR, Role.ADMIN)
+  latestSummary(
+    @CurrentUser() user: AuthUser,
+    @Param('id', uuidParam('Article')) id: string,
+  ): Promise<{ summary: SummaryView | null }> {
+    return this.summaries.latest(id, user);
+  }
+
+  /** Optional helper, not drafts. 429 AI_SUMMARY_LIMIT, 503 AI_SUMMARY_UNAVAILABLE. */
+  @Post('articles/:id/ai/summary')
+  @Roles(Role.EDITOR, Role.ADMIN)
+  @UseGuards(SummaryThrottleGuard)
+  @HttpCode(HttpStatus.OK)
+  summarise(
+    @CurrentUser() user: AuthUser,
+    @Param('id', uuidParam('Article')) id: string,
+  ): Promise<SummaryView> {
+    return this.summaries.summarise(id, user);
   }
 
   @Patch('ai/suggestions/:id')

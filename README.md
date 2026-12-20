@@ -75,6 +75,8 @@ copy .env.example .env                                         # set AI_SERVICE_
 .venv\Scripts\python -m uvicorn app.main:app --port 8000
 ```
 
+Optional: for article summaries in the review workspace, put a free Groq key in `GROQ_API_KEY` in `ai-service/.env`, restart the service and test it with `.venv\Scripts\python check_groq.py`. Without a key only that helper is off ([docs/06 §10](docs/06-ai-component.md#10-optional-article-summary-for-editors)).
+
 Without the dataset, `train.py` falls back to the small sample corpus in `ai-service/data/sample/`.
 
 ### 4. Frontend (React + Vite, port 5173)

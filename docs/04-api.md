@@ -130,6 +130,8 @@ Full rules: [05-editorial-workflow.md](05-editorial-workflow.md).
 | POST | `/articles/:id/ai/suggest` | W(own) | Runs classification on current content; stores and returns suggestion. 503 `AI_UNAVAILABLE` if the AI service is down (UI shows a calm message; writing continues) |
 | PATCH | `/ai/suggestions/:id` | W(own) | `{ acceptedCategory: boolean, acceptedTags: string[] }` — records what the writer used |
 | GET | `/admin/ai/metrics` | A | Live acceptance rate and agreement with final categories |
+| GET | `/articles/:id/ai/summary` | E A | `{ summary: … or null }` — the latest stored summary. Never contacts the AI service. Editors get 404 for other people's drafts |
+| POST | `/articles/:id/ai/summary` | E A | Optional helper ([06 §10](06-ai-component.md#10-optional-article-summary-for-editors)). Returns the stored summary if the story hasn't changed, otherwise writes a new one. 409 `ARTICLE_IS_DRAFT`, 422 `AI_NEEDS_CONTENT`, 429 `AI_SUMMARY_LIMIT` (daily limit, or the provider's quota is used up), 429 `TOO_MANY_REQUESTS` (5 a minute per user), 503 `AI_SUMMARY_UNAVAILABLE` |
 
 Response of `suggest`:
 ```json
@@ -140,6 +142,18 @@ Response of `suggest`:
   "alternatives": [ { "label": "business", "name": "Business", "confidence": 0.07 } ],
   "tags": ["artificial-intelligence", "healthcare", "machine-learning"],
   "related": [ { "id": "…", "title": "…", "slug": "…", "score": 0.41 } ]
+}
+```
+
+Response of `POST …/ai/summary`:
+```json
+{
+  "summary": "Two or three sentences.",
+  "keyPoints": ["…", "…", "…"],
+  "model": "openai/gpt-oss-120b",
+  "truncated": false,
+  "outdated": false,
+  "createdAt": "2026-12-20T18:00:00.000Z"
 }
 ```
 
@@ -171,4 +185,5 @@ Called only by the API, with header `X-Internal-Token: $AI_SERVICE_TOKEN`.
 | POST | `/classify` | `{ title, text }` | `{ model_version, category: {label, confidence}, alternatives: [...], tags: [...] }` |
 | POST | `/related` | `{ article_id?, title, text, k: 4 }` | `{ items: [{ article_id, score }] }` |
 | POST | `/reindex` | `{ articles: [{ id, title, text, tags }] }` | `{ indexed: n }` — API calls this on publish and at start-up |
+| POST | `/summarise` | `{ title, text }` | `{ summary, key_points: [...], model, truncated }`. Optional: 503 without a provider key or when the provider is down, 429 when its quota is used up, 502 for an unusable answer |
 | GET | `/health` | — | `{ status, model_version }` |

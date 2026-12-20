@@ -25,6 +25,9 @@ export const REGISTER_THROTTLE = {
 /** Comment/feedback creation: per user (not per IP), 10/min by default (FR-06). */
 export const commentLimit = envLimit('THROTTLE_COMMENT_LIMIT', 10);
 
+/** AI summary requests: per user, 5/min by default. The daily limits are in `ai` config. */
+export const summaryLimit = envLimit('THROTTLE_SUMMARY_LIMIT', 5);
+
 /** View tracking (`POST /articles/:id/view`): per IP, 30/min by default (M8). */
 export const VIEW_THROTTLE = {
   default: { limit: envLimit('THROTTLE_VIEW_LIMIT', 30), ttl: ONE_MINUTE_MS },

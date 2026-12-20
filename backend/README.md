@@ -31,6 +31,9 @@ if a required key is missing. See `.env.example` for the full list. Extra option
 | `THROTTLE_LOGIN_LIMIT` | 10 | `POST /auth/login` per minute per IP |
 | `THROTTLE_REGISTER_LIMIT` | 5 | `POST /auth/register` per minute per IP |
 | `THROTTLE_COMMENT_LIMIT` | 10 | `POST /articles/:id/comments` and `/feedback` per minute **per user** |
+| `THROTTLE_SUMMARY_LIMIT` | 5 | `POST /articles/:id/ai/summary` per minute **per user**, failed attempts included |
+| `AI_SUMMARY_DAILY_LIMIT` | 40 | AI summaries in any 24 hours for all of Sonder (0 = off) |
+| `AI_SUMMARY_USER_DAILY_LIMIT` | 10 | AI summaries in any 24 hours per user |
 | `THROTTLE_VIEW_LIMIT` | 30 | `POST /articles/:id/view` per minute per IP (the IP is never stored) |
 | `ANALYTICS_CACHE_TTL_MS` | 60000 | In-memory cache for `/analytics/editor` and `/analytics/admin` aggregates, per range (0 = off) |
 | `DB_TARGET` | – | Set to `test` to run migrations/seed against `DATABASE_URL_TEST` |
@@ -470,6 +473,12 @@ only after commit, never fails a publish). E2E `test/ai.e2e-spec.ts` runs an in-
 submit-time row and final label back-fill, acceptance PATCH auth/validation, latest-for-editors, related via AI and
 fallback ordering, reindex after publish, `/health` ai up/down, metrics admin-only and math. `createTestApp` now defaults
 `AI_SERVICE_URL` to an unreachable local port and `AI_REINDEX_ON_START=false`, so other suites never call a real AI service.
+
+### Optional summaries for editors
+
+`SummaryService` (docs/06 §10), migration `1797984000000-AiSummaries`. `GET` and `POST /articles/:id/ai/summary`, editors and
+admins only, never drafts. `POST` returns the stored summary while the story's hash is unchanged; otherwise it checks the daily
+limits, calls `AiClient.summarise` (40 s) and stores the result. No other module uses it. Tests: `test/ai-summary.e2e-spec.ts`.
 
 ## Search and discovery (M7)
 

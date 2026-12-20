@@ -8,7 +8,7 @@ Conventions:
 - Every table has `created_at timestamptz NOT NULL DEFAULT now()`; mutable tables also have `updated_at`.
 - Append-only tables (versions, reviews, activity logs) have no `updated_at` and no update endpoints (NFR-08).
 
-The brief asks for at least 6 entities and recommends 9 + ArticleReviews. This design has **14**: the 10 from the brief, plus `article_views`, `article_likes` and `ai_suggestions` to support analytics and AI evaluation, and `article_bookmarks` for saved stories.
+The brief asks for at least 6 entities and recommends 9 + ArticleReviews. This design has **15**: the 10 from the brief, plus `article_views`, `article_likes` and `ai_suggestions` to support analytics and AI evaluation, `article_bookmarks` for saved stories, and `ai_summaries` for the optional summaries editors can ask for.
 
 ## 1. ER diagram
 
@@ -33,6 +33,7 @@ erDiagram
   ARTICLES ||--o{ ARTICLE_BOOKMARKS : saved
   USERS ||--o{ ARTICLE_BOOKMARKS : saves
   ARTICLES ||--o{ AI_SUGGESTIONS : analysed
+  ARTICLES ||--o{ AI_SUMMARIES : summarised
 ```
 
 ## 2. Enums
@@ -228,6 +229,21 @@ Private to the user: no counter on `articles`, never returned to anyone else.
 | final_category_label | varchar(60) | NULL — filled at submit, used as ground truth for live evaluation |
 | created_at | timestamptz | |
 
+### ai_summaries
+Written only when an editor or admin asks ([06 §10](06-ai-component.md#10-optional-article-summary-for-editors)). Never public.
+
+| Column | Type | Constraints |
+|--------|------|-------------|
+| id | uuid | PK |
+| article_id | uuid | FK → articles ON DELETE CASCADE |
+| requested_by | uuid | FK → users |
+| model | varchar(80) | NOT NULL |
+| content_hash | char(64) | NOT NULL — SHA-256 of the title and text; a different hash means the story has changed |
+| summary | text | NOT NULL |
+| key_points | text[] | NOT NULL |
+| truncated | boolean | true when only the first part of a long story was read |
+| created_at | timestamptz | Also used for the daily limits |
+
 ## 4. Indexes
 
 ```sql
@@ -243,6 +259,8 @@ CREATE INDEX idx_activity_actor           ON activity_logs (actor_id, created_at
 CREATE INDEX idx_views_article_time       ON article_views (article_id, viewed_at);
 CREATE INDEX idx_reviews_article          ON article_reviews (article_id, created_at DESC);
 CREATE INDEX idx_article_bookmarks_user_recent ON article_bookmarks (user_id, created_at DESC);
+CREATE INDEX idx_ai_summaries_article    ON ai_summaries (article_id, created_at DESC);
+CREATE INDEX idx_ai_summaries_recent     ON ai_summaries (created_at);
 ```
 
 ## 5. Transactions (NFR-03)

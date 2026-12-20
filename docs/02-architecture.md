@@ -7,6 +7,7 @@ flowchart LR
   B[Browser<br/>React SPA] -- HTTPS / JSON --> API[NestJS API<br/>REST /api/v1]
   API -- TypeORM --> DB[(PostgreSQL)]
   API -- HTTP / JSON<br/>internal only --> AI[AI service<br/>Python FastAPI]
+  AI -. optional summaries,<br/>only when an editor asks .-> GROQ[Groq API<br/>hosted model]
   API -- Multer --> FS[(uploads/<br/>image storage)]
   AI -. read-only snapshot of<br/>published articles via API .-> API
 ```

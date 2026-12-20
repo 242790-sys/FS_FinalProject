@@ -3932,6 +3932,70 @@
           ]
         },
         {
+          "name": "Stored summary (editor)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/articles/{{articleId}}/ai/summary",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "articles",
+                "{{articleId}}",
+                "ai",
+                "summary"
+              ]
+            },
+            "description": "Editors and admins. Returns the stored summary or null."
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is one of 200/404', () => pm.expect(pm.response.code).to.be.oneOf([200, 404]));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Summarise story (editor, optional)",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/articles/{{articleId}}/ai/summary",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "articles",
+                "{{articleId}}",
+                "ai",
+                "summary"
+              ]
+            },
+            "description": "Editors and admins, not drafts. Uses one of the day's AI summaries unless the story is unchanged."
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is one of 200/404/409/422/429/503', () => pm.expect(pm.response.code).to.be.oneOf([200, 404, 409, 422, 429, 503]));"
+                ]
+              }
+            }
+          ]
+        },
+        {
           "name": "Record accepted suggestion",
           "request": {
             "method": "PATCH",

@@ -9,7 +9,9 @@ import { AiClient } from './ai.client';
 import { AiController } from './ai.controller';
 import { AiService } from './ai.service';
 import { AiSuggestion } from './entities/ai-suggestion.entity';
+import { AiSummary } from './entities/ai-summary.entity';
 import { RelatedService } from './related.service';
+import { SummaryService } from './summary.service';
 
 /**
  * M6: AI client, suggestions, related articles, index sync and metrics. Depends only on
@@ -18,7 +20,7 @@ import { RelatedService } from './related.service';
  */
 @Module({
   imports: [
-    TypeOrmModule.forFeature([AiSuggestion, Article, Category]),
+    TypeOrmModule.forFeature([AiSuggestion, AiSummary, Article, Category]),
     ActivityLogsModule,
   ],
   controllers: [AiController],
@@ -26,6 +28,7 @@ import { RelatedService } from './related.service';
     AiClient,
     AiService,
     RelatedService,
+    SummaryService,
     AiIndexerService,
     AiSuggestPortAdapter,
   ],

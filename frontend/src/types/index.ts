@@ -298,6 +298,16 @@ export interface AiSuggestion {
   lowConfidence: boolean;
 }
 
+/** `/articles/:id/ai/summary` (docs/04 §10). Editors and admins only. */
+export interface ArticleAiSummary {
+  summary: string;
+  keyPoints: string[];
+  model: string;
+  truncated: boolean;
+  outdated: boolean;
+  createdAt: string;
+}
+
 export interface AiAcceptanceInput {
   acceptedCategory: boolean;
   acceptedTags: string[];

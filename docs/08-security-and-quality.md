@@ -51,8 +51,15 @@ Covers NFR-02 (security), NFR-03 (reliability), NFR-01 (performance) and the tes
 - Optimistic status guard (`WHERE status = :expected`) prevents double decisions.
 - `AllExceptionsFilter` turns unknown errors into a 500 with a generic message and logs the stack with a request id.
 - Process does not crash on a bad request; unhandled promise rejections are logged.
-- AI calls: 3 s timeout, no retries in the request path, graceful fallback.
+- AI calls: 3 s timeout, no retries in the request path, graceful fallback. The optional summary is the exception: 40 s in total and one retry inside the AI service ([06 §10](06-ai-component.md#10-optional-article-summary-for-editors)).
 - Backups: nightly `pg_dump`; restore steps in `README.md`.
+
+### 6.1 Outside AI provider (optional summaries)
+
+- `GROQ_API_KEY` lives only in `ai-service/.env`. It is never sent to the API or browser, logged, or forwarded on a redirect.
+- Only the title and text of a submitted story are sent, only when an editor or admin asks; never drafts or personal details.
+- Per-user and site-wide daily limits plus a per-minute limit protect the free quota.
+- Story text is treated as untrusted: it goes in a separate message from the instructions, the answer must match a fixed JSON shape, and it is rendered as plain text.
 
 ## 7. Logging & audit
 
@@ -66,7 +73,7 @@ Covers NFR-02 (security), NFR-03 (reliability), NFR-01 (performance) and the tes
 | Backend unit | Jest | `WorkflowService` transition rules, version numbering, tag normalisation, slug generation, analytics date bucketing |
 | Backend e2e | Jest + Supertest + a test Postgres (docker) | Auth flows; every rule in [05 §3](05-editorial-workflow.md#3-rules-that-must-have-tests); 401/403 per role on each controller; transaction rollback; upload validation |
 | Frontend | Vitest + React Testing Library | `ProtectedRoute`, AuthContext refresh logic, editor submit validation, StatusBadge labels, AI panel states |
-| AI | pytest | `/classify` shape, low-confidence behaviour, tag filtering, `/related` excludes self |
+| AI | pytest | `/classify` shape, low-confidence behaviour, tag filtering, `/related` excludes self; `/summarise` against a local fake provider: retries, quota, bad answers, no key or story text in logs |
 | End-to-end (stretch) | Playwright | The demo script in [09](09-roadmap.md#4-demo-script) |
 | Performance | autocannon or k6 | 50 VUs on `GET /articles` and search: p95 < 2 s (NFR-01) |
 

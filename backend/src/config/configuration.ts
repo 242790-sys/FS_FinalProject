@@ -37,6 +37,9 @@ export interface AppConfig {
     lowConfidenceThreshold: number;
     /** Full /reindex after the API starts listening (off by default under NODE_ENV=test). */
     reindexOnStart: boolean;
+    /** AI summaries in any 24 hours: for all of Sonder, and for one editor (0 turns them off). */
+    summariesPerDay: number;
+    summariesPerUserPerDay: number;
   };
 }
 
@@ -87,6 +90,8 @@ export default (): AppConfig => {
         env.AI_REINDEX_ON_START !== undefined && env.AI_REINDEX_ON_START !== ''
           ? env.AI_REINDEX_ON_START === 'true'
           : (env.NODE_ENV ?? 'development') !== 'test',
+      summariesPerDay: Number(env.AI_SUMMARY_DAILY_LIMIT ?? 40),
+      summariesPerUserPerDay: Number(env.AI_SUMMARY_USER_DAILY_LIMIT ?? 10),
     },
   };
 };

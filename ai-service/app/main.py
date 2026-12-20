@@ -6,7 +6,8 @@ Every endpoint except /health requires the `X-Internal-Token` header.
 Environment:
   AI_SERVICE_TOKEN  shared secret with the API (required; without it every protected call is refused)
   MODEL_DIR         folder with classifier.joblib + metadata.json (default: ai-service/models)
-Both may also be put in ai-service/.env (see .env.example).
+  GROQ_API_KEY      optional; only /summarise needs it (app/summary.py)
+All may also be put in ai-service/.env (see .env.example).
 """
 from __future__ import annotations
 
@@ -22,6 +23,7 @@ from pydantic import BaseModel, Field, model_validator
 
 from .model import load_model, load_tag_df
 from .similarity import IndexedArticle, SimilarityIndex
+from .summary import Summary, SummaryError, get_provider, summarise
 from .tags import TagExtractor
 
 log = logging.getLogger("sonder.ai")
@@ -64,6 +66,11 @@ class _HasContent(BaseModel):
 
 class ClassifyRequest(_HasContent):
     pass
+
+
+class SummariseRequest(BaseModel):
+    title: str = Field("", max_length=MAX_TITLE)
+    text: str = Field(min_length=1, max_length=MAX_TEXT)
 
 
 class LabelScore(BaseModel):
@@ -194,3 +201,16 @@ def reindex(body: ReindexRequest, request: Request) -> ReindexResponse:
     )
     # n = articles indexed by this call (the whole set when full=true)
     return ReindexResponse(indexed=len(body.articles))
+
+
+SUMMARY_STATUS = {"quota": 429, "rejected": 502, "bad_output": 502}
+
+
+@app.post("/summarise", response_model=Summary, dependencies=protected)
+def summarise_article(body: SummariseRequest) -> Summary:
+    """Optional helper (docs/06 §10). Never called by the classifier or the workflow."""
+    try:
+        return summarise(get_provider(), body.title, body.text)
+    except SummaryError as error:
+        log.warning("summary failed: %s", error.kind)
+        raise HTTPException(SUMMARY_STATUS.get(error.kind, 503), error.kind) from None

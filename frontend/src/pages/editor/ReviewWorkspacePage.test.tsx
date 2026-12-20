@@ -18,7 +18,11 @@ vi.mock('../../api/comments', () => ({
   postFeedback: vi.fn(),
 }));
 vi.mock('../../api/articles', () => ({ getArticle: vi.fn() }));
-vi.mock('../../api/ai', () => ({ getLatestSuggestion: vi.fn() }));
+vi.mock('../../api/ai', () => ({
+  getLatestSuggestion: vi.fn(),
+  getArticleSummary: vi.fn(),
+  summariseArticle: vi.fn(),
+}));
 vi.mock('../../api/reviews', () => ({
   listReviews: vi.fn(),
   startReview: vi.fn(),
@@ -55,6 +59,25 @@ describe('ReviewWorkspacePage', () => {
     ]);
     vi.mocked(reviewsApi.startReview).mockResolvedValue();
     vi.mocked(aiApi.getLatestSuggestion).mockRejectedValue(httpError(404, 'NOT_FOUND'));
+    vi.mocked(aiApi.getArticleSummary).mockResolvedValue(null);
+  });
+
+  it('offers the optional summary, and a failure leaves the decision buttons working', async () => {
+    vi.mocked(aiApi.summariseArticle).mockRejectedValue(
+      httpError(503, 'AI_SUMMARY_UNAVAILABLE', 'You can review the story as usual.'),
+    );
+    const user = userEvent.setup();
+    renderWorkspace();
+    await user.click(await screen.findByRole('button', { name: 'Summarise story' }));
+    expect(await screen.findByText(/You can review the story as usual/)).toBeVisible();
+    expect(screen.getByRole('button', { name: 'Approve' })).toBeEnabled();
+  });
+
+  it('does not offer a summary for a draft', async () => {
+    vi.mocked(articlesApi.getArticle).mockResolvedValue({ ...inReview, status: 'DRAFT' });
+    renderWorkspace();
+    await screen.findByRole('heading', { level: 1, name: 'Quiet towns' });
+    expect(aiApi.getArticleSummary).not.toHaveBeenCalled();
   });
 
   it('starts the review and shows the article, author, status and history', async () => {

@@ -46,6 +46,7 @@ The model is loaded once at start-up; if it is missing, start-up fails with a me
 | POST | `/classify` | token | `{title, text}` → `{model_version, category: {label, confidence}, alternatives: [{label, confidence}] (next 3), tags: [str] (≤ 5, title-cased)}` |
 | POST | `/related` | token | `{article_id?, title, text, k=4}` → `{items: [{article_id, score}]}` — excludes `article_id`, drops scores < 0.10 |
 | POST | `/reindex` | token | `{articles: [{id, title, text, tags}], full?: false}` → `{indexed: n}` — `full: true` replaces the index, otherwise upsert by id; `n` = articles in this call |
+| POST | `/summarise` | token | `{title, text}` → `{summary, key_points, model, truncated}` — optional, see below |
 
 - Token: header `X-Internal-Token` must equal `AI_SERVICE_TOKEN` (constant-time compare), else **401**.
 - Limits: title ≤ 300 chars, text ≤ 100,000 chars, title or text non-empty; `k` 1–20 → otherwise **422**.
@@ -58,9 +59,22 @@ The model is loaded once at start-up; if it is missing, start-up fails with a me
 | Variable | Required | Default | Purpose |
 |----------|----------|---------|---------|
 | `AI_SERVICE_TOKEN` | yes | — | Shared secret with the API. Unset → every protected call is 401 |
+| `GROQ_API_KEY` | no | — | Turns on `/summarise`. Unset → that endpoint answers 503, the rest is unaffected |
+| `GROQ_MODEL` | no | `openai/gpt-oss-120b` | Model for summaries |
+| `SUMMARY_PROVIDER` | no | `groq` | Which class in `PROVIDERS` (`app/summary.py`) writes summaries |
 | `MODEL_DIR` | no | `ai-service/models` | Where the trained model is loaded from |
 
 Values can be set in the shell or in `ai-service/.env` (real environment variables win).
+
+## Optional summaries
+
+`app/summary.py` asks a hosted model for a short summary when an editor requests one (docs/06 §10). It is separate from the classifier and uses only the standard library.
+
+```powershell
+.venv\Scripts\python check_groq.py    # checks the key, model and account limits; sends one made-up sentence
+```
+
+Errors: 503 `not_configured` or `unavailable`, 429 `quota`, 502 `rejected` or `bad_output`. Tests use a local fake server and drop any real key, so they never call Groq.
 
 ## Tests
 
