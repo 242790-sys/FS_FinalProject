@@ -14,13 +14,15 @@ interface FeedItemProps {
   headingLevel?: 2 | 3;
   /** Shown instead of the excerpt, e.g. a search headline with highlighted matches. */
   snippet?: ReactNode;
+  /** Control below the story details, e.g. the Save button in the Library. */
+  action?: ReactNode;
 }
 
 /**
  * One story in a feed (docs/07 §5): author line → title → excerpt, thumbnail on the right
  * from 768 px, reading time and counts below. Divider, no card.
  */
-export function FeedItem({ article, headingLevel = 2, snippet }: FeedItemProps) {
+export function FeedItem({ article, headingLevel = 2, snippet, action }: FeedItemProps) {
   const Heading = headingLevel === 2 ? 'h2' : 'h3';
   const href = article.slug ? `/article/${article.slug}` : undefined;
   const date = article.publishedAt ?? article.createdAt;
@@ -84,6 +86,8 @@ export function FeedItem({ article, headingLevel = 2, snippet }: FeedItemProps) 
             </span>
           </li>
         </ul>
+
+        {action && <div className="feed-action">{action}</div>}
       </div>
 
       {article.coverImageUrl && (

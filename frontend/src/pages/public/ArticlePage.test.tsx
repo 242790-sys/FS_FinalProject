@@ -17,6 +17,7 @@ vi.mock('../../api/articles', () => ({
   likeArticle: vi.fn(),
   unlikeArticle: vi.fn(),
 }));
+vi.mock('../../api/bookmarks', () => ({ saveArticle: vi.fn(), unsaveArticle: vi.fn() }));
 vi.mock('../../api/comments', () => ({ listComments: vi.fn() }));
 vi.mock('../../api/ai', () => ({ getRelatedArticles: vi.fn() }));
 vi.mock('../../api/analytics', () => ({ recordArticleView: vi.fn(() => Promise.resolve()) }));
@@ -47,6 +48,15 @@ describe('ArticlePage engagement', () => {
     expect(await screen.findByText('No comments yet. Start the conversation.')).toBeInTheDocument();
     expect(screen.getByRole('textbox', { name: 'Add a comment' })).toBeInTheDocument();
     await expectNoAxeViolations(document.body);
+  });
+
+  it('shows the saved state from savedByMe', async () => {
+    vi.mocked(articlesApi.getArticleBySlug).mockResolvedValue(makeArticle({ savedByMe: true }));
+    renderArticle({ user: makeUser('READER'), status: 'authenticated' });
+    expect(await screen.findByRole('button', { name: 'Saved' })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    );
   });
 
   it('waits for the session check before loading the story', async () => {

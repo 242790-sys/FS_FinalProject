@@ -52,7 +52,7 @@ Base URL: `/api/v1`. JSON in and out (except image upload: `multipart/form-data`
 | Method | Path | Roles | Notes |
 |--------|------|-------|-------|
 | GET | `/articles` | Pub | Published only. `?q=&category=&tags=a,b&author=&from=&to=&sort=newest\|oldest\|popular\|relevance&page=&limit=` (FR-08) |
-| GET | `/articles/slug/:slug` | Pub | Published article with author, category, tags |
+| GET | `/articles/slug/:slug` | Pub | Published article with author, category, tags, plus `likedByMe` / `savedByMe` for the caller (false for visitors) |
 | GET | `/articles/:id` | W(own) E A | Any status, for the editor and review screens |
 | GET | `/me/articles` | W | Own articles. `?status=DRAFT,CHANGES_REQUESTED&page=` |
 | POST | `/articles` | W | `{ title, excerpt?, bodyHtml?, categoryId?, tags?: string[] }` → DRAFT |
@@ -62,6 +62,9 @@ Base URL: `/api/v1`. JSON in and out (except image upload: `multipart/form-data`
 | POST | `/articles/:id/views` | Pub | Records a view; de-duplicated per viewer per 30 min; 204 |
 | POST | `/articles/:id/like` | R W E A | Idempotent; 204 |
 | DELETE | `/articles/:id/like` | R W E A | 204 |
+| POST | `/articles/:id/bookmark` | R W E A | Saves a published article to the caller's Library. Idempotent; 204; 404 if not published |
+| DELETE | `/articles/:id/bookmark` | R W E A | Idempotent; 204, also when the article has been deleted |
+| GET | `/me/bookmarks` | R W E A | The caller's saved articles, last saved first. `?page=&limit=`; deleted articles are left out |
 | GET | `/articles/:id/related` | Pub | Up to 4 published articles |
 
 ## 5. Workflow & reviews

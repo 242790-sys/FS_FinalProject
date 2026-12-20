@@ -7,6 +7,7 @@ import { RelatedStories } from '../../components/ai/RelatedStories';
 import { ArticleBody } from '../../components/articles/ArticleBody';
 import { CoverImage } from '../../components/articles/CoverImage';
 import { LikeButton } from '../../components/articles/LikeButton';
+import { SaveButton } from '../../components/articles/SaveButton';
 import { CommentsSection } from '../../components/comments/CommentsSection';
 import { Avatar } from '../../components/layout/AvatarMenu';
 import { RightRailContent } from '../../components/layout/RightRail';
@@ -30,7 +31,7 @@ type State =
 export function ArticlePage() {
   const { slug = '' } = useParams();
   const { user, status } = useAuth();
-  // `likedByMe` depends on who is asking, so the story reloads when that changes.
+  // `likedByMe` and `savedByMe` depend on who is asking, so the story reloads when that changes.
   const viewer = status === 'loading' ? null : (user?.id ?? 'anonymous');
   const key = `${slug}|${viewer ?? ''}`;
   const [state, setState] = useState<{ key: string; value: State }>({
@@ -181,6 +182,12 @@ export function ArticlePage() {
             liked={!!a.likedByMe}
             count={a.likeCount}
             onChange={(next) => setLikes({ key, count: next.count })}
+          />
+          <SaveButton
+            key={`save:${key}`}
+            articleId={a.id}
+            articlePath={articlePath}
+            saved={!!a.savedByMe}
           />
         </div>
       </article>

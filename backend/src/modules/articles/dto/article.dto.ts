@@ -64,9 +64,10 @@ export interface ArticleDetailDto extends ArticleSummaryDto {
   bodyHtml: string;
 }
 
-/** `GET /articles/slug/:slug`: whether the caller likes it (false when anonymous). */
+/** `GET /articles/slug/:slug`: whether the caller likes / saved it (false when anonymous). */
 export interface PublicArticleDetailDto extends ArticleDetailDto {
   likedByMe: boolean;
+  savedByMe: boolean;
 }
 
 export function toArticleSummaryDto(a: Article): ArticleSummaryDto {

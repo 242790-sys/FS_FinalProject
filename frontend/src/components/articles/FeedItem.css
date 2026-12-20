@@ -143,4 +143,8 @@
   .feed-stats {
     order: 5;
   }
+
+  .feed-action {
+    order: 6;
+  }
 }

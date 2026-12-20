@@ -44,7 +44,7 @@ export class ArticlesController {
     return this.articles.listPublished(query);
   }
 
-  /** Public; with a valid Bearer token `likedByMe` reflects the caller (else false). */
+  /** Public; with a valid Bearer token `likedByMe` / `savedByMe` reflect the caller (else false). */
   @OptionalAuth()
   @Get('slug/:slug')
   getBySlug(

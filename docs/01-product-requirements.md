@@ -33,12 +33,12 @@ Sonder is a CMS for writers, editors and readers. Writers draft articles, an AI 
 
 | Role | Who | Can do | Cannot do |
 |------|-----|--------|-----------|
-| **Reader** | Anyone with an account | Read published articles, search/filter, comment, like, view notifications | Create articles, review, publish |
+| **Reader** | Anyone with an account | Read published articles, search/filter, comment, like, save to a private Library, view notifications | Create articles, review, publish |
 | **Writer** | Content creator | Everything a Reader can, plus create/edit/delete own drafts, accept AI suggestions, submit for review, view own versions and analytics | Approve, reject or publish anything; edit others' articles |
 | **Editor** | Reviewer | Everything a Reader can, plus review queue, approve / request changes / reject, publish approved articles, moderate comments, editorial analytics | Review **their own** articles **[Decision]**; manage users |
 | **Admin** | Platform operator | Everything, plus manage users and roles, categories, tags, settings, view activity logs and platform analytics | — |
 
-- Visitors who are not logged in can browse and read published articles **[Decision]**; they must log in to comment or like.
+- Visitors who are not logged in can browse and read published articles **[Decision]**; they must log in to comment, like or save.
 - Public registration creates a **Reader** or **Writer** account (user chooses). Editor and Admin roles are granted only by an Admin. **[Decision]**
 - A user has exactly one role. **[Decision]** (keeps guards simple; Editors and Admins inherit Reader abilities through the permission table, not through multiple roles.)
 
@@ -126,6 +126,7 @@ Full transition table: [05-editorial-workflow.md](05-editorial-workflow.md).
 | FR-08.2 | Filter | By category, tag(s), author, publication date range; combinable with search |
 | FR-08.3 | Related articles | Up to 4 on each article page, from the AI similarity endpoint, falling back to shared-tag matching when AI is unavailable |
 | FR-08.4 | Pagination and sorting | `page`, `limit` (default 10, max 50), `sort` = `newest` / `oldest` / `popular` / `relevance` |
+| FR-08.5 | Saved stories (Library) | Any logged-in user can save published articles and see them, last saved first, in a private, paginated Library |
 
 ### FR-09 Notifications — S
 

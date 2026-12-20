@@ -62,7 +62,7 @@ Dark is the default theme; a toggle in the profile menu switches to light and is
 
 | Reader | Writer adds | Editor adds | Admin adds |
 |--------|-------------|-------------|------------|
-| Home, Search, Library (liked), Profile | My stories, Stats | Review queue, Publish queue, Moderation, Editorial stats | Dashboard, Users, Categories & tags, Activity log, Settings |
+| Home, Search, Library (saved stories), Profile | My stories, Stats | Review queue, Publish queue, Moderation, Editorial stats | Dashboard, Users, Categories & tags, Activity log, Settings |
 
 - **Top bar:** "Write" button (Writer/Admin) uses the primary action style; notification bell with unread count (text count, not just a dot); avatar menu: Profile, Theme, Log out.
 - **Responsive:** ≥ 1280 px all three regions; 768–1279 px right rail collapses to a toggleable panel; < 768 px left rail becomes a drawer, right-rail content moves below the main content. No horizontal scrolling.
@@ -74,7 +74,8 @@ Dark is the default theme; a toggle in the profile menu switches to light and is
 | Route | Screen | Main column | Right rail |
 |-------|--------|-------------|------------|
 | `/` | Home feed | Tabs: **Latest · Popular · {category}**; feed items (avatar, author, date → title → excerpt → thumbnail right → reading time, likes, comments); pagination "Load more" | Popular tags, Top writers, "Start writing" prompt for Readers |
-| `/article/:slug` | Article | Cover, title, author line, body at max ~70ch, tags, like button, comments (one-level replies) | Author card, Related articles (AI), article info |
+| `/article/:slug` | Article | Cover, title, author line, body at max ~70ch, tags, like and save buttons, comments (one-level replies) | Author card, Related articles (AI), article info |
+| `/library` | Library (logged in) | The reader's saved stories, last saved first: feed items with a Saved toggle, numbered pages. A story removed here stays until reload so it can be saved again. Empty state: "No saved stories yet. Choose Save on a story to keep it here." | — |
 | `/search?q=` | Search | Search field + filter row (Category, Tags, Author, Date range, Sort), results reuse feed item, result count, empty state with suggestions | Active filters summary |
 | `/category/:slug`, `/tag/:slug` | Topic pages | Feed filtered | Related tags |
 | `/@:userId` | Author profile | Bio, published articles | — |

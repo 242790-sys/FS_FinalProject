@@ -15,6 +15,7 @@ import { AiModule } from './modules/ai/ai.module';
 import { AnalyticsModule } from './modules/analytics/analytics.module';
 import { ArticlesModule } from './modules/articles/articles.module';
 import { AuthModule } from './modules/auth/auth.module';
+import { BookmarksModule } from './modules/bookmarks/bookmarks.module';
 import { CategoriesModule } from './modules/categories/categories.module';
 import { CommentsModule } from './modules/comments/comments.module';
 import { HealthModule } from './modules/health/health.module';
@@ -76,6 +77,7 @@ import { WorkflowModule } from './modules/workflow/workflow.module';
     NotificationsModule,
     CommentsModule,
     LikesModule,
+    BookmarksModule,
     AiModule,
     AnalyticsModule,
   ],

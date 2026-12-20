@@ -126,6 +126,8 @@ export interface ArticleDetail extends ArticleSummary {
   bodyHtml: string;
   /** `GET /articles/slug/:slug` only, when logged in (M5). */
   likedByMe?: boolean;
+  /** Same, for the caller's Library. */
+  savedByMe?: boolean;
 }
 
 export interface ArticleInput {

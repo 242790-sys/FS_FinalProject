@@ -8,7 +8,7 @@ Conventions:
 - Every table has `created_at timestamptz NOT NULL DEFAULT now()`; mutable tables also have `updated_at`.
 - Append-only tables (versions, reviews, activity logs) have no `updated_at` and no update endpoints (NFR-08).
 
-The brief asks for at least 6 entities and recommends 9 + ArticleReviews. This design has **13**: the 10 from the brief, plus `article_views`, `article_likes` and `ai_suggestions` to support analytics and AI evaluation.
+The brief asks for at least 6 entities and recommends 9 + ArticleReviews. This design has **14**: the 10 from the brief, plus `article_views`, `article_likes` and `ai_suggestions` to support analytics and AI evaluation, and `article_bookmarks` for saved stories.
 
 ## 1. ER diagram
 
@@ -30,6 +30,8 @@ erDiagram
   ARTICLES ||--o{ ARTICLE_VIEWS : viewed
   ARTICLES ||--o{ ARTICLE_LIKES : liked
   USERS ||--o{ ARTICLE_LIKES : likes
+  ARTICLES ||--o{ ARTICLE_BOOKMARKS : saved
+  USERS ||--o{ ARTICLE_BOOKMARKS : saves
   ARTICLES ||--o{ AI_SUGGESTIONS : analysed
 ```
 
@@ -200,6 +202,16 @@ Service rules: PUBLIC only on PUBLISHED articles; EDITORIAL only by author/edito
 | created_at | timestamptz | |
 | | | PK (article_id, user_id) |
 
+### article_bookmarks
+Private to the user: no counter on `articles`, never returned to anyone else.
+
+| Column | Type | Constraints |
+|--------|------|-------------|
+| user_id | uuid | FK → users ON DELETE CASCADE |
+| article_id | uuid | FK → articles ON DELETE CASCADE |
+| created_at | timestamptz | NOT NULL DEFAULT now() |
+| | | PK (user_id, article_id) |
+
 ### ai_suggestions
 | Column | Type | Constraints |
 |--------|------|-------------|
@@ -230,6 +242,7 @@ CREATE INDEX idx_activity_created         ON activity_logs (created_at DESC);
 CREATE INDEX idx_activity_actor           ON activity_logs (actor_id, created_at DESC);
 CREATE INDEX idx_views_article_time       ON article_views (article_id, viewed_at);
 CREATE INDEX idx_reviews_article          ON article_reviews (article_id, created_at DESC);
+CREATE INDEX idx_article_bookmarks_user_recent ON article_bookmarks (user_id, created_at DESC);
 ```
 
 ## 5. Transactions (NFR-03)

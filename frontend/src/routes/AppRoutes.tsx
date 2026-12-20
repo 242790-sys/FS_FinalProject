@@ -29,6 +29,7 @@ const ArticleEditorPage = lazy(() => import('../pages/writer/ArticleEditorPage')
 const ReviewWorkspacePage = lazy(() => import('../pages/editor/ReviewWorkspacePage'));
 const PublishQueuePage = lazy(() => import('../pages/editor/PublishQueuePage'));
 const VersionHistoryPage = lazy(() => import('../pages/writer/VersionHistoryPage'));
+const LibraryPage = lazy(() => import('../pages/account/LibraryPage'));
 const NotificationsPage = lazy(() => import('../pages/account/NotificationsPage'));
 const ModerationPage = lazy(() => import('../pages/editor/ModerationPage'));
 
@@ -63,7 +64,7 @@ export function AppRoutes() {
         <Route path="author/:id" element={<AuthorPage />} />
 
         <Route element={<ProtectedRoute />}>
-          <Route path="library" element={soon('Library')} />
+          <Route path="library" element={<LibraryPage />} />
           <Route path="notifications" element={<NotificationsPage />} />
           <Route path="settings/profile" element={<ProfileSettingsPage />} />
         </Route>

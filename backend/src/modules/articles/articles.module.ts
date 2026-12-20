@@ -1,6 +1,7 @@
 import { Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { ActivityLogsModule } from '../activity-logs/activity-logs.module';
+import { BookmarksModule } from '../bookmarks/bookmarks.module';
 import { CategoriesModule } from '../categories/categories.module';
 import { LikesModule } from '../likes/likes.module';
 import { TagsModule } from '../tags/tags.module';
@@ -23,6 +24,7 @@ import { MeArticlesController } from './me-articles.controller';
     WorkflowModule,
     VersionsModule,
     LikesModule,
+    BookmarksModule,
   ],
   controllers: [ArticlesController, MeArticlesController],
   providers: [ArticlesService, ArticleSaveHook],

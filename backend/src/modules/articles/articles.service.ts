@@ -52,6 +52,7 @@ import {
   toArticleDetailDto,
   toArticleSummaryDto,
 } from './dto/article.dto';
+import { BookmarksService } from '../bookmarks/bookmarks.service';
 import { LikesService } from '../likes/likes.service';
 import { Article } from './entities/article.entity';
 import { WorkflowService } from '../workflow/workflow.service';
@@ -82,6 +83,7 @@ export class ArticlesService {
     private readonly saveHook: ArticleSaveHook,
     private readonly workflow: WorkflowService,
     private readonly likes: LikesService,
+    private readonly bookmarks: BookmarksService,
   ) {}
 
   // ---------------------------------------------------------------- writes
@@ -301,10 +303,13 @@ export class ArticlesService {
       relations: FULL_RELATIONS,
     });
     if (!article) throw articleNotFound();
-    const likedByMe = viewer
-      ? await this.likes.isLiked(article.id, viewer.id)
-      : false;
-    return { ...toArticleDetailDto(article), likedByMe };
+    const [likedByMe, savedByMe] = viewer
+      ? await Promise.all([
+          this.likes.isLiked(article.id, viewer.id),
+          this.bookmarks.isSaved(article.id, viewer.id),
+        ])
+      : [false, false];
+    return { ...toArticleDetailDto(article), likedByMe, savedByMe };
   }
 
   async listMine(
