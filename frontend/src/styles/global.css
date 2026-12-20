@@ -143,6 +143,7 @@ svg.lucide {
   :root .tag-link,
   :root .page-btn,
   :root .pagination-size .input,
+  :root .comment-action,
   :root .logo {
     min-height: 44px;
   }

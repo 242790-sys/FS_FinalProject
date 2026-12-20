@@ -44,7 +44,10 @@ export function AppShell() {
       const main = mainRef.current;
       if (!main) return;
       // Leave focus alone if the page already placed it (e.g. an editor's title field).
-      if (!main.contains(document.activeElement)) main.focus({ preventScroll: true });
+      const placed = main.contains(document.activeElement);
+      if (!placed) main.focus({ preventScroll: true });
+      // A link to part of a page (a comment) may already have landed there: don't undo it.
+      else if (window.location.hash) return;
       try {
         window.scrollTo({ top: 0 });
       } catch {

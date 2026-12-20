@@ -1,6 +1,6 @@
 import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import * as commentsApi from '../../api/comments';
 import { makeComment } from '../../test/comments';
 import { httpError, page } from '../../test/fixtures';
@@ -17,10 +17,14 @@ vi.mock('../../api/comments', () => ({
 const reader = makeUser('READER', { id: 'reader-1', name: 'Rae Reader' });
 const editor = makeUser('EDITOR', { id: 'editor-1', name: 'Eve Editor' });
 
-function renderSection(auth?: { user: ReturnType<typeof makeUser> }, initialCount = 2) {
+function renderSection(
+  auth?: { user: ReturnType<typeof makeUser> },
+  initialCount = 2,
+  route = '/',
+) {
   return renderWithProviders(
     <CommentsSection articleId="art-1" articlePath="/article/slow" initialCount={initialCount} />,
-    { auth: auth ? { ...auth, status: 'authenticated' } : undefined },
+    { route, auth: auth ? { ...auth, status: 'authenticated' } : undefined },
   );
 }
 
@@ -219,5 +223,65 @@ describe('CommentsSection', () => {
     expect(await screen.findByText('Not convinced.')).toBeInTheDocument();
     expect(commentsApi.listComments).toHaveBeenLastCalledWith('art-1', { page: 2, limit: 10 });
     expect(screen.queryByRole('button', { name: 'Load more comments' })).not.toBeInTheDocument();
+  });
+
+  describe('opened from a comment link', () => {
+    const scrollIntoView = vi.fn();
+    beforeEach(() => {
+      scrollIntoView.mockReset();
+      Element.prototype.scrollIntoView = scrollIntoView;
+    });
+    afterEach(() => {
+      delete (Element.prototype as Partial<Element>).scrollIntoView;
+    });
+
+    it('goes to the linked comment, including a reply', async () => {
+      renderSection(undefined, 2, '/article/slow#comment-c-1r');
+      const reply = (await screen.findByText('Agreed!')).closest('li')!;
+      await waitFor(() => expect(reply).toHaveFocus());
+      expect(reply).toHaveAttribute('id', 'comment-c-1r');
+      expect(reply).toHaveAttribute('data-linked', 'true');
+      expect(scrollIntoView.mock.contexts).toEqual([reply]);
+    });
+
+    it('fetches older pages until it finds the comment, then "Load more" carries on', async () => {
+      const user = userEvent.setup();
+      vi.mocked(commentsApi.listComments)
+        .mockResolvedValueOnce(page([first], 1, 3))
+        .mockResolvedValueOnce(page([second], 2, 3))
+        .mockResolvedValueOnce(page([makeComment({ id: 'c-3', body: 'Oldest.' })], 3, 3));
+      renderSection(undefined, 3, '/article/slow#comment-c-2');
+      const target = (await screen.findByText('Not convinced.')).closest('li')!;
+      await waitFor(() => expect(target).toHaveFocus());
+      expect(commentsApi.listComments).toHaveBeenCalledTimes(2);
+
+      await user.click(screen.getByRole('button', { name: 'Load more comments' }));
+      expect(await screen.findByText('Oldest.')).toBeInTheDocument();
+      expect(commentsApi.listComments).toHaveBeenLastCalledWith('art-1', { page: 3, limit: 50 });
+    });
+
+    it('stops at the comments section when the comment is gone', async () => {
+      renderSection(undefined, 2, '/article/slow#comment-missing');
+      await screen.findByText('Lovely piece.');
+      const section = screen.getByRole('region', { name: /^Comments/ });
+      await waitFor(() => expect(section).toHaveFocus());
+      expect(document.querySelector('[data-linked]')).toBeNull();
+    });
+
+    it('does not search forever for a missing comment', async () => {
+      vi.mocked(commentsApi.listComments).mockImplementation((_id, q) =>
+        Promise.resolve(page([makeComment({ id: `p-${q?.page}` })], q?.page, 99)),
+      );
+      renderSection(undefined, 2, '/article/slow#comment-missing');
+      await waitFor(() => expect(scrollIntoView).toHaveBeenCalled());
+      expect(commentsApi.listComments).toHaveBeenCalledTimes(4);
+    });
+
+    it('leaves the page where it is without a comment link', async () => {
+      renderSection(undefined, 2, '/article/slow#article-title');
+      await screen.findByText('Lovely piece.');
+      expect(scrollIntoView).not.toHaveBeenCalled();
+      expect(commentsApi.listComments).toHaveBeenCalledWith('art-1', { page: 1, limit: 10 });
+    });
   });
 });

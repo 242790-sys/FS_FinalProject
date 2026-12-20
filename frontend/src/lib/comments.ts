@@ -38,6 +38,22 @@ export function canModerate(role: Role | null | undefined): boolean {
   return role === 'EDITOR' || role === 'ADMIN';
 }
 
+const ANCHOR = 'comment-';
+
+/** Element id of a comment; the server links notifications to `#comment-<id>`. */
+export function commentAnchor(id: string): string {
+  return ANCHOR + id;
+}
+
+/** The comment id in a `#comment-<id>` address, or null. */
+export function linkedCommentId(hash: string): string | null {
+  return hash.startsWith(`#${ANCHOR}`) ? hash.slice(ANCHOR.length + 1) || null : null;
+}
+
+export function inTree(list: CommentDto[], id: string): boolean {
+  return list.some((c) => c.id === id || c.replies?.some((r) => r.id === id));
+}
+
 /** Replace one comment (top-level or reply) wherever it sits in the tree. */
 export function updateInTree(
   list: CommentDto[],

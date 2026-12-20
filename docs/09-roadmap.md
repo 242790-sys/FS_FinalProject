@@ -19,6 +19,12 @@ Order follows the brief's development priority (§10). Each milestone ends with 
 
 Activity logging (FR-12) is cheap to wire in from M1 via `ActivityLogService.record()`; only the admin UI waits for M9.
 
+### 1.1 Improvements after M9
+
+| # | Improvement | Status | Scope |
+|---|-------------|--------|-------|
+| I1 | Comment links and touch size (FR-06) | Done | A comment notification opens the story at that comment, fetching older pages when needed; if the comment is gone it opens the comments section. Comment actions are 44px tall on phones |
+
 ## 2. Advanced-feature coverage (brief §8, needs 4–5)
 
 | Feature | Milestone |

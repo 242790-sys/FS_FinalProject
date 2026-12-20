@@ -5,6 +5,7 @@
   max-width: 70ch;
   padding-top: var(--space-3);
   border-top: 1px solid var(--border);
+  scroll-margin-top: var(--topbar-height);
 }
 
 .comments-heading {
@@ -34,6 +35,14 @@
   padding: var(--space-2) 0;
   border-top: 1px solid var(--border);
   min-width: 0;
+  /* Clear of the sticky top bar when a link opens the page here. */
+  scroll-margin-top: calc(var(--topbar-height) + var(--space-2));
+}
+
+/* The comment a notification linked to. */
+.comments .comment[data-linked] {
+  box-shadow: inset 3px 0 0 var(--focus-ring);
+  padding-left: 12px;
 }
 
 .comment-list-top {

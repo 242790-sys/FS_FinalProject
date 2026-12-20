@@ -1,14 +1,17 @@
 import { EyeOff, MessageSquare, Reply, RotateCcw, Trash2 } from 'lucide-react';
 import { useEffect, useId, useRef, useState } from 'react';
-import { Link } from 'react-router';
+import { Link, useLocation } from 'react-router';
 import { deleteComment, listComments, moderateComment, postComment } from '../../api/comments';
 import { getErrorMessage } from '../../api/errors';
 import { useAuth } from '../../context/auth';
 import { useNow } from '../../hooks/useNow';
 import {
   canModerate,
+  commentAnchor,
   commentErrorMessage,
   COMMENTS_CLOSED_MESSAGE,
+  inTree,
+  linkedCommentId,
   updateInTree,
 } from '../../lib/comments';
 import { loginPath } from '../../routes/landing';
@@ -21,6 +24,15 @@ import { CommentBody, CommentHeader } from './CommentItem';
 import './Comments.css';
 
 const PAGE_SIZE = 10;
+/** A link to one comment may need older pages: fetch bigger ones, and at most this many. */
+const LINKED_PAGE_SIZE = 50;
+const LINKED_MAX_PAGES = 4;
+
+/** Adds the next page, skipping comments already listed (new posts shift the pages). */
+function appendNew(list: CommentDto[], next: CommentDto[]): CommentDto[] {
+  const seen = new Set(list.map((c) => c.id));
+  return [...list, ...next.filter((c) => !seen.has(c.id))];
+}
 
 interface Props {
   articleId: string;
@@ -34,13 +46,24 @@ interface Props {
 /**
  * Public comments under a story (FR-06): newest first, one level of replies,
  * delete own (confirm), editors/admins hide or restore inline. A divided list, no cards.
+ * `#comment-<id>` in the address (notifications use it) opens the list at that comment.
  */
 export function CommentsSection({ articleId, articlePath, initialCount, onCountChange }: Props) {
   const { user } = useAuth();
   const now = useNow();
   const headingId = useId();
+  const location = useLocation();
+  const linkedId = linkedCommentId(location.hash);
+  // Changes on every click of a comment link, even one to the comment already open.
+  const linkKey = linkedId ? location.key : '';
+  const pageSize = linkedId ? LINKED_PAGE_SIZE : PAGE_SIZE;
+  // Where to go once the list is on screen; `found` is false if that comment is gone.
+  const [landing, setLanding] = useState<{ id: string; found: boolean } | null>(null);
+  const sectionRef = useRef<HTMLElement>(null);
   const [comments, setComments] = useState<CommentDto[] | null>(null);
   const [page, setPage] = useState(1);
+  // The size the list was loaded with, so "Load more" carries on from the same place.
+  const [loadedSize, setLoadedSize] = useState(PAGE_SIZE);
   const [totalPages, setTotalPages] = useState(1);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [loadingMore, setLoadingMore] = useState(false);
@@ -60,23 +83,45 @@ export function CommentsSection({ articleId, articlePath, initialCount, onCountC
 
   useEffect(() => {
     let cancelled = false;
-    listComments(articleId, { page: 1, limit: PAGE_SIZE })
-      .then((res) => {
-        if (cancelled) return;
-        setComments(res.data);
-        setPage(res.meta.page);
-        setTotalPages(res.meta.totalPages);
-        setLoadError(null);
-      })
-      .catch(
-        (err) =>
-          !cancelled &&
-          setLoadError(getErrorMessage(err, "Couldn't load comments. Try again in a moment.")),
-      );
+    async function load() {
+      let res = await listComments(articleId, { page: 1, limit: pageSize });
+      let list = res.data;
+      while (
+        !cancelled &&
+        linkedId &&
+        !inTree(list, linkedId) &&
+        res.meta.page < Math.min(res.meta.totalPages, LINKED_MAX_PAGES)
+      ) {
+        res = await listComments(articleId, { page: res.meta.page + 1, limit: pageSize });
+        list = appendNew(list, res.data);
+      }
+      if (cancelled) return;
+      setComments(list);
+      setPage(res.meta.page);
+      setTotalPages(res.meta.totalPages);
+      setLoadedSize(pageSize);
+      setLoadError(null);
+      setLanding(linkedId ? { id: linkedId, found: inTree(list, linkedId) } : null);
+    }
+    load().catch(
+      (err) =>
+        !cancelled &&
+        setLoadError(getErrorMessage(err, "Couldn't load comments. Try again in a moment.")),
+    );
     return () => {
       cancelled = true;
     };
-  }, [articleId, attempt]);
+  }, [articleId, attempt, linkedId, linkKey, pageSize]);
+
+  useEffect(() => {
+    if (!landing) return;
+    const el = landing.found
+      ? document.getElementById(commentAnchor(landing.id))
+      : sectionRef.current;
+    el?.scrollIntoView?.({ block: 'start' });
+    // Keyboard and screen-reader users continue from the comment, not the top of the page.
+    el?.focus({ preventScroll: true });
+  }, [landing]);
 
   function changeCount(delta: number) {
     // Tell the parent outside the state updater: updaters run during render, and setting
@@ -90,11 +135,8 @@ export function CommentsSection({ articleId, articlePath, initialCount, onCountC
   async function loadMore() {
     setLoadingMore(true);
     try {
-      const res = await listComments(articleId, { page: page + 1, limit: PAGE_SIZE });
-      setComments((list) => {
-        const seen = new Set((list ?? []).map((c) => c.id));
-        return [...(list ?? []), ...res.data.filter((c) => !seen.has(c.id))];
-      });
+      const res = await listComments(articleId, { page: page + 1, limit: loadedSize });
+      setComments((list) => appendNew(list ?? [], res.data));
       setPage(res.meta.page);
       setTotalPages(res.meta.totalPages);
       setLoadError(null);
@@ -189,7 +231,14 @@ export function CommentsSection({ articleId, articlePath, initialCount, onCountC
     const replying = replyTo === c.id;
     const replies = c.replies ?? [];
     return (
-      <li key={c.id} className="comment" data-state={c.state}>
+      <li
+        key={c.id}
+        id={commentAnchor(c.id)}
+        tabIndex={-1}
+        className="comment"
+        data-state={c.state}
+        data-linked={(landing?.found && landing.id === c.id) || undefined}
+      >
         <CommentHeader comment={c} now={now} />
         <CommentBody comment={c} showHidden={moderator} />
         {(canReply || canDelete || (moderator && c.state !== 'DELETED')) && (
@@ -270,7 +319,7 @@ export function CommentsSection({ articleId, articlePath, initialCount, onCountC
   }
 
   return (
-    <section className="comments" aria-labelledby={headingId}>
+    <section ref={sectionRef} tabIndex={-1} className="comments" aria-labelledby={headingId}>
       <h2 id={headingId} className="comments-heading">
         <MessageSquare size={20} aria-hidden="true" className="title-icon" />
         {count > 0 ? `Comments (${count.toLocaleString()})` : 'Comments'}
