@@ -31,6 +31,9 @@ const PublishQueuePage = lazy(() => import('../pages/editor/PublishQueuePage'));
 const VersionHistoryPage = lazy(() => import('../pages/writer/VersionHistoryPage'));
 const LibraryPage = lazy(() => import('../pages/account/LibraryPage'));
 const NotificationsPage = lazy(() => import('../pages/account/NotificationsPage'));
+const CommunitiesPage = lazy(() => import('../pages/communities/CommunitiesPage'));
+const CommunityPage = lazy(() => import('../pages/communities/CommunityPage'));
+const ManageCommunityPage = lazy(() => import('../pages/communities/ManageCommunityPage'));
 const ModerationPage = lazy(() => import('../pages/editor/ModerationPage'));
 
 const soon = (title: string) => <PlaceholderPage title={title} />;
@@ -62,9 +65,12 @@ export function AppRoutes() {
         <Route path="category/:slug" element={<CategoryPage />} />
         <Route path="tag/:slug" element={<TagPage />} />
         <Route path="author/:id" element={<AuthorPage />} />
+        <Route path="communities" element={<CommunitiesPage />} />
+        <Route path="communities/:slug" element={<CommunityPage />} />
 
         <Route element={<ProtectedRoute />}>
           <Route path="library" element={<LibraryPage />} />
+          <Route path="communities/:slug/manage" element={<ManageCommunityPage />} />
           <Route path="notifications" element={<NotificationsPage />} />
           <Route path="settings/profile" element={<ProfileSettingsPage />} />
         </Route>

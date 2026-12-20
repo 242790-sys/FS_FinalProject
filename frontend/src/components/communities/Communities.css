@@ -1,0 +1,151 @@
+/* Flat rows with dividers, like the story feed (DESIGN.md: lists, not cards). */
+.community-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.community-row {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  padding: var(--space-3) 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.community-row h2 {
+  font-size: 1.25rem;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+
+.community-row h2 a {
+  text-decoration: none;
+}
+
+.community-row h2 a:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.community-text {
+  overflow-wrap: anywhere;
+  white-space: pre-line;
+}
+
+.community-row .community-text {
+  color: var(--text-muted);
+}
+
+.community-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px var(--space-2);
+  color: var(--text-muted);
+  font-size: var(--text-label);
+}
+
+.community-filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--space-2);
+  margin-bottom: var(--space-2);
+}
+
+.community-filters .field {
+  flex: 1 1 200px;
+}
+
+.community-form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  max-width: 560px;
+}
+
+.community-new {
+  padding-bottom: var(--space-3);
+  margin-bottom: var(--space-3);
+  border-bottom: 1px solid var(--border);
+}
+
+.community-new h2 {
+  margin-bottom: var(--space-2);
+}
+
+.community-header-text {
+  flex: 1 1 320px;
+  min-width: 0;
+}
+
+.community-header-text h1 {
+  overflow-wrap: anywhere;
+}
+
+.community-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+.community-notice {
+  padding: 12px var(--space-2);
+  margin-bottom: var(--space-3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-input);
+  background: var(--surface);
+  font-size: var(--text-label);
+}
+
+.member-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-1) var(--space-2);
+  padding: 12px 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.member-person {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.member-person .avatar {
+  flex: none;
+}
+
+.member-name {
+  font-weight: 700;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+
+.member-name:hover {
+  text-decoration: underline;
+}
+
+.member-role {
+  color: var(--text-muted);
+  font-size: var(--text-label);
+}
+
+.rail-section .community-team {
+  padding: 0;
+  list-style: none;
+}
+
+.community-team li + li {
+  margin-top: var(--space-1);
+}
+
+.tab-nav + .community-filters,
+.tab-nav + .form-section,
+h2 + .community-filters {
+  margin-top: var(--space-2);
+}

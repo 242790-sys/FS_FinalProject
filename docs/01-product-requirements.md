@@ -169,6 +169,22 @@ Details: [06-ai-component.md](06-ai-component.md).
 | FR-12.2 | Timestamp and user | `activity_logs.actor_id`, `action`, `entity_type`, `entity_id`, `metadata` JSON, `created_at` |
 | FR-12.3 | Admin view | Filterable by actor, action, entity and date; paginated; read-only (no update/delete endpoint) |
 
+### FR-13 Topic-Based Communities — C (added after the brief)
+
+Small discussion groups inside Sonder, each about one category. Built in phases ([09 §1.1](09-roadmap.md#11-improvements-after-m9)); only the rows marked Done exist.
+
+| ID | Requirement | Acceptance criteria | Status |
+|----|-------------|---------------------|--------|
+| FR-13.1 | Communities | Site admins create them (name, description, topic). Anyone can browse, search by name or description and filter by topic. A site admin can archive and reopen one; nothing is ever deleted through the app | Done |
+| FR-13.2 | Membership | Any logged-in user joins or leaves a public community. Repeating either changes nothing. Only members and site admins see the member list | Done |
+| FR-13.3 | Community roles | Community administrator (exactly one), Moderator, Member. Separate from the site roles and checked on the server on every request | Done |
+| FR-13.4 | Transfer | The community administrator or a site admin hands the community to another active member; the previous one becomes a moderator. The community administrator cannot leave or be demoted before that | Done |
+| FR-13.5 | Posts and comments | Members write plain-text posts and comments; the community administrator and moderators remove inappropriate ones | Planned (C2) |
+| FR-13.6 | Private communities | Joining by request, removing and blocking members. Posts never reach non-members: not by address, API, search, notification or preview | Planned (C3). Until then the API refuses to create one |
+| FR-13.7 | Reports | Members report posts and comments; moderators handle them | Planned (C4) |
+
+**Privacy.** Joining shows your name to the other members. Site administrators can open every community, including private ones, for moderation and safety; site editors cannot. The Communities pages say this.
+
 ---
 
 ## 4. Non-functional requirements

@@ -6,7 +6,7 @@ import {
   listCategories,
   updateCategory,
 } from '../../api/categories';
-import { getErrorCode, getErrorMessage, getFieldErrors } from '../../api/errors';
+import { getErrorMessage, getFieldErrors } from '../../api/errors';
 import { deleteTag, listPopularTags, renameTag, searchTags } from '../../api/tags';
 import { RightRailContent } from '../../components/layout/RightRail';
 import { Button } from '../../components/ui/Button';
@@ -19,9 +19,6 @@ import { useDebounce } from '../../hooks/useDebounce';
 import { plural } from '../../lib/articles';
 import type { Category, TagRef } from '../../types';
 import './TaxonomyPage.css';
-
-const CATEGORY_IN_USE_MESSAGE =
-  'This category still has articles, so it can’t be deleted. Move those articles to another category first.';
 
 interface CategoryForm {
   name: string;
@@ -53,7 +50,7 @@ export default function TaxonomyPage() {
         <section className="rail-section">
           <h2>Deleting</h2>
           <ul>
-            <li>A category can only be deleted when no articles use it.</li>
+            <li>A category can only be deleted when no article or community uses it.</li>
             <li>Deleting a tag removes it from every article. Saved versions keep the name.</li>
           </ul>
         </section>
@@ -164,11 +161,8 @@ function CategoriesSection() {
       toast(`Category “${pendingDelete.name}” deleted`);
       setPendingDelete(null);
     } catch (err) {
-      setDeleteError(
-        getErrorCode(err) === 'CATEGORY_IN_USE'
-          ? CATEGORY_IN_USE_MESSAGE
-          : getErrorMessage(err, "Couldn't delete the category. Try again."),
-      );
+      // For a category in use, the server says what uses it.
+      setDeleteError(getErrorMessage(err, "Couldn't delete the category. Try again."));
     } finally {
       setDeleting(false);
     }

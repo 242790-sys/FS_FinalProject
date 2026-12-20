@@ -176,7 +176,25 @@ Response of `POST …/ai/summary`:
 
 Malformed JSON bodies return 400 `MALFORMED_JSON`. The AI service `/health` also returns `recommended_threshold` (0.65).
 
-## 13. Internal AI service contract (not public)
+## 13. Communities (FR-13)
+
+Community roles are not site roles: **CA** = community administrator, **M** = any active member. `A` is a site admin.
+
+| Method | Path | Roles | Notes |
+|--------|------|-------|-------|
+| GET | `/communities` | Pub | `?q=&topic=<category slug>&joined=true&page=&limit=`. By name, archived ones last. `joined=true` needs a login (401). An expired token also gives 401, so a member is never shown the visitor's answer |
+| POST | `/communities` | A | `{ name, description, categoryId }`; 201. The creator becomes community administrator. 409 `COMMUNITY_EXISTS` |
+| GET | `/communities/:slug` | Pub | Adds `team`, `can: { read, seeMembers, manage, archive }` and `needsAdministrator` (site admins only: the administrator is deactivated). For a private community, outsiders get `can.read = false` and an empty `team` |
+| PATCH | `/communities/:id` | CA A | `{ name?, description?, categoryId? }`; `archived` A only. The slug never changes |
+| POST | `/communities/:id/transfer` | CA A | `{ userId }` of an active member; 200. 409 `ACCOUNT_DEACTIVATED` |
+| POST | `/communities/:id/join` | R W E A | Idempotent; 200. 10 per minute per user. 403 if blocked or private |
+| DELETE | `/communities/:id/members/me` | R W E A | Idempotent; 204. 409 `COMMUNITY_ADMINISTRATOR` before handing over. A block is not removed |
+| GET | `/communities/:id/members` | M A | `?q=&page=&limit=`; administrator first, then moderators; no email addresses |
+| PATCH | `/communities/:id/members/:userId` | CA A | `{ role: MODERATOR \| MEMBER }`. 409 `COMMUNITY_ADMINISTRATOR` for the administrator |
+
+Changes to an archived community give 409 `COMMUNITY_ARCHIVED`, except leaving and reopening. `visibility` in a request is a 400 until private communities are built (C3).
+
+## 14. Internal AI service contract (not public)
 
 Called only by the API, with header `X-Internal-Token: $AI_SERVICE_TOKEN`.
 

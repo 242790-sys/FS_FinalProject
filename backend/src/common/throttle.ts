@@ -28,6 +28,9 @@ export const commentLimit = envLimit('THROTTLE_COMMENT_LIMIT', 10);
 /** AI summary requests: per user, 5/min by default. The daily limits are in `ai` config. */
 export const summaryLimit = envLimit('THROTTLE_SUMMARY_LIMIT', 5);
 
+/** Joining communities: per user, 10/min by default (FR-13). */
+export const communityJoinLimit = envLimit('THROTTLE_COMMUNITY_JOIN_LIMIT', 10);
+
 /** View tracking (`POST /articles/:id/view`): per IP, 30/min by default (M8). */
 export const VIEW_THROTTLE = {
   default: { limit: envLimit('THROTTLE_VIEW_LIMIT', 30), ttl: ONE_MINUTE_MS },

@@ -473,3 +473,51 @@ export interface AdminAnalytics {
   topCategories: { slug: string; name: string; published: number; views: number }[];
   totals: { users: number; publishedArticles: number; comments: number; views: number };
 }
+
+// ── Communities (FR-13) ─────────────────────────────────────────────────────
+
+/** A person's role inside one community. Not the site-wide `Role`. */
+export type CommunityRole = 'ADMINISTRATOR' | 'MODERATOR' | 'MEMBER';
+
+/** "Administrator" is always "Community administrator" on screen: the site has admins too. */
+export const COMMUNITY_ROLE_LABELS: Record<CommunityRole, string> = {
+  ADMINISTRATOR: 'Community administrator',
+  MODERATOR: 'Moderator',
+  MEMBER: 'Member',
+};
+
+export interface CommunityMember {
+  id: string;
+  name: string;
+  avatarUrl: string | null;
+  role: CommunityRole;
+  joinedAt: string;
+}
+
+export interface CommunitySummary {
+  id: string;
+  name: string;
+  slug: string;
+  description: string;
+  visibility: 'PUBLIC' | 'PRIVATE';
+  topic: CategoryRef;
+  memberCount: number;
+  archived: boolean;
+  createdAt: string;
+  /** The caller's own membership. */
+  membership: { role: CommunityRole; status: 'ACTIVE' | 'PENDING' | 'BLOCKED' } | null;
+}
+
+export interface CommunityDetail extends CommunitySummary {
+  /** Administrator first, then moderators. Empty when the caller can't read the community. */
+  team: CommunityMember[];
+  can: { read: boolean; seeMembers: boolean; manage: boolean; archive: boolean };
+  /** Site admins only: the administrator's account is deactivated. */
+  needsAdministrator: boolean;
+}
+
+export interface CommunityInput {
+  name: string;
+  description: string;
+  categoryId: string;
+}

@@ -11,7 +11,7 @@ Covers NFR-02 (security), NFR-03 (reliability), NFR-01 (performance) and the tes
 | Access token | JWT HS256, 15 min, payload `{ sub, role }` only. Kept in memory on the client (not `localStorage`) |
 | Refresh token | Random 256-bit value in an `httpOnly`, `Secure`, `SameSite=Strict` cookie scoped to `/api/v1/auth`; stored as a bcrypt/SHA-256 hash in `users.refresh_token_hash`; rotated on every refresh |
 | Logout | Clears cookie and stored hash |
-| Role changes / deactivation | Clear `refresh_token_hash` so the user must log in again; `JwtStrategy.validate` re-reads `is_active` and `role` from DB (cached ≤ 60 s) so a stale token can't keep old rights |
+| Role changes / deactivation | Clear `refresh_token_hash` so the user must log in again; `JwtStrategy.validate` re-reads `is_active` and `role` from DB (cached ≤ 30 s, cleared at once when an admin changes them) so a stale token can't keep old rights |
 | Login errors | Same message for unknown email and wrong password |
 | Rate limiting | `@nestjs/throttler`: login 10/min/IP, register 5/min/IP, global 100/min/IP |
 
@@ -21,6 +21,8 @@ Covers NFR-02 (security), NFR-03 (reliability), NFR-01 (performance) and the tes
 - `RolesGuard` + `@Roles(...)` on every controller method that needs a role.
 - Ownership and state checks in services (author-only, not-own-article for review). Return 404 rather than 403 when revealing existence would leak drafts.
 - `status`, `author_id`, `published_at`, counters are never accepted from request bodies (DTO whitelist).
+- Community roles (FR-13) are read from the database on every request, after locking the community row, and never come from the token or the request. `test/communities.e2e-spec.ts` runs every endpoint as every kind of user; a new community endpoint belongs in that table.
+- Private communities: one function (`canRead` in `community-rules.ts`) decides access. Members and site admins pass; site editors do not. Outsiders see only the name, description, topic and size.
 
 ## 3. Input & output
 

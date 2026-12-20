@@ -33,6 +33,7 @@ const TITLE_QUERIES: Record<string, string> = {
   [EntityType.USER]: `SELECT id, name AS title FROM users WHERE id = ANY($1::uuid[])`,
   [EntityType.CATEGORY]: `SELECT id, name AS title FROM categories WHERE id = ANY($1::uuid[])`,
   [EntityType.TAG]: `SELECT id, name AS title FROM tags WHERE id = ANY($1::uuid[])`,
+  [EntityType.COMMUNITY]: `SELECT id, name AS title FROM communities WHERE id = ANY($1::uuid[])`,
   // A comment's "title" is the article it belongs to; the comment body is never shown here.
   [EntityType.COMMENT]: `SELECT c.id, a.title FROM comments c JOIN articles a ON a.id = c.article_id WHERE c.id = ANY($1::uuid[])`,
 };
@@ -145,7 +146,7 @@ export class ActivityLogService {
     return rows.map((r) => r.action);
   }
 
-  /** One query per entity type on the page (at most five), keyed `TYPE:id`. */
+  /** One query per entity type on the page (at most six), keyed `TYPE:id`. */
   private async entityTitles(
     rows: ActivityLog[],
   ): Promise<Map<string, string>> {

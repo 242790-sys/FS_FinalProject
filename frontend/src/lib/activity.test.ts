@@ -59,6 +59,11 @@ describe('activity helpers', () => {
     expect(entityHref(normalizeActivity({ ...raw, action: 'ARTICLE_DELETED' }))).toBeNull();
     expect(
       entityHref(
+        normalizeActivity({ ...raw, entityType: 'COMMUNITY', metadata: { slug: 'night' } }),
+      ),
+    ).toBe('/communities/night');
+    expect(
+      entityHref(
         normalizeActivity({
           ...raw,
           action: 'USER_LOGIN',

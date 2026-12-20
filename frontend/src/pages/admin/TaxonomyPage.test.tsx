@@ -37,7 +37,7 @@ describe('TaxonomyPage', () => {
 
   it('shows a 409 CATEGORY_IN_USE inline in the delete dialog and keeps the row', async () => {
     vi.mocked(categoriesApi.deleteCategory).mockRejectedValue(
-      httpError(409, 'CATEGORY_IN_USE', 'Category has articles'),
+      httpError(409, 'CATEGORY_IN_USE', '"Technology" is used by 3 articles and 1 community.'),
     );
     const user = userEvent.setup();
     renderWithProviders(<TaxonomyPage />, { auth });
@@ -47,7 +47,7 @@ describe('TaxonomyPage', () => {
     await user.click(within(dialog).getByRole('button', { name: 'Delete category' }));
 
     expect(await within(dialog).findByRole('alert')).toHaveTextContent(
-      /still has articles, so it can’t be deleted/,
+      /used by 3 articles and 1 community/,
     );
     expect(categoriesApi.deleteCategory).toHaveBeenCalledWith('c1');
     expect(screen.getByRole('alertdialog')).toBeInTheDocument();

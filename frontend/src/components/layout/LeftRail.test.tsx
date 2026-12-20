@@ -11,15 +11,15 @@ function labels(): string[] {
     .map((a) => a.textContent ?? '');
 }
 
-const READER = ['Home', 'Search', 'Library', 'Profile'];
+const READER = ['Home', 'Search', 'Communities', 'Library', 'Profile'];
 const WRITER = ['My stories', 'Stats'];
 const EDITOR = ['Review queue', 'Publish queue', 'Moderation', 'Editorial stats'];
 const ADMIN = ['Dashboard', 'Users', 'Categories & tags', 'Activity log', 'AI metrics', 'Settings'];
 
 describe('LeftRail', () => {
-  it('shows only Home to logged-out visitors', () => {
+  it('shows Home and Communities to logged-out visitors', () => {
     renderWithProviders(<LeftRail />);
-    expect(labels()).toEqual(['Home']);
+    expect(labels()).toEqual(['Home', 'Communities']);
   });
 
   it.each<[Role, string[]]>([

@@ -16,6 +16,7 @@ import {
   TrendingUp,
   User,
   Users,
+  UsersRound,
 } from 'lucide-react';
 import type { Role } from '../types';
 
@@ -39,6 +40,7 @@ const READER: NavGroup = {
   items: [
     { label: 'Home', to: '/', icon: Home, end: true },
     { label: 'Search', to: '/search', icon: Search },
+    { label: 'Communities', to: '/communities', icon: UsersRound },
     { label: 'Library', to: '/library', icon: BookMarked },
     { label: 'Profile', to: '/settings/profile', icon: User },
   ],
@@ -77,12 +79,15 @@ const ADMIN: NavGroup = {
   ],
 };
 
-const GUEST: NavGroup = { id: 'reader', items: [READER.items[0]] };
+const GUEST: NavGroup = {
+  id: 'reader',
+  items: READER.items.filter((item) => item.to === '/' || item.to === '/communities'),
+};
 
 /**
  * Left rail items per role (docs/07 §3). Writer and Editor each add their own group
  * to the reader items; Admin sees every group because it can use writer, editor and
- * admin screens. Logged-out visitors see Home only.
+ * admin screens. Logged-out visitors see Home and Communities.
  */
 export function navGroupsFor(role: Role | null | undefined): NavGroup[] {
   switch (role) {

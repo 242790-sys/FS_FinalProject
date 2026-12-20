@@ -76,7 +76,7 @@ Report the numbers you actually get; do not quote expected values from other pap
 
 ## 7. Service API
 
-See [04-api.md §13](04-api.md#13-internal-ai-service-contract-not-public).
+See [04-api.md §14](04-api.md#14-internal-ai-service-contract-not-public).
 
 ## 8. Running it
 

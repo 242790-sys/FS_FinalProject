@@ -1,6 +1,6 @@
 # Sonder AI service
 
-FastAPI + scikit-learn service that **suggests** a category, tags and related articles (FR-11, NFR-10). It has no database access and never decides anything; the API calls it and the writer chooses what to apply. Spec: `docs/06-ai-component.md`; contract: `docs/04-api.md` §13.
+FastAPI + scikit-learn service that **suggests** a category, tags and related articles (FR-11, NFR-10). It has no database access and never decides anything; the API calls it and the writer chooses what to apply. Spec: `docs/06-ai-component.md`; contract: `docs/04-api.md` §14.
 
 ## Setup (Windows, PowerShell)
 

@@ -6,7 +6,14 @@ import { ROLE_LABELS, type ActivityLog, type Role } from '../types';
  * readable action phrases, entity links and metadata formatting.
  */
 
-export const ACTIVITY_ENTITY_TYPES = ['ARTICLE', 'USER', 'COMMENT', 'CATEGORY', 'TAG'] as const;
+export const ACTIVITY_ENTITY_TYPES = [
+  'ARTICLE',
+  'USER',
+  'COMMENT',
+  'CATEGORY',
+  'TAG',
+  'COMMUNITY',
+] as const;
 
 /** Every action the backend records (backend `activity-log.constants.ts`); used when `/actions` is missing. */
 export const KNOWN_ACTIVITY_ACTIONS = [
@@ -30,6 +37,12 @@ export const KNOWN_ACTIVITY_ACTIONS = [
   'CATEGORY_DELETED',
   'TAG_RENAMED',
   'TAG_DELETED',
+  'COMMUNITY_CREATED',
+  'COMMUNITY_UPDATED',
+  'COMMUNITY_ARCHIVED',
+  'COMMUNITY_REOPENED',
+  'COMMUNITY_ROLE_CHANGED',
+  'COMMUNITY_TRANSFERRED',
   'USER_REGISTERED',
   'USER_LOGIN',
   'USER_PASSWORD_CHANGED',
@@ -60,6 +73,12 @@ const PHRASES: Record<string, string> = {
   CATEGORY_DELETED: 'deleted a category',
   TAG_RENAMED: 'renamed a tag',
   TAG_DELETED: 'deleted a tag',
+  COMMUNITY_CREATED: 'created a community',
+  COMMUNITY_UPDATED: 'edited a community',
+  COMMUNITY_ARCHIVED: 'archived a community',
+  COMMUNITY_REOPENED: 'reopened a community',
+  COMMUNITY_ROLE_CHANGED: 'changed a role in a community',
+  COMMUNITY_TRANSFERRED: 'handed over a community',
   USER_REGISTERED: 'created an account',
   USER_LOGIN: 'logged in',
   USER_PASSWORD_CHANGED: 'changed their password',
@@ -90,6 +109,12 @@ const ACTION_LABELS: Record<string, string> = {
   CATEGORY_DELETED: 'Category deleted',
   TAG_RENAMED: 'Tag renamed',
   TAG_DELETED: 'Tag deleted',
+  COMMUNITY_CREATED: 'Community created',
+  COMMUNITY_UPDATED: 'Community edited',
+  COMMUNITY_ARCHIVED: 'Community archived',
+  COMMUNITY_REOPENED: 'Community reopened',
+  COMMUNITY_ROLE_CHANGED: 'Community role changed',
+  COMMUNITY_TRANSFERRED: 'Community handed over',
   USER_REGISTERED: 'Account created',
   USER_LOGIN: 'Logged in',
   USER_PASSWORD_CHANGED: 'Password changed',
@@ -112,6 +137,7 @@ const ENTITY_LABELS: Record<string, string> = {
   COMMENT: 'Comment',
   CATEGORY: 'Category',
   TAG: 'Tag',
+  COMMUNITY: 'Community',
 };
 
 export function entityLabel(type: string): string {
@@ -195,6 +221,10 @@ export function entityHref(row: ActivityRow): string | null {
     case 'CATEGORY':
     case 'TAG':
       return '/admin/taxonomy';
+    case 'COMMUNITY': {
+      const slug = row.meta?.slug;
+      return typeof slug === 'string' ? `/communities/${encodeURIComponent(slug)}` : '/communities';
+    }
     default:
       return null;
   }

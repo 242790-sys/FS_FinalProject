@@ -66,6 +66,7 @@ backend/src/
     ├── categories/
     ├── tags/
     ├── comments/             # public + editorial, moderation
+    ├── communities/          # communities, membership, community roles (FR-13)
     ├── notifications/
     ├── analytics/            # read-only aggregate queries
     ├── activity-logs/        # ActivityLogService.record() used by other modules

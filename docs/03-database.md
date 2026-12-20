@@ -8,7 +8,7 @@ Conventions:
 - Every table has `created_at timestamptz NOT NULL DEFAULT now()`; mutable tables also have `updated_at`.
 - Append-only tables (versions, reviews, activity logs) have no `updated_at` and no update endpoints (NFR-08).
 
-The brief asks for at least 6 entities and recommends 9 + ArticleReviews. This design has **15**: the 10 from the brief, plus `article_views`, `article_likes` and `ai_suggestions` to support analytics and AI evaluation, `article_bookmarks` for saved stories, and `ai_summaries` for the optional summaries editors can ask for.
+The brief asks for at least 6 entities and recommends 9 + ArticleReviews. This design has **17**: the 10 from the brief, plus `article_views`, `article_likes` and `ai_suggestions` to support analytics and AI evaluation, `article_bookmarks` for saved stories, `ai_summaries` for the optional summaries editors can ask for, and `communities` and `community_members` for FR-13.
 
 ## 1. ER diagram
 
@@ -21,6 +21,9 @@ erDiagram
   USERS ||--o{ ARTICLE_REVIEWS : reviews
   USERS ||--o{ ARTICLE_VERSIONS : saves
   CATEGORIES ||--o{ ARTICLES : contains
+  CATEGORIES ||--o{ COMMUNITIES : "topic of"
+  COMMUNITIES ||--o{ COMMUNITY_MEMBERS : has
+  USERS ||--o{ COMMUNITY_MEMBERS : joins
   ARTICLES ||--o{ ARTICLE_VERSIONS : has
   ARTICLES ||--o{ ARTICLE_TAGS : tagged
   TAGS ||--o{ ARTICLE_TAGS : labels
@@ -244,6 +247,32 @@ Written only when an editor or admin asks ([06 §10](06-ai-component.md#10-optio
 | truncated | boolean | true when only the first part of a long story was read |
 | created_at | timestamptz | Also used for the daily limits |
 
+### communities
+No link to articles or comments. Deleting a community row removes only its `community_members` rows; the API has no delete, only archiving.
+
+| Column | Type | Constraints |
+|--------|------|-------------|
+| id | uuid | PK |
+| name | varchar(80) | NOT NULL, unique ignoring case |
+| slug | varchar(90) | NOT NULL, UNIQUE; set once, so links survive a rename |
+| description | varchar(500) | NOT NULL |
+| category_id | uuid | FK → categories ON DELETE RESTRICT |
+| visibility | community_visibility | `PUBLIC` / `PRIVATE`, DEFAULT 'PUBLIC' |
+| created_by | uuid | FK → users ON DELETE RESTRICT |
+| member_count, post_count | integer | DEFAULT 0, CHECK ≥ 0; ACTIVE members only |
+| archived_at | timestamptz | NULL = open |
+| created_at, updated_at | timestamptz | |
+
+### community_members
+| Column | Type | Constraints |
+|--------|------|-------------|
+| community_id | uuid | FK → communities ON DELETE CASCADE |
+| user_id | uuid | FK → users ON DELETE CASCADE |
+| role | community_role | `ADMINISTRATOR` / `MODERATOR` / `MEMBER`; above MEMBER only while ACTIVE (CHECK) |
+| status | community_member_status | `ACTIVE` / `PENDING` / `BLOCKED` (the last two arrive with C3) |
+| created_at | timestamptz | When the person joined |
+| | | PK (community_id, user_id); unique partial index allows one ADMINISTRATOR per community |
+
 ## 4. Indexes
 
 ```sql
@@ -261,6 +290,10 @@ CREATE INDEX idx_reviews_article          ON article_reviews (article_id, create
 CREATE INDEX idx_article_bookmarks_user_recent ON article_bookmarks (user_id, created_at DESC);
 CREATE INDEX idx_ai_summaries_article    ON ai_summaries (article_id, created_at DESC);
 CREATE INDEX idx_ai_summaries_recent     ON ai_summaries (created_at);
+CREATE UNIQUE INDEX uq_community_members_administrator ON community_members (community_id) WHERE role = 'ADMINISTRATOR';
+CREATE UNIQUE INDEX uq_communities_name  ON communities (LOWER(name));
+CREATE INDEX idx_communities_category    ON communities (category_id);
+CREATE INDEX idx_community_members_user  ON community_members (user_id);
 ```
 
 ## 5. Transactions (NFR-03)
@@ -273,6 +306,7 @@ Operations that touch more than one table run in a single `QueryRunner` / `dataS
 | Submit | articles, article_versions, ai_suggestions, notifications, activity_logs |
 | Review decision | articles, article_reviews, notifications, activity_logs |
 | Publish | articles, article_versions, notifications, activity_logs |
+| Join, leave, change a community role, transfer, archive | communities, community_members, activity_logs (not for joining and leaving). The community row is locked first, so simultaneous requests wait their turn |
 | Restore version | articles, article_tags, article_versions, activity_logs |
 | Add/remove comment | comments, articles.comment_count, notifications |
 | Like/unlike | article_likes, articles.like_count |

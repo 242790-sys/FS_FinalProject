@@ -25,6 +25,11 @@ export function categoryNotFound(): AppException {
   );
 }
 
+/** "1 article", "3 articles", or "" for none. */
+function counted(n: number, one: string, many: string): string {
+  return n > 0 ? `${n} ${n === 1 ? one : many}` : '';
+}
+
 function emptyToNull(value: string | null | undefined): string | null {
   return value ? value : null;
 }
@@ -142,7 +147,7 @@ export class CategoriesService {
     return toCategoryDto(saved, count);
   }
 
-  /** Hard delete, only when no article (in any status, even soft-deleted) uses it. */
+  /** Hard delete, only when no article (any status, even soft-deleted) or community uses it. */
   async remove(actorId: string, id: string): Promise<void> {
     await this.dataSource.transaction(async (manager) => {
       const repo = manager.getRepository(Category);
@@ -152,16 +157,21 @@ export class CategoriesService {
       });
       if (!category) throw categoryNotFound();
 
-      const rows: { count: number }[] = await manager.query(
-        'SELECT COUNT(*)::int AS count FROM articles WHERE category_id = $1',
-        [id],
-      );
-      const inUse = Number(rows[0]?.count ?? 0);
-      if (inUse > 0) {
+      const rows: { articles: number; communities: number }[] =
+        await manager.query(
+          `SELECT (SELECT COUNT(*)::int FROM articles WHERE category_id = $1) AS articles,
+                  (SELECT COUNT(*)::int FROM communities WHERE category_id = $1) AS communities`,
+          [id],
+        );
+      const uses = [
+        counted(Number(rows[0]?.articles ?? 0), 'article', 'articles'),
+        counted(Number(rows[0]?.communities ?? 0), 'community', 'communities'),
+      ].filter(Boolean);
+      if (uses.length > 0) {
         throw new AppException(
           HttpStatus.CONFLICT,
           'CATEGORY_IN_USE',
-          `"${category.name}" is used by ${inUse} article${inUse === 1 ? '' : 's'}. Move them to another category before deleting it.`,
+          `"${category.name}" is used by ${uses.join(' and ')}. Move them to another category before deleting it.`,
         );
       }
       await repo.delete({ id });

@@ -1,6 +1,6 @@
 import { Search } from 'lucide-react';
 import { useEffect, useState } from 'react';
-import { useParams, useSearchParams } from 'react-router';
+import { Link, useParams, useSearchParams } from 'react-router';
 import type { ArticleSort } from '../../types';
 import { listCategories } from '../../api/categories';
 import { searchTags } from '../../api/tags';
@@ -76,6 +76,14 @@ export function CategoryPage() {
         emptyAction={<ButtonLink to="/">See all stories</ButtonLink>}
       />
       <RightRailContent>
+        <section className="rail-section">
+          <h2>Communities</h2>
+          <p>
+            <Link to={`/communities?topic=${encodeURIComponent(slug)}`}>
+              Communities about this topic
+            </Link>
+          </p>
+        </section>
         <PopularTags title="Related tags" />
       </RightRailContent>
     </div>

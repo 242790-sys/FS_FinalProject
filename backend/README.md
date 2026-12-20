@@ -32,6 +32,7 @@ if a required key is missing. See `.env.example` for the full list. Extra option
 | `THROTTLE_REGISTER_LIMIT` | 5 | `POST /auth/register` per minute per IP |
 | `THROTTLE_COMMENT_LIMIT` | 10 | `POST /articles/:id/comments` and `/feedback` per minute **per user** |
 | `THROTTLE_SUMMARY_LIMIT` | 5 | `POST /articles/:id/ai/summary` per minute **per user**, failed attempts included |
+| `THROTTLE_COMMUNITY_JOIN_LIMIT` | 10 | `POST /communities/:id/join` per minute **per user** |
 | `AI_SUMMARY_DAILY_LIMIT` | 40 | AI summaries in any 24 hours for all of Sonder (0 = off) |
 | `AI_SUMMARY_USER_DAILY_LIMIT` | 10 | AI summaries in any 24 hours per user |
 | `THROTTLE_VIEW_LIMIT` | 30 | `POST /articles/:id/view` per minute per IP (the IP is never stored) |
@@ -398,7 +399,7 @@ comment when the notification insert fails, list/unread/mark-read own-only/read-
 
 ## AI classification and recommendations (M6, API side)
 
-Spec: `../docs/06-ai-component.md`, `../docs/04-api.md` §10, §13 and `/articles/:id/related`, `../docs/01-product-requirements.md`
+Spec: `../docs/06-ai-component.md`, `../docs/04-api.md` §10, §14 and `/articles/:id/related`, `../docs/01-product-requirements.md`
 FR-08.3, FR-11, NFR-09/10. Migration `1797552000000-AiSuggestions` adds `ai_suggestions` (docs/03: FK article
 `ON DELETE CASCADE`, `requested_by` FK users, `category_confidence numeric(4,3)` CHECK 0–1, `alternative_categories jsonb`
 CHECK array, `suggested_tags text[]`, nullable `accepted_category` / `accepted_tags` / `final_category_label`) and
