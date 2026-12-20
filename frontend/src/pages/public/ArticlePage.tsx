@@ -7,6 +7,7 @@ import { RelatedStories } from '../../components/ai/RelatedStories';
 import { ArticleBody } from '../../components/articles/ArticleBody';
 import { CoverImage } from '../../components/articles/CoverImage';
 import { LikeButton } from '../../components/articles/LikeButton';
+import { ReadingProgress } from '../../components/articles/ReadingProgress';
 import { SaveButton } from '../../components/articles/SaveButton';
 import { CommentsSection } from '../../components/comments/CommentsSection';
 import { Avatar } from '../../components/layout/AvatarMenu';
@@ -39,6 +40,7 @@ export function ArticlePage() {
     value: { kind: 'loading' },
   });
   const [attempt, setAttempt] = useState(0);
+  const bodyRef = useRef<HTMLDivElement>(null);
   // Live counts after a like or a new comment (the rail shows them too).
   const [likes, setLikes] = useState<{ key: string; count: number } | null>(null);
   const [commentCount, setCommentCount] = useState<{ key: string; count: number } | null>(null);
@@ -128,118 +130,121 @@ export function ArticlePage() {
   const comments = commentCount?.key === key ? commentCount.count : a.commentCount;
 
   return (
-    <div className="page article-page">
-      <title>{`${a.title} · Sonder`}</title>
-      <article className="article" aria-labelledby="article-title">
-        <header className="article-header">
-          {a.category && (
-            <Link to={`/category/${a.category.slug}`} className="article-category">
-              {a.category.name}
-            </Link>
-          )}
-          <h1 id="article-title" className="article-title">
-            {a.title}
-          </h1>
-          {a.excerpt && <p className="article-excerpt">{a.excerpt}</p>}
-          <div className="article-byline">
-            <Avatar user={author} size={40} />
-            <div>
-              <Link to={`/author/${a.author.id}`} className="article-author">
-                {a.author.name}
-              </Link>
-              <p className="article-meta">
-                <time dateTime={date}>{formatDate(date)}</time>
-                <span aria-hidden="true"> · </span>
-                {a.readingMinutes} min read
-              </p>
-            </div>
-          </div>
-        </header>
-
-        {a.coverImageUrl && (
-          <CoverImage src={a.coverImageUrl} variant="hero" className="article-cover" />
-        )}
-
-        <ArticleBody html={a.bodyHtml} />
-
-        {a.tags.length > 0 && (
-          <ul className="tag-links article-tags" aria-label="Tags">
-            {a.tags.map((t) => (
-              <li key={t.id}>
-                <Link to={`/tag/${t.slug}`} className="tag-link">
-                  {t.name}
-                </Link>
-              </li>
-            ))}
-          </ul>
-        )}
-
-        <div className="article-engagement">
-          <LikeButton
-            key={key}
-            articleId={a.id}
-            articlePath={articlePath}
-            liked={!!a.likedByMe}
-            count={a.likeCount}
-            onChange={(next) => setLikes({ key, count: next.count })}
-          />
-          <SaveButton
-            key={`save:${key}`}
-            articleId={a.id}
-            articlePath={articlePath}
-            saved={!!a.savedByMe}
-          />
-        </div>
-      </article>
-
-      <CommentsSection
-        key={key}
-        articleId={a.id}
-        articlePath={articlePath}
-        initialCount={a.commentCount}
-        onCountChange={(count) => setCommentCount({ key, count })}
-      />
-
-      <RightRailContent>
-        <section className="rail-section" aria-labelledby="author-card-heading">
-          <h2 id="author-card-heading" className="visually-hidden">
-            About the author
-          </h2>
-          <div className="author-card">
-            <Avatar user={author} size={48} />
-            <div>
-              <p className="author-card-name">
-                <Link to={`/author/${a.author.id}`}>{a.author.name}</Link>
-              </p>
-              <p>Writer on Sonder</p>
-            </div>
-          </div>
-        </section>
-        <RelatedStories articleId={a.id} />
-        <section className="rail-section">
-          <h2>Article info</h2>
-          <dl className="readonly-list rail-info">
-            <dt>Published</dt>
-            <dd>{formatDate(a.publishedAt)}</dd>
-            <dt>Reading time</dt>
-            <dd>{a.readingMinutes} min</dd>
+    <>
+      <ReadingProgress bodyRef={bodyRef} />
+      <div className="page article-page">
+        <title>{`${a.title} · Sonder`}</title>
+        <article className="article" aria-labelledby="article-title">
+          <header className="article-header">
             {a.category && (
-              <>
-                <dt>Category</dt>
-                <dd>
-                  <Link to={`/category/${a.category.slug}`}>{a.category.name}</Link>
-                </dd>
-              </>
+              <Link to={`/category/${a.category.slug}`} className="article-category">
+                {a.category.name}
+              </Link>
             )}
-            <dt>Views</dt>
-            <dd>{plural(a.viewCount, 'view')}</dd>
-            <dt>Likes</dt>
-            <dd>{plural(likeCount, 'like')}</dd>
-            <dt>Comments</dt>
-            <dd>{plural(comments, 'comment')}</dd>
-          </dl>
-        </section>
-      </RightRailContent>
-    </div>
+            <h1 id="article-title" className="article-title">
+              {a.title}
+            </h1>
+            {a.excerpt && <p className="article-excerpt">{a.excerpt}</p>}
+            <div className="article-byline">
+              <Avatar user={author} size={40} />
+              <div>
+                <Link to={`/author/${a.author.id}`} className="article-author">
+                  {a.author.name}
+                </Link>
+                <p className="article-meta">
+                  <time dateTime={date}>{formatDate(date)}</time>
+                  <span aria-hidden="true"> · </span>
+                  {a.readingMinutes} min read
+                </p>
+              </div>
+            </div>
+          </header>
+
+          {a.coverImageUrl && (
+            <CoverImage src={a.coverImageUrl} variant="hero" className="article-cover" />
+          )}
+
+          <ArticleBody ref={bodyRef} html={a.bodyHtml} />
+
+          {a.tags.length > 0 && (
+            <ul className="tag-links article-tags" aria-label="Tags">
+              {a.tags.map((t) => (
+                <li key={t.id}>
+                  <Link to={`/tag/${t.slug}`} className="tag-link">
+                    {t.name}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          )}
+
+          <div className="article-engagement">
+            <LikeButton
+              key={key}
+              articleId={a.id}
+              articlePath={articlePath}
+              liked={!!a.likedByMe}
+              count={a.likeCount}
+              onChange={(next) => setLikes({ key, count: next.count })}
+            />
+            <SaveButton
+              key={`save:${key}`}
+              articleId={a.id}
+              articlePath={articlePath}
+              saved={!!a.savedByMe}
+            />
+          </div>
+        </article>
+
+        <CommentsSection
+          key={key}
+          articleId={a.id}
+          articlePath={articlePath}
+          initialCount={a.commentCount}
+          onCountChange={(count) => setCommentCount({ key, count })}
+        />
+
+        <RightRailContent>
+          <section className="rail-section" aria-labelledby="author-card-heading">
+            <h2 id="author-card-heading" className="visually-hidden">
+              About the author
+            </h2>
+            <div className="author-card">
+              <Avatar user={author} size={48} />
+              <div>
+                <p className="author-card-name">
+                  <Link to={`/author/${a.author.id}`}>{a.author.name}</Link>
+                </p>
+                <p>Writer on Sonder</p>
+              </div>
+            </div>
+          </section>
+          <RelatedStories articleId={a.id} />
+          <section className="rail-section">
+            <h2>Article info</h2>
+            <dl className="readonly-list rail-info">
+              <dt>Published</dt>
+              <dd>{formatDate(a.publishedAt)}</dd>
+              <dt>Reading time</dt>
+              <dd>{a.readingMinutes} min</dd>
+              {a.category && (
+                <>
+                  <dt>Category</dt>
+                  <dd>
+                    <Link to={`/category/${a.category.slug}`}>{a.category.name}</Link>
+                  </dd>
+                </>
+              )}
+              <dt>Views</dt>
+              <dd>{plural(a.viewCount, 'view')}</dd>
+              <dt>Likes</dt>
+              <dd>{plural(likeCount, 'like')}</dd>
+              <dt>Comments</dt>
+              <dd>{plural(comments, 'comment')}</dd>
+            </dl>
+          </section>
+        </RightRailContent>
+      </div>
+    </>
   );
 }

@@ -74,7 +74,7 @@ Dark is the default theme; a toggle in the profile menu switches to light and is
 | Route | Screen | Main column | Right rail |
 |-------|--------|-------------|------------|
 | `/` | Home feed | Tabs: **Latest · Popular · {category}**; feed items (avatar, author, date → title → excerpt → thumbnail right → reading time, likes, comments); pagination "Load more" | Popular tags, Top writers, "Start writing" prompt for Readers |
-| `/article/:slug` | Article | Cover, title, author line, body at max ~70ch, tags, like and save buttons, comments (one-level replies) | Author card, Related articles (AI), article info |
+| `/article/:slug` | Article | Cover, title, author line, body at max ~70ch, tags, like and save buttons, comments (one-level replies). A 3 px green line under the top bar shows progress through the body only; hidden when the body fits on screen | Author card, Related articles (AI), article info |
 | `/library` | Library (logged in) | The reader's saved stories, last saved first: feed items with a Saved toggle, numbered pages. A story removed here stays until reload so it can be saved again. Empty state: "No saved stories yet. Choose Save on a story to keep it here." | — |
 | `/search?q=` | Search | Search field + filter row (Category, Tags, Author, Date range, Sort), results reuse feed item, result count, empty state with suggestions | Active filters summary |
 | `/category/:slug`, `/tag/:slug` | Topic pages | Feed filtered | Related tags |

@@ -59,6 +59,16 @@ describe('ArticlePage engagement', () => {
     );
   });
 
+  it('tracks reading progress on the story body only', async () => {
+    vi.mocked(articlesApi.getArticleBySlug).mockResolvedValue(makeArticle());
+    const observe = vi.spyOn(ResizeObserver.prototype, 'observe');
+    const { container } = renderArticle();
+    await screen.findByRole('heading', { name: /^Comments/ });
+    expect(container.querySelector('.reading-progress')).toBeInTheDocument();
+    expect(observe).toHaveBeenCalledWith(container.querySelector('.article-body'));
+    expect(container.querySelector('.article-body')).not.toHaveTextContent('Comments');
+  });
+
   it('waits for the session check before loading the story', async () => {
     vi.mocked(articlesApi.getArticleBySlug).mockReset().mockResolvedValue(makeArticle());
     renderArticle({ status: 'loading' });

@@ -1,0 +1,18 @@
+/* Zero height, so the line never moves the page content. */
+.reading-progress {
+  position: sticky;
+  top: var(--topbar-height);
+  z-index: 10;
+  height: 0;
+}
+
+/* --focus-ring is the green that stays visible on the canvas in both themes. */
+.reading-progress::after {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto;
+  height: 3px;
+  background: var(--focus-ring);
+  transform: scaleX(var(--progress, 0));
+  transform-origin: left;
+}
