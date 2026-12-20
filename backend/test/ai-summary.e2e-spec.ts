@@ -195,6 +195,20 @@ describe('AI summaries (e2e)', () => {
     await call('post', stories[3]).expect(200);
   });
 
+  it('keeps the daily limits when many requests arrive at the same moment', async () => {
+    const stories = await Promise.all(Array.from({ length: 8 }, () => story()));
+    const mine = await Promise.all(stories.map((id) => call('post', id)));
+    expect(mine.filter((r) => r.status === 200)).toHaveLength(2);
+    expect(asked).toHaveLength(2);
+
+    const rest = await Promise.all(
+      stories.map((id, i) => call('post', id, i % 2 ? 'editor2' : 'admin')),
+    );
+    // Stories summarised above are free; only one new summary is left for the whole site.
+    expect(rest.filter((r) => r.status === 429).length).toBeGreaterThan(0);
+    expect(asked).toHaveLength(3);
+  });
+
   it('limits attempts per minute, including failed ones', async () => {
     const previous = process.env.THROTTLE_SUMMARY_LIMIT;
     process.env.THROTTLE_SUMMARY_LIMIT = '2';

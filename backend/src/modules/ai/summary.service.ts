@@ -48,6 +48,13 @@ const limitReached = (message: string) =>
  */
 @Injectable()
 export class SummaryService {
+  /**
+   * Who each summary now being written is for. Counted with the stored ones, so requests
+   * sent at the same moment can't all pass the limits before the first one is saved.
+   * In memory, like the rate limits: it covers one API process.
+   */
+  private readonly inProgress: string[] = [];
+
   constructor(
     @InjectDataSource() private readonly dataSource: DataSource,
     private readonly ai: AiClient,
@@ -86,18 +93,24 @@ export class SummaryService {
     const stored = await this.latestRow(article.id);
     if (stored?.contentHash === hash) return toView(stored, hash);
 
-    await this.checkDailyLimits(actor.id);
-    const result = await this.ask(article);
-    const repo = this.dataSource.getRepository(AiSummary);
-    const row = await repo.save(
-      repo.create({
-        articleId: article.id,
-        requestedBy: actor.id,
-        contentHash: hash,
-        ...result,
-      }),
-    );
-    return toView(row, hash);
+    const ahead = [...this.inProgress];
+    this.inProgress.push(actor.id);
+    try {
+      await this.checkDailyLimits(actor.id, ahead);
+      const result = await this.ask(article);
+      const repo = this.dataSource.getRepository(AiSummary);
+      const row = await repo.save(
+        repo.create({
+          articleId: article.id,
+          requestedBy: actor.id,
+          contentHash: hash,
+          ...result,
+        }),
+      );
+      return toView(row, hash);
+    } finally {
+      this.inProgress.splice(this.inProgress.indexOf(actor.id), 1);
+    }
   }
 
   private async findArticle(id: string, actor: AuthUser): Promise<Article> {
@@ -118,7 +131,10 @@ export class SummaryService {
   }
 
   /** Keeps Sonder below the provider's free daily quota (docs/06 §10). */
-  private async checkDailyLimits(userId: string): Promise<void> {
+  private async checkDailyLimits(
+    userId: string,
+    ahead: string[],
+  ): Promise<void> {
     const { summariesPerDay, summariesPerUserPerDay } = this.config.get('ai', {
       infer: true,
     });
@@ -129,10 +145,11 @@ export class SummaryService {
         WHERE created_at > now() - interval '24 hours'`,
       [userId],
     );
-    if (used.mine >= summariesPerUserPerDay) {
+    const mineAhead = ahead.filter((id) => id === userId).length;
+    if (used.mine + mineAhead >= summariesPerUserPerDay) {
       throw limitReached('You’ve used all your AI summaries for today.');
     }
-    if (used.all >= summariesPerDay) {
+    if (used.all + ahead.length >= summariesPerDay) {
       throw limitReached('Sonder has used all its AI summaries for today.');
     }
   }

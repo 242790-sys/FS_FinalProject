@@ -116,7 +116,7 @@ In the review workspace an editor can press **Summarise story** to get two or th
 | Summaries in 24 hours, one editor | 10 | `AI_SUMMARY_USER_DAILY_LIMIT` |
 | Attempts a minute, one editor | 5 | `THROTTLE_SUMMARY_LIMIT` |
 
-A summary uses at most two requests, so 40 a day stays under 100. Failed attempts are not counted in the daily limits; if they use up Groq's own quota, Groq refuses and the editor sees the limit message.
+A summary uses at most two requests, so 40 a day stays under 100. Summaries still being written count too, so sending many requests at once does not get past the limits. The count of those, like the per-minute limit, is kept in memory and assumes one API process. Failed attempts are not counted in the daily limits; if they use up Groq's own quota, Groq refuses and the editor sees the limit message.
 
 **Failures.** Each request may take 15 s. A network error, 5xx or 429 is tried once more, after `Retry-After` when that is 5 s or less. A wrong key, a refused request or an unusable answer is not retried. Without a key, or with Groq or the whole AI service down, the panel shows a short message and everything else keeps working.
 
