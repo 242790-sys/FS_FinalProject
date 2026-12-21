@@ -174,7 +174,7 @@ Order: `sonder-ai`, then `sonder-api` (it needs the AI address), then `sonder` (
 
 ### 7.2 `sonder-api`
 
-- **Node:** Settings → Build → Node.js version **24.x**.
+- **Node:** Settings → Build → Node.js version **24.x**, and `NODE_OPTIONS=--experimental-require-module` (below). Vercel loads the API with its own module loader, which refuses to `require()` an ES module unless that flag is set, even on Node 24. `sanitize-html` needs it: since 2.17.6 it loads the ES-module-only `htmlparser2` 12. Without the flag every request fails with `ERR_REQUIRE_ESM`. Do not downgrade `sanitize-html` to avoid this: 2.17.6 to 2.18.2 fix several XSS bypasses.
 - **Database:** use Supabase's **transaction pooler** (Connect → Transaction pooler, port 6543), not the session pooler: every function instance opens its own pool, and the transaction pooler shares a few server connections among many clients. `DATABASE_POOL_MAX=3` keeps each instance small. TLS is verified against `DATABASE_CA_CERT` exactly as on Render (no `sslmode` in the URL). Migrations are not run by Vercel; run them from your computer (§3.2) before a deploy that needs them.
 - **Background indexing:** functions are frozen once a response is sent, so the API hands background reindexing to `waitUntil` (`@vercel/functions`); outside Vercel it does nothing. `AI_REINDEX_ON_START=false` because there is no lasting start-up; the first `GET /api/v1/health` (the site calls it on load) sees the AI's empty index and rebuilds it, and each publish upserts its article.
 - **Environment (Production):**
@@ -182,11 +182,12 @@ Order: `sonder-ai`, then `sonder-api` (it needs the AI address), then `sonder` (
 | Key | Value |
 |-----|-------|
 | `NODE_ENV` | `production` |
+| `NODE_OPTIONS` | `--experimental-require-module` |
 | `DATABASE_URL` | *Sensitive*: transaction pooler URI (port 6543) with the database password |
 | `DATABASE_CA_CERT` | *Sensitive*: the Supabase CA certificate (whole PEM text) |
 | `DATABASE_POOL_MAX` | `3` |
 | `JWT_ACCESS_SECRET`, `JWT_REFRESH_SECRET` | *Sensitive*: two different random values |
-| `CORS_ORIGIN` | the `sonder` address, e.g. `https://sonder.vercel.app` |
+| `CORS_ORIGIN` | the `sonder` address, e.g. `https://sonder-242790.vercel.app` |
 | `TRUST_PROXY` | `1` to start; check it (§7.4) |
 | `UPLOAD_STORAGE` | `supabase` |
 | `UPLOAD_MAX_BYTES` | `4194304` (4 MB: Vercel refuses request bodies over 4.5 MB) |
