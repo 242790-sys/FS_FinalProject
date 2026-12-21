@@ -53,3 +53,9 @@
   font-weight: 700;
   white-space: nowrap;
 }
+
+/* The server wake-up notice sits below the top bar, so it covers neither the search nor a toast. */
+.wake-region {
+  top: calc(var(--topbar-height) + var(--space-2));
+  bottom: auto;
+}

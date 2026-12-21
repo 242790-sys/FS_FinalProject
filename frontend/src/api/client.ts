@@ -1,6 +1,7 @@
 import axios, { AxiosError, type AxiosInstance, type InternalAxiosRequestConfig } from 'axios';
 import type { LoginResponse, UserDto } from '../types';
 import { getAccessToken, setAccessToken } from './tokenStore';
+import { createWakeGate, publishWaking, WAKE_CHECK_ENABLED } from './wake';
 
 declare module 'axios' {
   interface AxiosRequestConfig {
@@ -80,6 +81,36 @@ function refreshForRetry(): Promise<string> {
       });
   }
   return retryRefresh;
+}
+
+/** Hosted builds only (VITE_WAKE_CHECK=true): wait for a sleeping server before each request. */
+export const wakeGate = WAKE_CHECK_ENABLED
+  ? createWakeGate({
+      ping: async () => {
+        // Plain axios, not `api`: the check must not wait for itself.
+        await axios.get(`${API_BASE_URL.replace(/\/$/, '')}/health`, { timeout: 40_000 });
+      },
+      onWakingChange: publishWaking,
+    })
+  : null;
+
+if (wakeGate) {
+  api.interceptors.request.use(async (config) => {
+    await wakeGate.ready();
+    return config;
+  });
+  api.interceptors.response.use(
+    (response) => {
+      wakeGate.noteResponse();
+      return response;
+    },
+    (error: unknown) => {
+      // A 4xx came from the API itself; 502-504 come from a proxy in front of a sleeping one.
+      const status = (error as AxiosError).response?.status;
+      if (status !== undefined && status < 500) wakeGate.noteResponse();
+      throw error;
+    },
+  );
 }
 
 api.interceptors.request.use((config: InternalAxiosRequestConfig) => {

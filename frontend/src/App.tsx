@@ -1,4 +1,6 @@
 import { createBrowserRouter, RouterProvider } from 'react-router';
+import { WAKE_CHECK_ENABLED } from './api/wake';
+import { ServerWakeNotice } from './components/ui/ServerWakeNotice';
 import { ToastProvider } from './components/ui/Toast';
 import { AuthProvider } from './context/AuthProvider';
 import { NotificationProvider } from './context/NotificationProvider';
@@ -15,6 +17,7 @@ function Root() {
           </NotificationProvider>
         </AuthProvider>
       </ToastProvider>
+      {WAKE_CHECK_ENABLED && <ServerWakeNotice />}
     </ThemeProvider>
   );
 }
