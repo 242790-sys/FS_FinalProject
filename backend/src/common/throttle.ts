@@ -31,6 +31,15 @@ export const summaryLimit = envLimit('THROTTLE_SUMMARY_LIMIT', 5);
 /** Joining communities: per user, 10/min by default (FR-13). */
 export const communityJoinLimit = envLimit('THROTTLE_COMMUNITY_JOIN_LIMIT', 10);
 
+/** New community posts: per user, 5/min by default (FR-13). */
+export const communityPostLimit = envLimit('THROTTLE_COMMUNITY_POST_LIMIT', 5);
+
+/** New community comments: per user, 10/min by default (FR-13). */
+export const communityCommentLimit = envLimit(
+  'THROTTLE_COMMUNITY_COMMENT_LIMIT',
+  10,
+);
+
 /** View tracking (`POST /articles/:id/view`): per IP, 30/min by default (M8). */
 export const VIEW_THROTTLE = {
   default: { limit: envLimit('THROTTLE_VIEW_LIMIT', 30), ttl: ONE_MINUTE_MS },

@@ -8,6 +8,8 @@ export interface CommentComposerProps {
   label: string;
   submitLabel: string;
   placeholder?: string;
+  /** Text to start from, when editing. */
+  initialBody?: string;
   /** Resolves to an error message to show, or null on success (the field then clears). */
   onSubmit: (body: string) => Promise<string | null>;
   onCancel?: () => void;
@@ -21,6 +23,7 @@ export function CommentComposer({
   label,
   submitLabel,
   placeholder,
+  initialBody = '',
   onSubmit,
   onCancel,
   autoFocus,
@@ -29,7 +32,7 @@ export function CommentComposer({
   const id = useId();
   const countId = `${id}-count`;
   const errorId = `${id}-error`;
-  const [body, setBody] = useState('');
+  const [body, setBody] = useState(initialBody);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const ref = useRef<HTMLTextAreaElement>(null);

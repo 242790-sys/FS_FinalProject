@@ -33,6 +33,8 @@ if a required key is missing. See `.env.example` for the full list. Extra option
 | `THROTTLE_COMMENT_LIMIT` | 10 | `POST /articles/:id/comments` and `/feedback` per minute **per user** |
 | `THROTTLE_SUMMARY_LIMIT` | 5 | `POST /articles/:id/ai/summary` per minute **per user**, failed attempts included |
 | `THROTTLE_COMMUNITY_JOIN_LIMIT` | 10 | `POST /communities/:id/join` per minute **per user** |
+| `THROTTLE_COMMUNITY_POST_LIMIT` | 5 | `POST /communities/:id/posts` per minute **per user** |
+| `THROTTLE_COMMUNITY_COMMENT_LIMIT` | 10 | `POST /community-posts/:id/comments` per minute **per user** |
 | `AI_SUMMARY_DAILY_LIMIT` | 40 | AI summaries in any 24 hours for all of Sonder (0 = off) |
 | `AI_SUMMARY_USER_DAILY_LIMIT` | 10 | AI summaries in any 24 hours per user |
 | `THROTTLE_VIEW_LIMIT` | 30 | `POST /articles/:id/view` per minute per IP (the IP is never stored) |

@@ -18,6 +18,12 @@ export function CommentHeader({ comment: c, now }: { comment: CommentDto; now: n
       <time dateTime={c.createdAt} title={formatDateTime(c.createdAt)}>
         {relativeTime(c.createdAt, Math.max(now, Date.parse(c.createdAt) || 0))}
       </time>
+      {c.editedAt && c.state === 'VISIBLE' && (
+        <>
+          <span aria-hidden="true">·</span>
+          <span title={formatDateTime(c.editedAt)}>Edited</span>
+        </>
+      )}
     </p>
   );
 }

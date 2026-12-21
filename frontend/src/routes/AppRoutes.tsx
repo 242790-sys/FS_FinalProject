@@ -33,6 +33,8 @@ const LibraryPage = lazy(() => import('../pages/account/LibraryPage'));
 const NotificationsPage = lazy(() => import('../pages/account/NotificationsPage'));
 const CommunitiesPage = lazy(() => import('../pages/communities/CommunitiesPage'));
 const CommunityPage = lazy(() => import('../pages/communities/CommunityPage'));
+const CommunityPostPage = lazy(() => import('../pages/communities/PostPage'));
+const NewPostPage = lazy(() => import('../pages/communities/NewPostPage'));
 const ManageCommunityPage = lazy(() => import('../pages/communities/ManageCommunityPage'));
 const ModerationPage = lazy(() => import('../pages/editor/ModerationPage'));
 
@@ -67,9 +69,11 @@ export function AppRoutes() {
         <Route path="author/:id" element={<AuthorPage />} />
         <Route path="communities" element={<CommunitiesPage />} />
         <Route path="communities/:slug" element={<CommunityPage />} />
+        <Route path="communities/:slug/posts/:id" element={<CommunityPostPage />} />
 
         <Route element={<ProtectedRoute />}>
           <Route path="library" element={<LibraryPage />} />
+          <Route path="communities/:slug/new" element={<NewPostPage />} />
           <Route path="communities/:slug/manage" element={<ManageCommunityPage />} />
           <Route path="notifications" element={<NotificationsPage />} />
           <Route path="settings/profile" element={<ProfileSettingsPage />} />

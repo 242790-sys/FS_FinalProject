@@ -22,7 +22,7 @@ type Viewer = Pick<AuthUser, 'role'> | null | undefined;
 
 const isSiteAdmin = (viewer: Viewer): boolean => viewer?.role === Role.ADMIN;
 
-const isActive = (m: Membership | null | undefined): m is Membership =>
+export const isActive = (m: Membership | null | undefined): m is Membership =>
   m?.status === CommunityMemberStatus.ACTIVE;
 
 /**
@@ -39,6 +39,23 @@ export function canRead(
     isActive(membership) ||
     isSiteAdmin(viewer)
   );
+}
+
+/**
+ * The same rule as `canRead`, as a condition for lists and search over many communities
+ * (alias `c`). An end-to-end test holds the two together.
+ */
+export function readableCommunities(
+  viewer: Pick<AuthUser, 'id' | 'role'> | null | undefined,
+): { sql: string; params: Record<string, unknown> } {
+  if (isSiteAdmin(viewer)) return { sql: 'TRUE', params: {} };
+  if (!viewer) return { sql: `c.visibility = 'PUBLIC'`, params: {} };
+  return {
+    sql: `(c.visibility = 'PUBLIC' OR EXISTS (
+      SELECT 1 FROM community_members m
+       WHERE m.community_id = c.id AND m.user_id = :viewerId AND m.status = 'ACTIVE'))`,
+    params: { viewerId: viewer.id },
+  };
 }
 
 /** The member list, in public communities too. */
@@ -60,14 +77,49 @@ export function canManage(
   );
 }
 
+/** Posting and commenting. Site staff have to join like everyone else. */
+export function canTakePart(membership: Membership | null): boolean {
+  return isActive(membership);
+}
+
+/**
+ * Hiding, restoring and deleting other people's posts and comments: the community's own
+ * administrator and moderators, site admins, and site editors where everyone can read.
+ */
+export function canModerate(
+  visibility: CommunityVisibility,
+  viewer: Viewer,
+  membership: Membership | null,
+): boolean {
+  return (
+    isSiteAdmin(viewer) ||
+    (isActive(membership) && membership.role !== CommunityRole.MEMBER) ||
+    (viewer?.role === Role.EDITOR && visibility === CommunityVisibility.PUBLIC)
+  );
+}
+
 export function canArchive(viewer: Viewer): boolean {
   return isSiteAdmin(viewer);
 }
+
+/** How long sending the same text again counts as one submission (a PostgreSQL interval). */
+export const DUPLICATE_WINDOW = '5 minutes';
 
 // ── Errors ───────────────────────────────────────────────────────────────────
 
 export const communityNotFound = () =>
   new AppException(HttpStatus.NOT_FOUND, 'NOT_FOUND', 'Community not found.');
+
+/** Also for private posts: someone who may not read one is not told that it exists. */
+export const postNotFound = () =>
+  new AppException(HttpStatus.NOT_FOUND, 'NOT_FOUND', 'Post not found.');
+
+export const removedByModerator = () =>
+  new AppException(
+    HttpStatus.CONFLICT,
+    'REMOVED_BY_MODERATOR',
+    'A moderator removed this, so it can no longer be changed or answered.',
+  );
 
 export const memberNotFound = () =>
   new AppException(

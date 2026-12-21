@@ -234,6 +234,8 @@ export interface CommentDto {
   parentId: string | null;
   createdAt: string;
   updatedAt: string;
+  /** Community comments only: they can be edited. */
+  editedAt?: string | null;
   replies: CommentDto[];
 }
 
@@ -502,6 +504,8 @@ export interface CommunitySummary {
   visibility: 'PUBLIC' | 'PRIVATE';
   topic: CategoryRef;
   memberCount: number;
+  /** Null when the caller can't read the community. */
+  postCount: number | null;
   archived: boolean;
   createdAt: string;
   /** The caller's own membership. */
@@ -511,7 +515,15 @@ export interface CommunitySummary {
 export interface CommunityDetail extends CommunitySummary {
   /** Administrator first, then moderators. Empty when the caller can't read the community. */
   team: CommunityMember[];
-  can: { read: boolean; seeMembers: boolean; manage: boolean; archive: boolean };
+  can: {
+    read: boolean;
+    seeMembers: boolean;
+    /** Write posts and comments. */
+    takePart: boolean;
+    moderate: boolean;
+    manage: boolean;
+    archive: boolean;
+  };
   /** Site admins only: the administrator's account is deactivated. */
   needsAdministrator: boolean;
 }
@@ -521,3 +533,37 @@ export interface CommunityInput {
   description: string;
   categoryId: string;
 }
+
+interface CommunityPostBase {
+  id: string;
+  /** HIDDEN reaches lists for moderators only. */
+  state: 'VISIBLE' | 'HIDDEN';
+  author: AuthorRef;
+  community: { id: string; name: string; slug: string; archived: boolean };
+  commentCount: number;
+  createdAt: string;
+  editedAt: string | null;
+  lastActivityAt: string;
+}
+
+/** A row in a community's feed or in search. */
+export interface CommunityPostSummary extends CommunityPostBase {
+  title: string;
+  excerpt: string;
+  /** With a search: the matching part, with « » around the words found. */
+  headline: string | null;
+}
+
+export interface CommunityPostDetail extends CommunityPostBase {
+  /** Null, like `body`, when a moderator removed the post and the caller isn't one. */
+  title: string | null;
+  body: string | null;
+  can: { comment: boolean; edit: boolean; remove: boolean; moderate: boolean };
+}
+
+export interface CommunityPostInput {
+  title: string;
+  body: string;
+}
+
+export type CommunityPostSort = 'relevance' | 'newest' | 'active';

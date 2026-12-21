@@ -184,7 +184,7 @@ Community roles are not site roles: **CA** = community administrator, **M** = an
 |--------|------|-------|-------|
 | GET | `/communities` | Pub | `?q=&topic=<category slug>&joined=true&page=&limit=`. By name, archived ones last. `joined=true` needs a login (401). An expired token also gives 401, so a member is never shown the visitor's answer |
 | POST | `/communities` | A | `{ name, description, categoryId }`; 201. The creator becomes community administrator. 409 `COMMUNITY_EXISTS` |
-| GET | `/communities/:slug` | Pub | Adds `team`, `can: { read, seeMembers, manage, archive }` and `needsAdministrator` (site admins only: the administrator is deactivated). For a private community, outsiders get `can.read = false` and an empty `team` |
+| GET | `/communities/:slug` | Pub | Adds `team`, `can: { read, seeMembers, manage, archive, takePart, moderate }` and `needsAdministrator` (site admins only: the administrator is deactivated). For a private community, outsiders get `can.read = false` and an empty `team` |
 | PATCH | `/communities/:id` | CA A | `{ name?, description?, categoryId? }`; `archived` A only. The slug never changes |
 | POST | `/communities/:id/transfer` | CA A | `{ userId }` of an active member; 200. 409 `ACCOUNT_DEACTIVATED` |
 | POST | `/communities/:id/join` | R W E A | Idempotent; 200. 10 per minute per user. 403 if blocked or private |
@@ -193,6 +193,27 @@ Community roles are not site roles: **CA** = community administrator, **M** = an
 | PATCH | `/communities/:id/members/:userId` | CA A | `{ role: MODERATOR \| MEMBER }`. 409 `COMMUNITY_ADMINISTRATOR` for the administrator |
 
 Changes to an archived community give 409 `COMMUNITY_ARCHIVED`, except leaving and reopening. `visibility` in a request is a 400 until private communities are built (C3).
+
+### Posts and comments (C2)
+
+**Mod** = community administrator, moderator, site admin, or site editor in a public community. Writing needs an active membership; site staff join like everyone else.
+
+| Method | Path | Roles | Notes |
+|--------|------|-------|-------|
+| GET | `/communities/:id/posts` | Pub | `?sort=newest\|active&page=&limit≤50`. 403 for a private community you cannot open. Hidden posts appear only for Mod |
+| POST | `/communities/:id/posts` | M | `{ title ≤150, body ≤5000 }`; 201. 5 per minute per user. The same text again within 5 minutes returns the first post |
+| GET | `/community-posts` | Pub | Search: `?q=&communityId=&sort=relevance\|newest\|active&page=&limit≤50`. Visible posts in communities you may open; `headline` marks the match |
+| GET | `/community-posts/:id` | Pub | 404 if deleted or in a community you cannot open. A hidden post shows `title`/`body` as null except to Mod |
+| PATCH | `/community-posts/:id` | author | `{ title?, body? }`. Active members only; 409 `REMOVED_BY_MODERATOR` if hidden |
+| DELETE | `/community-posts/:id` | author, Mod | 204. Also after leaving, and in archived communities |
+| PATCH | `/community-posts/:id/moderate` | Mod | `{ state: HIDDEN \| VISIBLE }` |
+| GET | `/community-posts/:id/comments` | Pub | Top-level comments with their replies, paged. 404 for a hidden post except to Mod |
+| POST | `/community-posts/:id/comments` | M | `{ body ≤2000, parentId? }`; 201. One level of replies. 10 per minute per user. Notifies the parent's and the post's author |
+| PATCH | `/community-comments/:id` | author | `{ body }` |
+| DELETE | `/community-comments/:id` | author, Mod | 204 |
+| PATCH | `/community-comments/:id/moderate` | Mod | `{ state: HIDDEN \| VISIBLE }` |
+
+Creating, editing and commenting in an archived community give 409 `COMMUNITY_ARCHIVED`. Notification links have the form `/communities/<slug>/posts/<id>#comment-<id>`; notification text names the person and the community, never the post or comment.
 
 ## 14. Internal AI service contract (not public)
 

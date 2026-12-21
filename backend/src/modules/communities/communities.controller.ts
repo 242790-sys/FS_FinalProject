@@ -31,7 +31,7 @@ import {
   UpdateCommunityDto,
 } from './dto/community.dto';
 import { ExpiredLoginGuard } from './expired-login.guard';
-import { JoinThrottleGuard } from './join-throttle.guard';
+import { JoinThrottleGuard } from './community-throttle.guards';
 
 /** Community roles are checked in the service; only the site role is checked here. */
 @Controller('communities')

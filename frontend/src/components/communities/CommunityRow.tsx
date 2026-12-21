@@ -13,6 +13,7 @@ export function CommunityRow({ community: c }: { community: CommunitySummary }) 
       <p className="community-meta">
         <span>{c.topic.name}</span>
         <span>{plural(c.memberCount, 'member')}</span>
+        {c.postCount !== null && <span>{plural(c.postCount, 'post')}</span>}
         {c.visibility === 'PRIVATE' && <span>Private</span>}
         {c.archived && <span>Archived</span>}
         {c.membership?.status === 'ACTIVE' && (

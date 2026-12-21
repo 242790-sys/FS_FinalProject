@@ -95,6 +95,16 @@
       "type": "string",
       "key": "communitySlug",
       "value": ""
+    },
+    {
+      "type": "string",
+      "key": "communityPostId",
+      "value": ""
+    },
+    {
+      "type": "string",
+      "key": "communityCommentId",
+      "value": ""
     }
   ],
   "item": [
@@ -3712,6 +3722,503 @@
                 "type": "text/javascript",
                 "exec": [
                   "pm.test('Status is one of 200/403/404/409', () => pm.expect(pm.response.code).to.be.oneOf([200, 403, 404, 409]));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "List community posts",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/communities/{{communityId}}/posts?sort=newest&page=1&limit=10",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "communities",
+                "{{communityId}}",
+                "posts"
+              ],
+              "query": [
+                {
+                  "key": "sort",
+                  "value": "newest"
+                },
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "limit",
+                  "value": "10"
+                }
+              ]
+            },
+            "description": "Public for public communities. sort=newest|active."
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is one of 200, 403', () => pm.expect(pm.response.code).to.be.oneOf([200, 403]));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Create community post",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/communities/{{communityId}}/posts",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "communities",
+                "{{communityId}}",
+                "posts"
+              ]
+            },
+            "description": "Active members only. The same text again within 5 minutes returns the first post. 5 per minute.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Which book are you reading?\",\n  \"body\": \"Share one line you liked this week.\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is one of 201, 403, 409', () => pm.expect(pm.response.code).to.be.oneOf([201, 403, 409]));",
+                  "if (pm.response.code === 201) pm.collectionVariables.set('communityPostId', pm.response.json().id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Search community posts",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/community-posts?q=book&communityId=&sort=relevance&page=1&limit=10",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "community-posts"
+              ],
+              "query": [
+                {
+                  "key": "q",
+                  "value": "book"
+                },
+                {
+                  "key": "communityId",
+                  "value": ""
+                },
+                {
+                  "key": "sort",
+                  "value": "relevance"
+                },
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "limit",
+                  "value": "10"
+                }
+              ]
+            },
+            "description": "Visible posts in communities you may open. sort=relevance|newest|active."
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is one of 200', () => pm.expect(pm.response.code).to.be.oneOf([200]));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Get community post",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/community-posts/{{communityPostId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "community-posts",
+                "{{communityPostId}}"
+              ]
+            },
+            "description": "404 if deleted or in a community you cannot open."
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is one of 200, 404', () => pm.expect(pm.response.code).to.be.oneOf([200, 404]));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Edit community post",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/community-posts/{{communityPostId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "community-posts",
+                "{{communityPostId}}"
+              ]
+            },
+            "description": "Author only, while an active member.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"body\": \"Share one line you liked this week, and why.\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is one of 200, 403, 409', () => pm.expect(pm.response.code).to.be.oneOf([200, 403, 409]));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Hide or restore community post",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/community-posts/{{communityPostId}}/moderate",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "community-posts",
+                "{{communityPostId}}",
+                "moderate"
+              ]
+            },
+            "description": "Community administrator, moderators, site admins; site editors in public communities.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"state\": \"HIDDEN\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is one of 200, 403', () => pm.expect(pm.response.code).to.be.oneOf([200, 403]));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "List post comments",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/community-posts/{{communityPostId}}/comments?page=1&limit=10",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "community-posts",
+                "{{communityPostId}}",
+                "comments"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "limit",
+                  "value": "10"
+                }
+              ]
+            },
+            "description": "Top-level comments with their replies."
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is one of 200, 404', () => pm.expect(pm.response.code).to.be.oneOf([200, 404]));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Comment on post",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/community-posts/{{communityPostId}}/comments",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "community-posts",
+                "{{communityPostId}}",
+                "comments"
+              ]
+            },
+            "description": "Active members. Add parentId to reply to a top-level comment. 10 per minute.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"body\": \"Mine is a short story collection.\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is one of 201, 403, 409', () => pm.expect(pm.response.code).to.be.oneOf([201, 403, 409]));",
+                  "if (pm.response.code === 201) pm.collectionVariables.set('communityCommentId', pm.response.json().id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Edit community comment",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/community-comments/{{communityCommentId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "community-comments",
+                "{{communityCommentId}}"
+              ]
+            },
+            "description": "Author only.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"body\": \"Mine is a collection of short stories.\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is one of 200, 403, 409', () => pm.expect(pm.response.code).to.be.oneOf([200, 403, 409]));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Hide or restore community comment",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/community-comments/{{communityCommentId}}/moderate",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "community-comments",
+                "{{communityCommentId}}",
+                "moderate"
+              ]
+            },
+            "description": "Moderators.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"state\": \"HIDDEN\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is one of 200, 403', () => pm.expect(pm.response.code).to.be.oneOf([200, 403]));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Delete community comment",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/community-comments/{{communityCommentId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "community-comments",
+                "{{communityCommentId}}"
+              ]
+            },
+            "description": "Author or moderators."
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is one of 204, 403', () => pm.expect(pm.response.code).to.be.oneOf([204, 403]));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Delete community post",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/community-posts/{{communityPostId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "community-posts",
+                "{{communityPostId}}"
+              ]
+            },
+            "description": "Author or moderators."
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is one of 204, 403', () => pm.expect(pm.response.code).to.be.oneOf([204, 403]));"
                 ]
               }
             }

@@ -5,6 +5,7 @@ import { listCategories } from '../../api/categories';
 import { createCommunity, listCommunities } from '../../api/communities';
 import { CommunityForm } from '../../components/communities/CommunityForm';
 import { CommunityRow } from '../../components/communities/CommunityRow';
+import { PostFeed } from '../../components/communities/PostFeed';
 import { existingPage, useLoad } from '../../components/communities/useLoad';
 import { RightRailContent } from '../../components/layout/RightRail';
 import { Button, ButtonLink } from '../../components/ui/Button';
@@ -19,7 +20,7 @@ import '../../components/communities/Communities.css';
 
 const LIMIT = 10;
 
-/** `/communities`: search, topic filter, All and Joined (docs/07 §4.1). */
+/** `/communities`: search, topic filter, All and Joined, and posts across them (docs/07 §4.1). */
 export default function CommunitiesPage() {
   const { user, status } = useAuth();
   const navigate = useNavigate();
@@ -28,6 +29,7 @@ export default function CommunitiesPage() {
   const q = params.get('q') ?? '';
   const topic = params.get('topic') ?? '';
   const joined = !!user && params.get('tab') === 'joined';
+  const posts = params.get('tab') === 'posts';
   const page = Math.max(1, Math.floor(Number(params.get('page'))) || 1);
   const [creating, setCreating] = useState(false);
 
@@ -43,7 +45,7 @@ export default function CommunitiesPage() {
   // Wait for the session check: the answer depends on who is asking.
   const viewer = status === 'loading' ? null : (user?.id ?? 'visitor');
   const { data, error, loading, reload } = useLoad(
-    viewer && JSON.stringify([viewer, q, topic, joined, page]),
+    posts ? null : viewer && JSON.stringify([viewer, q, topic, joined, page]),
     () => existingPage(page, (p) => listCommunities({ q, topic, joined, page: p, limit: LIMIT })),
     "Couldn't load communities. Check your connection and try again.",
   );
@@ -58,8 +60,9 @@ export default function CommunitiesPage() {
     return next;
   }
   const tabLink = (tab: string) => {
-    const query = withParams({ tab }).toString();
-    return query ? `/communities?${query}` : '/communities';
+    // Sorting and the community filter belong to posts, topics to communities.
+    const query = withParams({ tab, topic: tab === 'posts' ? '' : topic, community: '', sort: '' });
+    return query.size ? `/communities?${query}` : '/communities';
   };
 
   function submitSearch(e: FormEvent) {
@@ -155,56 +158,61 @@ export default function CommunitiesPage() {
         </section>
       )}
 
-      <form
-        className="community-filters"
-        role="search"
-        aria-label="Communities"
-        onSubmit={submitSearch}
-      >
-        <Input
-          type="search"
-          label="Search communities"
-          value={search}
-          maxLength={100}
-          onChange={(e) => setSearch(e.target.value)}
-        />
-        <Select
-          label="Filter by topic"
-          value={topic}
-          onChange={(e) => setParams(withParams({ topic: e.target.value }))}
-        >
-          <option value="">All topics</option>
-          {/* Keeps the choice visible while topics load, or if it no longer exists. */}
-          {topic && !topics.data?.some((t) => t.slug === topic) && (
-            <option value={topic}>{topic}</option>
-          )}
-          {topics.data?.map((t) => (
-            <option key={t.id} value={t.slug}>
-              {t.name}
-            </option>
-          ))}
-        </Select>
-        <Button type="submit">Search</Button>
-      </form>
+      <TabNav
+        label="Communities and posts"
+        current={posts ? 'posts' : joined ? 'joined' : 'all'}
+        items={[
+          { key: 'all', label: 'All', to: tabLink('') },
+          ...(user ? [{ key: 'joined', label: 'Joined', to: tabLink('joined') }] : []),
+          { key: 'posts', label: 'Posts', to: tabLink('posts') },
+        ]}
+      />
 
-      {user && (
-        <TabNav
-          label="Which communities"
-          current={joined ? 'joined' : 'all'}
-          items={[
-            { key: 'all', label: 'All', to: tabLink('') },
-            { key: 'joined', label: 'Joined', to: tabLink('joined') },
-          ]}
-        />
+      {posts ? (
+        <PostFeed />
+      ) : (
+        <>
+          <form
+            className="community-filters"
+            role="search"
+            aria-label="Communities"
+            onSubmit={submitSearch}
+          >
+            <Input
+              type="search"
+              label="Search communities"
+              value={search}
+              maxLength={100}
+              onChange={(e) => setSearch(e.target.value)}
+            />
+            <Select
+              label="Filter by topic"
+              value={topic}
+              onChange={(e) => setParams(withParams({ topic: e.target.value }))}
+            >
+              <option value="">All topics</option>
+              {/* Keeps the choice visible while topics load, or if it no longer exists. */}
+              {topic && !topics.data?.some((t) => t.slug === topic) && (
+                <option value={topic}>{topic}</option>
+              )}
+              {topics.data?.map((t) => (
+                <option key={t.id} value={t.slug}>
+                  {t.name}
+                </option>
+              ))}
+            </Select>
+            <Button type="submit">Search</Button>
+          </form>
+
+          {content}
+        </>
       )}
-
-      {content}
 
       <RightRailContent>
         <section className="rail-section">
           <h2>How communities work</h2>
           <ul>
-            <li>Anyone can look around. Join to take part.</li>
+            <li>Anyone can read public communities. Join to post and comment.</li>
             <li>Each community has its own administrator and moderators.</li>
           </ul>
         </section>

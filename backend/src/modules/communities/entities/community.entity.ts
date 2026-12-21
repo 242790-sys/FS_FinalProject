@@ -48,7 +48,7 @@ export class Community {
   @Column({ name: 'member_count', type: 'int', default: 0 })
   memberCount: number;
 
-  /** For posts (phase C2). */
+  /** VISIBLE posts. Changed only while the community row is locked. */
   @Column({ name: 'post_count', type: 'int', default: 0 })
   postCount: number;
 

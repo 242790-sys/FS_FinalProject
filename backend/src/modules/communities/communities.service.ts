@@ -16,12 +16,15 @@ import { ActivityLogService } from '../activity-logs/activity-logs.service';
 import { normalizeSearchText } from '../articles/article-search';
 import { Category } from '../categories/entities/category.entity';
 import { escapeLike } from '../search/search.service';
+import { lockCommunity } from './community-access';
 import {
   administratorMustTransfer,
   canArchive,
   canManage,
+  canModerate,
   canRead,
   canSeeMembers,
+  canTakePart,
   communityArchived,
   communityForbidden,
   communityNotFound,
@@ -111,7 +114,7 @@ export class CommunitiesService {
         : [];
     const byCommunity = new Map(mine.map((m) => [m.communityId, m]));
     return paginate(
-      rows.map((c) => toSummary(c, byCommunity.get(c.id) ?? null)),
+      rows.map((c) => toSummary(c, byCommunity.get(c.id) ?? null, viewer)),
       total,
       query.page,
       query.limit,
@@ -138,11 +141,13 @@ export class CommunitiesService {
         })
       : [];
     return {
-      ...toSummary(community, membership),
+      ...toSummary(community, membership, viewer),
       team: team.map(toMember),
       can: {
         read,
         seeMembers: canSeeMembers(viewer, membership),
+        takePart: canTakePart(membership) && community.archivedAt === null,
+        moderate: canModerate(community.visibility, viewer, membership),
         manage: canManage(viewer, membership),
         archive: canArchive(viewer),
       },
@@ -373,12 +378,7 @@ export class CommunitiesService {
     work: (community: Community, manager: EntityManager) => Promise<T>,
   ): Promise<T> {
     return this.dataSource.transaction(async (manager) => {
-      const community = await manager.getRepository(Community).findOne({
-        where: { id },
-        lock: { mode: 'pessimistic_write' },
-      });
-      if (!community) throw communityNotFound();
-      return work(community, manager);
+      return work(await lockCommunity(manager, id), manager);
     });
   }
 
@@ -494,6 +494,7 @@ export class CommunitiesService {
 function toSummary(
   c: Community,
   membership: CommunityMember | null,
+  viewer: AuthUser | undefined,
 ): CommunitySummaryDto {
   return {
     id: c.id,
@@ -507,6 +508,7 @@ function toSummary(
       slug: c.category?.slug ?? '',
     },
     memberCount: c.memberCount,
+    postCount: canRead(c.visibility, viewer, membership) ? c.postCount : null,
     archived: c.archivedAt !== null,
     createdAt: c.createdAt,
     membership: membership && {

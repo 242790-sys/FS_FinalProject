@@ -1,5 +1,5 @@
-import { EyeOff, MessageSquare, Reply, RotateCcw, Trash2 } from 'lucide-react';
-import { useEffect, useId, useRef, useState } from 'react';
+import { EyeOff, MessageSquare, Pencil, Reply, RotateCcw, Trash2 } from 'lucide-react';
+import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
 import { Link, useLocation } from 'react-router';
 import { deleteComment, listComments, moderateComment, postComment } from '../../api/comments';
 import { getErrorMessage } from '../../api/errors';
@@ -15,7 +15,7 @@ import {
   updateInTree,
 } from '../../lib/comments';
 import { loginPath } from '../../routes/landing';
-import type { CommentDto } from '../../types';
+import type { CommentDto, CommentInput, Paginated } from '../../types';
 import { Button } from '../ui/Button';
 import { ConfirmDialog } from '../ui/ConfirmDialog';
 import { FormError } from '../ui/Field';
@@ -34,13 +34,41 @@ function appendNew(list: CommentDto[], next: CommentDto[]): CommentDto[] {
   return [...list, ...next.filter((c) => !seen.has(c.id))];
 }
 
+/** Where a section's comments live. Pass a constant, not a new object on every render. */
+export interface CommentSource {
+  list: (id: string, query: { page: number; limit: number }) => Promise<Paginated<CommentDto>>;
+  post: (id: string, input: CommentInput) => Promise<CommentDto>;
+  remove: (commentId: string) => Promise<void>;
+  moderate: (commentId: string, state: 'HIDDEN' | 'VISIBLE') => Promise<CommentDto>;
+  /** Left out where comments can't be edited (stories). */
+  edit?: (commentId: string, body: string) => Promise<CommentDto>;
+  /** The count covers visible comments only, so hiding and restoring change it. */
+  countsVisibleOnly?: boolean;
+}
+
+/** Looked up on each call, not when this file loads, so tests can mock part of the API. */
+const STORY_COMMENTS: CommentSource = {
+  list: (id, query) => listComments(id, query),
+  post: (id, input) => postComment(id, input),
+  remove: (commentId) => deleteComment(commentId),
+  moderate: (commentId, state) => moderateComment(commentId, state),
+};
+
 interface Props {
+  /** The story, or whatever else `source` keeps comments for. */
   articleId: string;
   /** Path of the story, for the "Log in" link's `next`. */
   articlePath: string;
   /** Count from the article, shown before the list loads. */
   initialCount: number;
   onCountChange?: (count: number) => void;
+  /** Default: the public comments of a story. */
+  source?: CommentSource;
+  /**
+   * Default: site roles, as on stories. The server has the last word either way.
+   * `closedNote` is what people see instead of the box when they can't comment.
+   */
+  rights?: { comment: boolean; moderate: boolean; closedNote: ReactNode };
 }
 
 /**
@@ -48,7 +76,14 @@ interface Props {
  * delete own (confirm), editors/admins hide or restore inline. A divided list, no cards.
  * `#comment-<id>` in the address (notifications use it) opens the list at that comment.
  */
-export function CommentsSection({ articleId, articlePath, initialCount, onCountChange }: Props) {
+export function CommentsSection({
+  articleId,
+  articlePath,
+  initialCount,
+  onCountChange,
+  source = STORY_COMMENTS,
+  rights,
+}: Props) {
   const { user } = useAuth();
   const now = useNow();
   const headingId = useId();
@@ -73,18 +108,20 @@ export function CommentsSection({ articleId, articlePath, initialCount, onCountC
   const countRef = useRef(initialCount);
   const [closed, setClosed] = useState(false);
   const [replyTo, setReplyTo] = useState<string | null>(null);
+  const [editing, setEditing] = useState<string | null>(null);
   const [pendingDelete, setPendingDelete] = useState<CommentDto | null>(null);
   const [deleting, setDeleting] = useState(false);
   const [deleteError, setDeleteError] = useState<string | null>(null);
   const [rowErrors, setRowErrors] = useState<Record<string, string>>({});
   const [moderating, setModerating] = useState<string | null>(null);
 
-  const moderator = canModerate(user?.role);
+  const moderator = rights ? rights.moderate : canModerate(user?.role);
+  const mayComment = !!user && !closed && (rights?.comment ?? true);
 
   useEffect(() => {
     let cancelled = false;
     async function load() {
-      let res = await listComments(articleId, { page: 1, limit: pageSize });
+      let res = await source.list(articleId, { page: 1, limit: pageSize });
       let list = res.data;
       while (
         !cancelled &&
@@ -92,7 +129,7 @@ export function CommentsSection({ articleId, articlePath, initialCount, onCountC
         !inTree(list, linkedId) &&
         res.meta.page < Math.min(res.meta.totalPages, LINKED_MAX_PAGES)
       ) {
-        res = await listComments(articleId, { page: res.meta.page + 1, limit: pageSize });
+        res = await source.list(articleId, { page: res.meta.page + 1, limit: pageSize });
         list = appendNew(list, res.data);
       }
       if (cancelled) return;
@@ -111,7 +148,7 @@ export function CommentsSection({ articleId, articlePath, initialCount, onCountC
     return () => {
       cancelled = true;
     };
-  }, [articleId, attempt, linkedId, linkKey, pageSize]);
+  }, [source, articleId, attempt, linkedId, linkKey, pageSize]);
 
   useEffect(() => {
     if (!landing) return;
@@ -135,7 +172,7 @@ export function CommentsSection({ articleId, articlePath, initialCount, onCountC
   async function loadMore() {
     setLoadingMore(true);
     try {
-      const res = await listComments(articleId, { page: page + 1, limit: loadedSize });
+      const res = await source.list(articleId, { page: page + 1, limit: loadedSize });
       setComments((list) => appendNew(list ?? [], res.data));
       setPage(res.meta.page);
       setTotalPages(res.meta.totalPages);
@@ -149,8 +186,13 @@ export function CommentsSection({ articleId, articlePath, initialCount, onCountC
 
   async function post(body: string, parentId?: string): Promise<string | null> {
     try {
-      const created = await postComment(articleId, parentId ? { body, parentId } : { body });
+      const created = await source.post(articleId, parentId ? { body, parentId } : { body });
       const comment = { ...created, replies: created.replies ?? [] };
+      // A repeated submission answers with the comment that is already listed.
+      if (inTree(comments ?? [], comment.id)) {
+        if (parentId) setReplyTo(null);
+        return null;
+      }
       if (parentId) {
         setComments((list) =>
           (list ?? []).map((c) =>
@@ -170,18 +212,33 @@ export function CommentsSection({ articleId, articlePath, initialCount, onCountC
     }
   }
 
+  async function saveEdit(c: CommentDto, body: string): Promise<string | null> {
+    if (!source.edit) return null;
+    try {
+      const updated = await source.edit(c.id, body);
+      setComments(
+        (list) =>
+          list && updateInTree(list, c.id, (old) => ({ ...old, ...updated, replies: old.replies })),
+      );
+      setEditing(null);
+      return null;
+    } catch (err) {
+      return getErrorMessage(err, "Couldn't save your comment. Try again in a moment.");
+    }
+  }
+
   async function confirmDelete() {
     if (!pendingDelete) return;
     setDeleting(true);
     setDeleteError(null);
     try {
-      await deleteComment(pendingDelete.id);
+      await source.remove(pendingDelete.id);
       setComments(
         (list) =>
           list &&
           updateInTree(list, pendingDelete.id, (c) => ({ ...c, state: 'DELETED', body: null })),
       );
-      changeCount(-1);
+      if (!source.countsVisibleOnly || pendingDelete.state === 'VISIBLE') changeCount(-1);
       setPendingDelete(null);
     } catch (err) {
       setDeleteError(getErrorMessage(err, "Couldn't delete the comment. Try again."));
@@ -198,7 +255,8 @@ export function CommentsSection({ articleId, articlePath, initialCount, onCountC
       return next;
     });
     try {
-      const updated = await moderateComment(c.id, state);
+      const updated = await source.moderate(c.id, state);
+      if (source.countsVisibleOnly) changeCount(state === 'VISIBLE' ? 1 : -1);
       setComments(
         (list) =>
           list &&
@@ -227,7 +285,9 @@ export function CommentsSection({ articleId, articlePath, initialCount, onCountC
   function renderComment(c: CommentDto, isReply: boolean) {
     const own = !!user && c.author.id === user.id;
     const canDelete = c.state !== 'DELETED' && (own || moderator);
-    const canReply = !isReply && !!user && !closed && c.state === 'VISIBLE';
+    const canReply = !isReply && mayComment && c.state === 'VISIBLE';
+    const canEdit = own && mayComment && !!source.edit && c.state === 'VISIBLE';
+    const isEditing = canEdit && editing === c.id;
     const replying = replyTo === c.id;
     const replies = c.replies ?? [];
     return (
@@ -240,7 +300,18 @@ export function CommentsSection({ articleId, articlePath, initialCount, onCountC
         data-linked={(landing?.found && landing.id === c.id) || undefined}
       >
         <CommentHeader comment={c} now={now} />
-        <CommentBody comment={c} showHidden={moderator} />
+        {isEditing ? (
+          <CommentComposer
+            label="Edit your comment"
+            submitLabel="Save comment"
+            initialBody={c.body ?? ''}
+            autoFocus
+            onSubmit={(body) => saveEdit(c, body)}
+            onCancel={() => setEditing(null)}
+          />
+        ) : (
+          <CommentBody comment={c} showHidden={moderator} />
+        )}
         {(canReply || canDelete || (moderator && c.state !== 'DELETED')) && (
           <div className="comment-actions">
             {canReply && (
@@ -253,6 +324,18 @@ export function CommentsSection({ articleId, articlePath, initialCount, onCountC
               >
                 <Reply size={16} aria-hidden="true" />
                 Reply
+              </button>
+            )}
+            {canEdit && (
+              <button
+                type="button"
+                className="comment-action"
+                aria-expanded={isEditing}
+                aria-label="Edit your comment"
+                onClick={() => setEditing(isEditing ? null : c.id)}
+              >
+                <Pencil size={16} aria-hidden="true" />
+                Edit
               </button>
             )}
             {moderator && c.state === 'VISIBLE' && (
@@ -327,6 +410,8 @@ export function CommentsSection({ articleId, articlePath, initialCount, onCountC
 
       {closed ? (
         <p className="comments-note">{COMMENTS_CLOSED_MESSAGE}</p>
+      ) : user && !mayComment ? (
+        <p className="comments-note">{rights?.closedNote}</p>
       ) : user ? (
         <CommentComposer
           label="Add a comment"
@@ -351,7 +436,7 @@ export function CommentsSection({ articleId, articlePath, initialCount, onCountC
       )}
       {comments !== null && comments.length === 0 && (
         <p className="comments-note">
-          {closed || !user ? 'No comments yet.' : 'No comments yet. Start the conversation.'}
+          {!mayComment ? 'No comments yet.' : 'No comments yet. Start the conversation.'}
         </p>
       )}
       {comments !== null && comments.length > 0 && (

@@ -23,6 +23,7 @@ Covers NFR-02 (security), NFR-03 (reliability), NFR-01 (performance) and the tes
 - `status`, `author_id`, `published_at`, counters are never accepted from request bodies (DTO whitelist).
 - Community roles (FR-13) are read from the database on every request, after locking the community row, and never come from the token or the request. `test/communities.e2e-spec.ts` runs every endpoint as every kind of user; a new community endpoint belongs in that table.
 - Private communities: one function (`canRead` in `community-rules.ts`) decides access. Members and site admins pass; site editors do not. Outsiders see only the name, description, topic and size.
+- Community posts and comments (C2): `canTakePart` (active members) for writing, `canModerate` for hiding and deleting others' content. Lists and search use `readableCommunities`, the same rule as `canRead` written as SQL; `test/community-posts.e2e-spec.ts` checks the two agree for every kind of user, so private posts cannot reach search when C3 opens private communities. Posts and comments are plain text rendered by React, never as HTML. Hidden posts lose their title and text for everyone but moderators; deleted ones are 404. Writing is rate-limited per user (`THROTTLE_COMMUNITY_POST_LIMIT`, `THROTTLE_COMMUNITY_COMMENT_LIMIT`).
 
 ## 3. Input & output
 

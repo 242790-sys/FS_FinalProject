@@ -25,6 +25,15 @@ const person = (id: string, name: string, role: CommunityMember['role']): Commun
 const OWNER = person('u1', 'Olga Owner', 'ADMINISTRATOR');
 const MEMBER = person('u2', 'Max Member', 'MEMBER');
 
+const CAN: CommunityDetail['can'] = {
+  read: true,
+  seeMembers: false,
+  takePart: false,
+  moderate: false,
+  manage: false,
+  archive: false,
+};
+
 function community(overrides: Partial<CommunityDetail> = {}): CommunityDetail {
   return {
     id: 'c1',
@@ -34,11 +43,12 @@ function community(overrides: Partial<CommunityDetail> = {}): CommunityDetail {
     visibility: 'PUBLIC',
     topic: { id: 't1', name: 'Culture', slug: 'culture' },
     memberCount: 2,
+    postCount: 1,
     archived: false,
     createdAt: '2026-12-01T10:00:00Z',
     membership: null,
     team: [OWNER],
-    can: { read: true, seeMembers: false, manage: false, archive: false },
+    can: CAN,
     needsAdministrator: false,
     ...overrides,
   };
@@ -46,7 +56,13 @@ function community(overrides: Partial<CommunityDetail> = {}): CommunityDetail {
 const joinedAs = (role: CommunityMember['role'], more: Partial<CommunityDetail> = {}) =>
   community({
     membership: { role, status: 'ACTIVE' },
-    can: { read: true, seeMembers: true, manage: role === 'ADMINISTRATOR', archive: false },
+    can: {
+      ...CAN,
+      seeMembers: true,
+      takePart: true,
+      moderate: role !== 'MEMBER',
+      manage: role === 'ADMINISTRATOR',
+    },
     ...more,
   });
 
@@ -78,6 +94,7 @@ beforeEach(() => {
   vi.mocked(api.listCommunities).mockResolvedValue(page([community()]));
   vi.mocked(api.getCommunity).mockResolvedValue(community());
   vi.mocked(api.listCommunityMembers).mockResolvedValue(page([OWNER, MEMBER]));
+  vi.mocked(api.listCommunityPosts).mockResolvedValue(page([]));
 });
 
 describe('CommunitiesPage', () => {
@@ -176,7 +193,7 @@ describe('CommunityPage', () => {
     const user = userEvent.setup();
     const answer = deferred<CommunityDetail>();
     vi.mocked(api.joinCommunity).mockReturnValue(answer.promise);
-    show(URL, as('READER'));
+    show(`${URL}?tab=members`, as('READER'));
     const join = await screen.findByRole('button', { name: 'Join' });
     await user.click(join);
     await user.click(join);
@@ -220,7 +237,7 @@ describe('CommunityPage', () => {
       community({
         visibility: 'PRIVATE',
         team: [],
-        can: { read: false, seeMembers: false, manage: false, archive: false },
+        can: { ...CAN, read: false },
       }),
     );
     show(URL, as('READER'));
@@ -247,7 +264,10 @@ describe('CommunityPage', () => {
 describe('ManageCommunityPage', () => {
   const URL = '/communities/night-readers/manage';
   const siteAdminView = (more: Partial<CommunityDetail> = {}) =>
-    community({ can: { read: true, seeMembers: true, manage: true, archive: true }, ...more });
+    community({
+      can: { ...CAN, seeMembers: true, moderate: true, manage: true, archive: true },
+      ...more,
+    });
 
   it('is closed to moderators', async () => {
     vi.mocked(api.getCommunity).mockResolvedValue(joinedAs('MODERATOR'));

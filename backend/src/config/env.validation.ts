@@ -45,6 +45,11 @@ export const envValidationSchema = Joi.object({
   THROTTLE_COMMENT_LIMIT: Joi.number().integer().positive().optional(),
   THROTTLE_SUMMARY_LIMIT: Joi.number().integer().positive().optional(),
   THROTTLE_COMMUNITY_JOIN_LIMIT: Joi.number().integer().positive().optional(),
+  THROTTLE_COMMUNITY_POST_LIMIT: Joi.number().integer().positive().optional(),
+  THROTTLE_COMMUNITY_COMMENT_LIMIT: Joi.number()
+    .integer()
+    .positive()
+    .optional(),
   THROTTLE_VIEW_LIMIT: Joi.number().integer().positive().optional(),
 
   ANALYTICS_CACHE_TTL_MS: Joi.number().integer().min(0).default(60_000),

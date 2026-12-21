@@ -2,9 +2,12 @@ import { Role } from '../../common/enums/role.enum';
 import {
   canArchive,
   canManage,
+  canModerate,
   canRead,
   canSeeMembers,
+  canTakePart,
   Membership,
+  readableCommunities,
 } from './community-rules';
 import {
   CommunityMemberStatus as Status,
@@ -69,5 +72,58 @@ describe('community rules', () => {
   it('keeps archiving for site admins', () => {
     for (const viewer of notAdmins) expect(canArchive(viewer)).toBe(false);
     expect(canArchive(admin)).toBe(true);
+  });
+
+  it('lets only active members post and comment, site staff included', () => {
+    for (const m of [member, moderator, administrator]) {
+      expect(canTakePart(m)).toBe(true);
+    }
+    for (const m of [null, pending, blocked])
+      expect(canTakePart(m)).toBe(false);
+  });
+
+  it('gives moderation to community staff, site admins and editors in public ones', () => {
+    for (const visibility of Object.values(Visibility)) {
+      for (const viewer of everyone) {
+        for (const m of [moderator, administrator]) {
+          expect(canModerate(visibility, viewer, m)).toBe(true);
+        }
+      }
+      expect(canModerate(visibility, admin, null)).toBe(true);
+      for (const m of [null, member, pending, blocked]) {
+        expect(canModerate(visibility, { role: Role.READER }, m)).toBe(false);
+        expect(canModerate(visibility, { role: Role.WRITER }, m)).toBe(false);
+        expect(canModerate(visibility, null, m)).toBe(false);
+      }
+    }
+    expect(canModerate(Visibility.PUBLIC, { role: Role.EDITOR }, null)).toBe(
+      true,
+    );
+    expect(canModerate(Visibility.PRIVATE, { role: Role.EDITOR }, null)).toBe(
+      false,
+    );
+    expect(
+      canModerate(
+        Visibility.PRIVATE,
+        { role: Role.EDITOR },
+        as(CommunityRole.MODERATOR, Status.BLOCKED),
+      ),
+    ).toBe(false);
+  });
+
+  it('limits lists and search to the communities canRead opens', () => {
+    expect(readableCommunities({ id: 'a1', role: Role.ADMIN }).sql).toBe(
+      'TRUE',
+    );
+    expect(readableCommunities(null)).toEqual({
+      sql: `c.visibility = 'PUBLIC'`,
+      params: {},
+    });
+    for (const role of [Role.READER, Role.WRITER, Role.EDITOR]) {
+      const q = readableCommunities({ id: 'u1', role });
+      expect(q.params).toEqual({ viewerId: 'u1' });
+      expect(q.sql).toContain(`c.visibility = 'PUBLIC'`);
+      expect(q.sql).toContain(`m.status = 'ACTIVE'`);
+    }
   });
 });

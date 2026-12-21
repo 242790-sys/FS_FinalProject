@@ -45,7 +45,7 @@ export class CreateCommunityDto {
 }
 
 /** Left out is fine, null is not (unlike @IsOptional). */
-const whenSent = () => ValidateIf((_o, v) => v !== undefined);
+export const whenSent = () => ValidateIf((_o, v) => v !== undefined);
 
 export class UpdateCommunityDto {
   @whenSent()
@@ -132,6 +132,8 @@ export interface CommunitySummaryDto {
   visibility: CommunityVisibility;
   topic: { id: string; name: string; slug: string };
   memberCount: number;
+  /** Visible posts; null when the caller can't read the community. */
+  postCount: number | null;
   archived: boolean;
   createdAt: Date;
   /** The caller's own membership, or null. */
@@ -145,6 +147,10 @@ export interface CommunityDetailDto extends CommunitySummaryDto {
   can: {
     read: boolean;
     seeMembers: boolean;
+    /** Write posts and comments. */
+    takePart: boolean;
+    /** Hide and restore posts and comments. */
+    moderate: boolean;
     manage: boolean;
     archive: boolean;
   };

@@ -8,7 +8,7 @@ Conventions:
 - Every table has `created_at timestamptz NOT NULL DEFAULT now()`; mutable tables also have `updated_at`.
 - Append-only tables (versions, reviews, activity logs) have no `updated_at` and no update endpoints (NFR-08).
 
-The brief asks for at least 6 entities and recommends 9 + ArticleReviews. This design has **17**: the 10 from the brief, plus `article_views`, `article_likes` and `ai_suggestions` to support analytics and AI evaluation, `article_bookmarks` for saved stories, `ai_summaries` for the optional summaries editors can ask for, and `communities` and `community_members` for FR-13.
+The brief asks for at least 6 entities and recommends 9 + ArticleReviews. This design has **19**: the 10 from the brief, plus `article_views`, `article_likes` and `ai_suggestions` to support analytics and AI evaluation, `article_bookmarks` for saved stories, `ai_summaries` for the optional summaries editors can ask for, and `communities`, `community_members`, `community_posts` and `community_comments` for FR-13.
 
 ## 1. ER diagram
 
@@ -24,6 +24,10 @@ erDiagram
   CATEGORIES ||--o{ COMMUNITIES : "topic of"
   COMMUNITIES ||--o{ COMMUNITY_MEMBERS : has
   USERS ||--o{ COMMUNITY_MEMBERS : joins
+  COMMUNITIES ||--o{ COMMUNITY_POSTS : has
+  USERS ||--o{ COMMUNITY_POSTS : writes
+  COMMUNITY_POSTS ||--o{ COMMUNITY_COMMENTS : has
+  USERS ||--o{ COMMUNITY_COMMENTS : writes
   ARTICLES ||--o{ ARTICLE_VERSIONS : has
   ARTICLES ||--o{ ARTICLE_TAGS : tagged
   TAGS ||--o{ ARTICLE_TAGS : labels
@@ -248,7 +252,7 @@ Written only when an editor or admin asks ([06 §10](06-ai-component.md#10-optio
 | created_at | timestamptz | Also used for the daily limits |
 
 ### communities
-No link to articles or comments. Deleting a community row removes only its `community_members` rows; the API has no delete, only archiving.
+No link to articles or article comments. Deleting a community row removes only its `community_members`, `community_posts` and `community_comments` rows; the API has no delete, only archiving.
 
 | Column | Type | Constraints |
 |--------|------|-------------|
@@ -259,7 +263,7 @@ No link to articles or comments. Deleting a community row removes only its `comm
 | category_id | uuid | FK → categories ON DELETE RESTRICT |
 | visibility | community_visibility | `PUBLIC` / `PRIVATE`, DEFAULT 'PUBLIC' |
 | created_by | uuid | FK → users ON DELETE RESTRICT |
-| member_count, post_count | integer | DEFAULT 0, CHECK ≥ 0; ACTIVE members only |
+| member_count, post_count | integer | DEFAULT 0, CHECK ≥ 0; ACTIVE members and VISIBLE posts only |
 | archived_at | timestamptz | NULL = open |
 | created_at, updated_at | timestamptz | |
 
@@ -272,6 +276,36 @@ No link to articles or comments. Deleting a community row removes only its `comm
 | status | community_member_status | `ACTIVE` / `PENDING` / `BLOCKED` (the last two arrive with C3) |
 | created_at | timestamptz | When the person joined |
 | | | PK (community_id, user_id); unique partial index allows one ADMINISTRATOR per community |
+
+### community_posts
+Plain text only, shown as text, never as HTML. Deleting one sets `state = DELETED`; the row stays so moderation history holds.
+
+| Column | Type | Constraints |
+|--------|------|-------------|
+| id | uuid | PK |
+| community_id | uuid | FK → communities ON DELETE CASCADE |
+| author_id | uuid | FK → users ON DELETE RESTRICT |
+| title | varchar(150) | NOT NULL, not blank (CHECK) |
+| body | varchar(5000) | NOT NULL, not blank (CHECK) |
+| state | comment_state | `VISIBLE` / `HIDDEN` / `DELETED`, DEFAULT 'VISIBLE' (the type article comments use) |
+| comment_count | integer | DEFAULT 0, CHECK ≥ 0; VISIBLE comments only |
+| search_vector | tsvector | GENERATED from title (weight A) and body (weight B), STORED |
+| moderated_by | uuid | FK → users ON DELETE SET NULL |
+| moderated_at, edited_at | timestamptz | NULL until it happens |
+| last_activity_at | timestamptz | Creation or the latest comment; the "recently active" order |
+| created_at | timestamptz | |
+
+### community_comments
+| Column | Type | Constraints |
+|--------|------|-------------|
+| id | uuid | PK |
+| post_id | uuid | FK → community_posts ON DELETE CASCADE |
+| author_id | uuid | FK → users ON DELETE RESTRICT |
+| parent_id | uuid | FK → community_comments ON DELETE CASCADE; a trigger allows only replies to a top-level comment of the same post |
+| body | varchar(2000) | NOT NULL, not blank (CHECK) |
+| state | comment_state | DEFAULT 'VISIBLE' |
+| moderated_by | uuid | FK → users ON DELETE SET NULL |
+| moderated_at, edited_at, created_at | timestamptz | |
 
 ## 4. Indexes
 
@@ -294,6 +328,11 @@ CREATE UNIQUE INDEX uq_community_members_administrator ON community_members (com
 CREATE UNIQUE INDEX uq_communities_name  ON communities (LOWER(name));
 CREATE INDEX idx_communities_category    ON communities (category_id);
 CREATE INDEX idx_community_members_user  ON community_members (user_id);
+CREATE INDEX idx_community_posts_newest  ON community_posts (community_id, created_at DESC);
+CREATE INDEX idx_community_posts_active  ON community_posts (community_id, last_activity_at DESC);
+CREATE INDEX idx_community_posts_search  ON community_posts USING GIN (search_vector);
+CREATE INDEX idx_community_comments_post ON community_comments (post_id, created_at DESC);
+CREATE INDEX idx_community_comments_parent ON community_comments (parent_id, created_at) WHERE parent_id IS NOT NULL;
 ```
 
 ## 5. Transactions (NFR-03)
@@ -307,6 +346,7 @@ Operations that touch more than one table run in a single `QueryRunner` / `dataS
 | Review decision | articles, article_reviews, notifications, activity_logs |
 | Publish | articles, article_versions, notifications, activity_logs |
 | Join, leave, change a community role, transfer, archive | communities, community_members, activity_logs (not for joining and leaving). The community row is locked first, so simultaneous requests wait their turn |
+| Write, edit, delete or moderate a community post or comment | community_posts, community_comments, communities.post_count, community_posts.comment_count, notifications, activity_logs (moderation only). The community row is locked first, then membership and the post are read again |
 | Restore version | articles, article_tags, article_versions, activity_logs |
 | Add/remove comment | comments, articles.comment_count, notifications |
 | Like/unlike | article_likes, articles.like_count |

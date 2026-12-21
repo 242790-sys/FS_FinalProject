@@ -47,6 +47,8 @@ export async function createTestApp(
     THROTTLE_COMMENT_LIMIT: '10000',
     THROTTLE_SUMMARY_LIMIT: '10000',
     THROTTLE_COMMUNITY_JOIN_LIMIT: '10000',
+    THROTTLE_COMMUNITY_POST_LIMIT: '10000',
+    THROTTLE_COMMUNITY_COMMENT_LIMIT: '10000',
     UPLOAD_DIR: E2E_UPLOAD_DIR,
     UPLOAD_MAX_BYTES: '5242880',
     // Never talk to a real AI service from e2e tests: port 9 (discard) refuses at once, so

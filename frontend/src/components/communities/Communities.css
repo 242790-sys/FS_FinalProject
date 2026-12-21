@@ -144,6 +144,35 @@
   margin-top: var(--space-1);
 }
 
+.community-row strong {
+  color: var(--text);
+}
+
+.post {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin-bottom: var(--space-4);
+}
+
+.post h1 {
+  overflow-wrap: anywhere;
+}
+
+.post .page-kicker,
+.post .community-notice {
+  margin-bottom: 0;
+}
+
+.post > .community-text {
+  max-width: 68ch;
+  line-height: 1.6;
+}
+
+.community-form.post-form {
+  max-width: 680px;
+}
+
 .tab-nav + .community-filters,
 .tab-nav + .form-section,
 h2 + .community-filters {
