@@ -20,9 +20,9 @@ browser ──► Vercel  /            → index.html and assets
 
 ## 1. Limits of the free plans
 
-- **Render** sleeps a service after 15 minutes without traffic; the next request waits about a minute while it starts. 512 MB memory, 0.1 CPU, and the disk is wiped on every restart (so images live in Supabase). 750 free instance hours a month are shared by both services, which is enough because both sleep when idle. Do not add "keep awake" pingers: two services awake all month need about 1,490 hours.
-- **Vercel** forwards `/api/*` with a 30-second limit. A sleeping API can take longer, so the web app first waits for `GET /api/v1/health` before it sends a request, and shows "Starting Sonder…" meanwhile (`frontend/src/api/wake.ts`, on only when built with `VITE_WAKE_CHECK=true`). Requests are never retried, so a form is never sent twice.
-- **Supabase** free projects pause after a week without activity and have no automatic backups: take a `pg_dump` yourself (§6). 500 MB database, 1 GB storage.
+- **Render** sleeps a service after 15 minutes without traffic; the next request waits about a minute while it starts. 512 MB memory, 0.1 CPU, and the disk is wiped on every restart (so images live in Supabase). The free workspace includes 750 instance hours, 5 GB outbound bandwidth and 500 build minutes a month. Running out suspends or stops the services until the next month; it is only billed if a payment method is on file, so **do not add one**. Do not add "keep awake" pingers: two services awake all month need about 1,490 hours.
+- **Vercel** forwards `/api/*` and waits up to 120 seconds for an answer. While a sleeping API starts, the web app waits for `GET /api/v1/health` before it sends a request and shows "Starting Sonder…" (`frontend/src/api/wake.ts`, on only when built with `VITE_WAKE_CHECK=true`). Requests are never retried, so a form is never sent twice. A Hobby team that goes over a limit is paused, not billed.
+- **Supabase** free projects pause after a week without activity and have no automatic backups: take a `pg_dump` yourself (§6). 500 MB database, 1 GB storage, 5 GB egress a month (every image a visitor's browser has not cached yet is read from Supabase by the API).
 - Hobby plans are for non-commercial use.
 
 ## 2. AI model choice
@@ -45,10 +45,11 @@ You need free accounts at Supabase, Render and Vercel, and the repository on Git
 ### 3.1 Supabase
 
 1. Create a project in the region closest to the Render region (`render.yaml` uses Singapore, so pick Southeast Asia (Singapore)). Save the database password in your password manager.
-2. **Connection string:** Connect → *Session pooler* (IPv4; the direct host is IPv6-only and Render cannot reach it). It looks like `postgresql://postgres.<ref>:<password>@aws-0-<region>.pooler.supabase.com:5432/postgres`. Do not add `sslmode`.
-3. **Certificate:** Database settings → SSL configuration → download the CA certificate. Its PEM text is `DATABASE_CA_CERT`; with it the API checks the server certificate fully.
-4. **Storage:** create a bucket named `uploads`, **not public** (the API reads images and serves them under its own address, as locally).
-5. **Secret key:** Project settings → API keys → a secret key (`sb_secret_…`). It is `SUPABASE_SECRET_KEY` and goes only to Render. Never put it in the web app.
+2. **Turn off the Data API** (Integrations → Data API → *Enable Data API* off). Sonder never uses it, and with it on, every table the migrations create in `public` (including password hashes) can be readable and writable by anyone with the project's public key. §3.2 also removes those grants, and §4 checks both.
+3. **Connection string:** Connect → *Session pooler* (IPv4; the direct host is IPv6-only and Render cannot reach it). Copy it exactly from the dialog (the host cannot be guessed from the region); it looks like `postgresql://postgres.<ref>:<password>@aws-0-<region>.pooler.supabase.com:5432/postgres`. Do not add `sslmode`.
+4. **Certificate:** Database settings → SSL configuration → download the CA certificate. Its PEM text is `DATABASE_CA_CERT`; with it the API checks the server certificate fully. Without it, the API and the scripts refuse to connect to a hosted database at all. If the same page offers *Enforce SSL on incoming connections*, turn it on.
+5. **Storage:** create a bucket named `uploads`, **not public** (the API reads images and serves them under its own address, as locally).
+6. **Secret key:** Project settings → API keys → a secret key (`sb_secret_…`). It is `SUPABASE_SECRET_KEY` and goes only to Render. Never put it in the web app.
 
 ### 3.2 Database tables and the administrator (from your computer)
 
@@ -61,6 +62,19 @@ $env:DATABASE_URL = [Net.NetworkCredential]::new('', $u).Password
 $env:DATABASE_CA_CERT = Get-Content -Raw 'C:\path\to\prod-ca-2021.crt'
 npm run migration:run
 ```
+
+Then, in Supabase's SQL editor, remove the Data API roles' access to Sonder's tables, now and for tables later migrations add:
+
+```sql
+REVOKE ALL ON ALL TABLES IN SCHEMA public FROM anon, authenticated;
+REVOKE ALL ON ALL SEQUENCES IN SCHEMA public FROM anon, authenticated;
+REVOKE ALL ON ALL FUNCTIONS IN SCHEMA public FROM anon, authenticated;
+ALTER DEFAULT PRIVILEGES FOR ROLE postgres IN SCHEMA public REVOKE ALL ON TABLES FROM anon, authenticated;
+ALTER DEFAULT PRIVILEGES FOR ROLE postgres IN SCHEMA public REVOKE ALL ON SEQUENCES FROM anon, authenticated;
+ALTER DEFAULT PRIVILEGES FOR ROLE postgres IN SCHEMA public REVOKE ALL ON FUNCTIONS FROM anon, authenticated;
+```
+
+The API connects as `postgres`, the tables' owner, so it is not affected.
 
 Then create the only administrator (a new password, at least 14 characters with letters, digits and a symbol, not used anywhere else):
 
@@ -77,14 +91,14 @@ npm run admin:create
 ### 3.3 Render
 
 1. New → Blueprint → pick the repository. Render reads `render.yaml` and creates `sonder-api` and `sonder-ai`; it generates the JWT secrets and the shared AI token.
-2. Fill in the values it asks for:
+2. Fill in the values it asks for. Do not add a payment method to the Render workspace (§1).
 
 | Key | Value |
 |-----|-------|
 | `DATABASE_URL` | session pooler URL (§3.1) |
-| `DATABASE_CA_CERT` | the certificate's PEM text |
+| `DATABASE_CA_CERT` | the certificate's PEM text (required: without it the API refuses to start) |
 | `CORS_ORIGIN` | the Vercel address, e.g. `https://sonder.vercel.app` |
-| `TRUST_PROXY` | number of proxies in front of the API; see §4 |
+| `TRUST_PROXY` | `2` to start (Vercel, then Render's proxy); check it in §4 |
 | `SUPABASE_URL` | `https://<ref>.supabase.co` |
 | `SUPABASE_SECRET_KEY` | the secret key |
 | `AI_SERVICE_URL` | `https://sonder-ai.onrender.com` (the AI service's address) |
@@ -98,8 +112,10 @@ The AI service keeps its related-articles index in memory. When it restarts on i
 ### 3.4 Vercel
 
 1. If Render gave the API another address, put it in `frontend/vercel.json` (`/api/:path*` destination) and commit.
-2. New project → the repository → Root Directory `frontend`. `vercel.json` sets the build (`VITE_WAKE_CHECK=true npm run build`), the `/api` forwarding and the fallback to `index.html` for app pages. Do not set `VITE_API_URL`: the app must call `/api/v1` on its own origin.
+2. New project → the repository → Root Directory `frontend`. Project settings → Build → Node.js version **24.x** (the version Sonder is tested with; new projects default to a newer one). `vercel.json` sets the build (`VITE_WAKE_CHECK=true npm run build`), the `/api` forwarding and the fallback to `index.html` for app pages. Do not set `VITE_API_URL`: the app must call `/api/v1` on its own origin.
 3. Put the final Vercel address in Render's `CORS_ORIGIN`.
+4. Vercel deploys on every push to the main branch, while Render deploys only when you start it. When a change touches both, deploy Render first.
+5. Leave *Deployment Protection* at its default (Vercel Authentication for previews): preview builds also forward `/api` to the production API.
 
 ## 4. Checks after the first deploy
 
@@ -107,7 +123,10 @@ The AI service keeps its related-articles index in memory. When it restarts on i
 - [ ] Upload a cover image, then restart `sonder-api` in Render: the image still shows (Supabase Storage).
 - [ ] Open the site after 20 quiet minutes: "Starting Sonder…" appears, then the page loads.
 - [ ] Article editor: AI suggestions appear (may take a minute after the AI service wakes).
-- [ ] **TRUST_PROXY:** the rate limits must see each visitor's own address. Requests pass Vercel and then Render's proxy, so start with `2`. Check it by failing sign-in on purpose from two networks (e.g. phone data and Wi-Fi): a lock-out on one must not affect the other. If it does, the value is too low; never use `true`, which lets visitors fake their address.
+- [ ] **Data API is closed:** with the project's public (anon/publishable) key, `curl.exe -H "apikey: <public key>" https://<ref>.supabase.co/rest/v1/users?select=email` must not return any rows.
+- [ ] Upload a cover image just under 5 MB: it must save (Vercel forwards the upload; its size limit for forwarded requests is not documented).
+- [ ] **TRUST_PROXY:** the rate limits must see each visitor's own address. Vercel replaces `X-Forwarded-For` with the visitor's address and Render's proxy adds Vercel's, so start with `2`. Check it by failing sign-in on purpose from two networks (e.g. phone data and Wi-Fi): a lock-out on one must not affect the other. If it does, the value is too low; never use `true`, which lets visitors fake their address. The API's own address (`sonder-api.onrender.com`) stays reachable without Vercel, and requests sent there can choose the address the rate limit sees; sign-in stays protected by bcrypt and the 14-character administrator password.
+- [ ] After 20 quiet minutes, Render shows both services as spun down (Render's own health checks must not keep them awake, or the free hours run out mid-month).
 - [ ] `https://sonder-ai.onrender.com/docs` returns 404 (docs are off in production).
 
 ## 5. Keeping local development unchanged
@@ -115,11 +134,11 @@ The AI service keeps its related-articles index in memory. When it restarts on i
 | Setting | Local (default) | Hosted |
 |---------|-----------------|--------|
 | `UPLOAD_STORAGE` | `local` (`UPLOAD_DIR`) | `supabase` |
-| `DATABASE_CA_CERT` | unset (no TLS) | Supabase CA |
+| `DATABASE_CA_CERT` | unset (no TLS for a database on this computer) | Supabase CA (required) |
 | `VITE_WAKE_CHECK` | unset (off) | `true` (set by `vercel.json`) |
 | AI model | `ai-service/models` as trained by you | sample corpus, trained at build |
 
 ## 6. Backups and rollback
 
-- Before and after each deploy that adds migrations: `pg_dump --format=custom` with the session pooler URL, kept outside Git.
+- Before and after each deploy that adds migrations: `pg_dump --format=custom` with the session pooler URL, kept outside Git. After a migration that adds tables, run the `REVOKE` statements of §3.2 again (they are safe to repeat).
 - A bad API or AI deploy: Render → the service → Deploys → *Rollback* to the last good one. A migration is undone with `npm run migration:revert` (same PowerShell setup as §3.2), only after a backup.

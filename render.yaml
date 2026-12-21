@@ -27,7 +27,8 @@ services:
       # Supabase "Session pooler" connection string (IPv4), without sslmode.
       - key: DATABASE_URL
         sync: false
-      # Supabase CA certificate (Database settings > SSL), for verified TLS.
+      # Supabase CA certificate (Database settings > SSL). Required: without it the API
+      # refuses to connect to a hosted database.
       - key: DATABASE_CA_CERT
         sync: false
       - key: JWT_ACCESS_SECRET
@@ -37,7 +38,8 @@ services:
       # The Vercel address, e.g. https://sonder.vercel.app
       - key: CORS_ORIGIN
         sync: false
-      # Proxy hops in front of the API; set after checking, see docs/10-deployment.md.
+      # Proxy hops in front of the API (Vercel, Render): start with 2, then check it as
+      # docs/10-deployment.md §4 describes.
       - key: TRUST_PROXY
         sync: false
       # Render's disk is wiped on every restart, so images go to Supabase Storage.
