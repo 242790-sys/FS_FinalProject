@@ -33,6 +33,7 @@ import { useToast } from '../../components/ui/toast-context';
 import { useAuth } from '../../context/auth';
 import { useNow } from '../../hooks/useNow';
 import {
+  COVER_MAX_MB,
   isEditable,
   isEmptyHtml,
   lockedMessage,
@@ -403,7 +404,7 @@ function ArticleEditor({
             setPendingCover((p) => (p === cover ? null : p));
             setCoverError(
               status === 413
-                ? 'That image is larger than 5 MB. Choose a smaller one.'
+                ? `That image is larger than ${COVER_MAX_MB} MB. Choose a smaller one.`
                 : 'That file type isn’t supported. Use a JPG, PNG or WebP image.',
             );
           } else {
@@ -880,7 +881,7 @@ function ArticleEditor({
                 )}
               </div>
               <p className="field-hint" id={`${coverHintId}-hint`}>
-                JPG, PNG or WebP, up to 5 MB.{' '}
+                JPG, PNG or WebP, up to {COVER_MAX_MB} MB.{' '}
                 {pendingCover ? 'It uploads when the draft saves.' : ''}
               </p>
               {coverError && <FieldError>{coverError}</FieldError>}

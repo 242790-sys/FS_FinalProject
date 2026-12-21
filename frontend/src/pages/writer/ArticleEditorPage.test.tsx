@@ -232,15 +232,15 @@ describe('ArticleEditorPage — locked and cover', () => {
     expect(screen.getByText('Use a JPG, PNG or WebP image.')).toBeInTheDocument();
 
     const big = new File(['x'], 'huge.png', { type: 'image/png' });
-    Object.defineProperty(big, 'size', { value: 6 * 1024 * 1024 });
+    Object.defineProperty(big, 'size', { value: 4.5 * 1024 * 1024 });
     await user.upload(input, big);
     expect(
-      screen.getByText(/This image is 6\.0 MB\. Choose one that's 5 MB or smaller\./),
+      screen.getByText(/This image is 4\.5 MB\. Choose one that's 4 MB or smaller\./),
     ).toBeInTheDocument();
     expect(createUrl).not.toHaveBeenCalled();
 
     await user.upload(input, new File(['png'], 'ok.png', { type: 'image/png' }));
-    expect(screen.queryByText(/5 MB or smaller/)).not.toBeInTheDocument();
+    expect(screen.queryByText(/4 MB or smaller/)).not.toBeInTheDocument();
     expect(
       screen.getByRole('img', { name: 'Selected cover image (not saved yet)' }),
     ).toHaveAttribute('src', 'blob:preview');

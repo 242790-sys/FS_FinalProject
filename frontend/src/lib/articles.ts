@@ -85,10 +85,12 @@ export function plural(n: number, one: string, many = `${one}s`): string {
   return `${n.toLocaleString()} ${n === 1 ? one : many}`;
 }
 
-// ── Cover image checks (mirror the server: jpg/png/webp ≤ 5 MB) ──────────────
+// ── Cover image checks (jpg/png/webp ≤ 4 MB) ─────────────────────────────────
+// 4 MB keeps an upload under the 4.5 MB request limit of the hosted API (Vercel).
 
 export const COVER_TYPES = ['image/jpeg', 'image/png', 'image/webp'] as const;
-export const COVER_MAX_BYTES = 5 * 1024 * 1024;
+export const COVER_MAX_MB = 4;
+export const COVER_MAX_BYTES = COVER_MAX_MB * 1024 * 1024;
 
 /** Returns a message for the writer, or null when the file is fine. */
 export function validateCover(file: File): string | null {
@@ -97,7 +99,7 @@ export function validateCover(file: File): string | null {
   }
   if (file.size > COVER_MAX_BYTES) {
     const mb = (file.size / (1024 * 1024)).toFixed(1);
-    return `This image is ${mb} MB. Choose one that's 5 MB or smaller.`;
+    return `This image is ${mb} MB. Choose one that's ${COVER_MAX_MB} MB or smaller.`;
   }
   return null;
 }
