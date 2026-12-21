@@ -5,6 +5,18 @@
     <link rel="icon" type="image/svg+xml" href="/brand/sonder-favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="color-scheme" content="dark light" />
+    <!-- Paint the stage before any stylesheet arrives, so first load never flashes white.
+         Matches --canvas in src/styles/tokens.css. -->
+    <style>
+      html[data-theme='dark'] {
+        background: #111111;
+        color-scheme: dark;
+      }
+      html[data-theme='light'] {
+        background: #ffffff;
+        color-scheme: light;
+      }
+    </style>
     <title>Sonder</title>
     <!-- Display: Barlow Condensed. Body: Inter. Both SIL Open Font License, free to embed. -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -14,19 +26,14 @@
       href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap"
     />
     <script>
-      // Apply the stored or system theme before first paint to avoid a flash.
+      // Apply the saved theme before first paint; with no saved choice, Sonder is black.
       (function () {
         try {
           var stored = localStorage.getItem('sonder-theme');
-          var theme =
-            stored === 'light' || stored === 'dark'
-              ? stored
-              : window.matchMedia('(prefers-color-scheme: light)').matches
-                ? 'light'
-                : 'dark';
+          var theme = stored === 'light' ? 'light' : 'dark';
           document.documentElement.setAttribute('data-theme', theme);
         } catch (e) {
-          /* keep the dark default */
+          /* storage blocked: keep the dark default from the <html> tag */
         }
       })();
     </script>

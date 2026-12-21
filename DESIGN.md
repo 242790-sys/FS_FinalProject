@@ -99,7 +99,7 @@ components:
 
 Sonder should look like a printed publication: white paper, black ink, strong headlines and hard rules. The structure stays the familiar reading layout — a top bar, a persistent left navigation rail, a central stream of stories and a narrower right rail for context — but every surface is monochrome and every shape is square.
 
-The palette has no hue. White is the page, ink (`#111111`) is the type and the key interface, and a few neutral greys carry secondary text and quiet dividers. The left rail is a solid black column; the right rail is white, part of the page. A dark theme exists and is the same system inverted.
+The palette has no hue. White is the page, ink (`#111111`) is the type and the key interface, and a few neutral greys carry secondary text and quiet dividers. The left rail is a solid black column; the right rail is white, part of the page. A dark theme is the same system inverted, and it is the default: black is what every visitor sees until they switch to white, which is then remembered.
 
 Reader, writer, editor and admin screens share one visual language. Reader pages prioritise discovery and reading, writer pages the editor and drafts, editor pages the queues and decisions, admin pages tables and metrics.
 

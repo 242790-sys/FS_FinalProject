@@ -10,24 +10,12 @@ function readStored(): Theme | null {
   }
 }
 
-function systemTheme(): Theme {
-  if (typeof window.matchMedia !== 'function') return 'dark';
-  return window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
-}
+/** Black is Sonder's default: used whenever the visitor has not picked a theme. */
+export const DEFAULT_THEME: Theme = 'dark';
 
 export function ThemeProvider({ children }: { children: ReactNode }) {
   const [stored, setStored] = useState<Theme | null>(readStored);
-  const [system, setSystem] = useState<Theme>(systemTheme);
-  const theme = stored ?? system;
-
-  // Follow the OS preference only while the user hasn't chosen a theme.
-  useEffect(() => {
-    if (stored || typeof window.matchMedia !== 'function') return;
-    const mql = window.matchMedia('(prefers-color-scheme: light)');
-    const onChange = () => setSystem(mql.matches ? 'light' : 'dark');
-    mql.addEventListener('change', onChange);
-    return () => mql.removeEventListener('change', onChange);
-  }, [stored]);
+  const theme = stored ?? DEFAULT_THEME;
 
   useEffect(() => {
     document.documentElement.setAttribute('data-theme', theme);

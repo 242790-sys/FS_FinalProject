@@ -45,7 +45,7 @@ The right rail is white: it re-points the `--rail-*` tokens at the canvas values
 
 **Errors [Decision]:** there is no error hue. `--danger` equals the text colour; validation and failure messages always carry an icon, words and bold weight, and invalid inputs get a 2 px edge.
 
-The theme follows the OS setting until the user picks one; a toggle in the profile menu switches to light and is remembered.
+Black (the dark theme) is the default for every visitor who has not picked a theme, whatever the OS setting. The toggle in the profile menu switches between black and white; the choice is saved in `localStorage` (`sonder-theme`) and restored on later visits. `index.html` applies the saved or default theme and paints the matching background before any stylesheet loads, so there is no white flash.
 
 ## 3. App shell
 
