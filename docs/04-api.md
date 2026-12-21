@@ -172,7 +172,8 @@ Response of `POST …/ai/summary`:
 | GET | `/admin/activity-logs` | A | `?actor=&action=a,b&entityType=&entityId=&from=&to=&page=&limit=` → `{data:[{id, at, actor:{id,name,role}\|null, action, entityType, entityId, entityTitle?, ip? (keyed hash), meta}], meta}` — newest first, read-only |
 | GET | `/admin/activity-logs/actions` | A | sorted list of action codes recorded so far (for the filter) |
 | GET | `/uploads/:file` | Pub | Static, served with `Content-Disposition: inline`, `X-Content-Type-Options: nosniff` |
-| GET | `/health` | Pub | `{ status: "ok", db: "up", ai: "up"\|"down" }` |
+| GET | `/health` | Pub | `{ status: "ok", db: "up", ai: "up"\|"down" }`; also starts an AI index rebuild when the AI reports an empty index |
+| GET | `/health/live` | Pub | `{ status: "ok" }` — process only, no DB or AI call (host health checks) |
 
 Malformed JSON bodies return 400 `MALFORMED_JSON`. The AI service `/health` also returns `recommended_threshold` (0.65).
 
@@ -225,4 +226,4 @@ Called only by the API, with header `X-Internal-Token: $AI_SERVICE_TOKEN`.
 | POST | `/related` | `{ article_id?, title, text, k: 4 }` | `{ items: [{ article_id, score }] }` |
 | POST | `/reindex` | `{ articles: [{ id, title, text, tags }] }` | `{ indexed: n }` — API calls this on publish and at start-up |
 | POST | `/summarise` | `{ title, text }` | `{ summary, key_points: [...], model, truncated }`. Optional: 503 without a provider key or when the provider is down, 429 when its quota is used up, 502 for an unusable answer |
-| GET | `/health` | — | `{ status, model_version }` |
+| GET | `/health` | — | `{ status, model_version, recommended_threshold, indexed }` — `indexed`: articles in the related-articles index |

@@ -1,0 +1,86 @@
+# Render Blueprint for Sonder's two servers (free plan). The web app is on Vercel
+# (frontend/vercel.json) and the database and image storage on Supabase.
+# Step-by-step setup: docs/10-deployment.md. No secret is written here: values marked
+# `sync: false` are typed into the Render Dashboard when the Blueprint is created.
+services:
+  # NestJS API
+  - type: web
+    name: sonder-api
+    runtime: node
+    plan: free
+    region: singapore
+    rootDir: backend
+    # The Nest build needs dev dependencies (Nest CLI, TypeScript).
+    buildCommand: npm ci --include=dev && npm run build
+    startCommand: npm run start:prod
+    # Liveness only: no database or AI call, so Render's checks never wake the AI service.
+    healthCheckPath: /api/v1/health/live
+    autoDeployTrigger: off
+    envVars:
+      - key: NODE_VERSION
+        value: "24"
+      - key: NODE_ENV
+        value: production
+      # Free instances have 512 MB; keep the heap well under it.
+      - key: NODE_OPTIONS
+        value: --max-old-space-size=384
+      # Supabase "Session pooler" connection string (IPv4), without sslmode.
+      - key: DATABASE_URL
+        sync: false
+      # Supabase CA certificate (Database settings > SSL), for verified TLS.
+      - key: DATABASE_CA_CERT
+        sync: false
+      - key: JWT_ACCESS_SECRET
+        generateValue: true
+      - key: JWT_REFRESH_SECRET
+        generateValue: true
+      # The Vercel address, e.g. https://sonder.vercel.app
+      - key: CORS_ORIGIN
+        sync: false
+      # Proxy hops in front of the API; set after checking, see docs/10-deployment.md.
+      - key: TRUST_PROXY
+        sync: false
+      # Render's disk is wiped on every restart, so images go to Supabase Storage.
+      - key: UPLOAD_STORAGE
+        value: supabase
+      - key: SUPABASE_URL
+        sync: false
+      - key: SUPABASE_SECRET_KEY
+        sync: false
+      - key: SUPABASE_BUCKET
+        value: uploads
+      # The AI service's public address, e.g. https://sonder-ai.onrender.com
+      - key: AI_SERVICE_URL
+        sync: false
+      # Low-confidence threshold the sample-trained model recommends (local default 0.65).
+      - key: AI_LOW_CONFIDENCE
+        value: "0.7"
+      - key: AI_SERVICE_TOKEN
+        fromService:
+          type: web
+          name: sonder-ai
+          envVarKey: AI_SERVICE_TOKEN
+
+  # FastAPI AI service
+  - type: web
+    name: sonder-ai
+    runtime: python
+    plan: free
+    region: singapore
+    rootDir: ai-service
+    # Trains the classifier on the bundled sample corpus (licence-clean, under a minute).
+    buildCommand: pip install -r requirements.txt && python training/train.py --data data/sample
+    startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /health
+    autoDeployTrigger: off
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.15.3
+      # Turns off the interactive API docs.
+      - key: AI_ENV
+        value: production
+      - key: AI_SERVICE_TOKEN
+        generateValue: true
+      # Optional: article summaries for editors (Groq free plan). Leave blank to turn off.
+      - key: GROQ_API_KEY
+        sync: false

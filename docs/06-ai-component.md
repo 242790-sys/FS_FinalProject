@@ -45,7 +45,7 @@ Example (from the brief): *"The Future of Artificial Intelligence in Healthcare"
 ## 4. Related articles
 
 - The AI service keeps an in-memory TF-IDF matrix of all **published** articles (id, title, text, tags).
-- `/reindex` is called by the API at start-up (full) and on each publish (one article).
+- `/reindex` is called by the API at start-up (full) and on each publish (one article). When the AI service restarts on its own, its `/health` reports `indexed: 0` and the API rebuilds the index in the background (at most once a minute).
 - `/related` returns the top-k by cosine similarity, excluding the article itself and anything below a 0.10 score.
 - **Fallback (NFR-09):** if the AI service is down, the API returns published articles sharing the most tags, then same category, newest first.
 

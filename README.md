@@ -33,6 +33,7 @@ Every status change follows a server-enforced workflow: Draft â†’ Under Review â
 | [07 UI specification](docs/07-ui-spec.md) | Brand, tokens, app shell, screens per role, components, accessibility |
 | [08 Security & quality](docs/08-security-and-quality.md) | Auth, validation, uploads, reliability, testing, checklists |
 | [09 Roadmap](docs/09-roadmap.md) | Milestones, traceability matrix, demo script |
+| [10 Deployment](docs/10-deployment.md) | Free hosting on Vercel, Render and Supabase |
 | [DESIGN.md](DESIGN.md) | Visual design system |
 | [backend/SECURITY-CHECKLIST.md](backend/SECURITY-CHECKLIST.md) | Security checklist with evidence |
 | [frontend/UI-CHECKLIST.md](frontend/UI-CHECKLIST.md) | UI, responsive and accessibility checklist |
