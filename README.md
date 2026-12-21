@@ -68,7 +68,7 @@ npm run start:dev
 ```powershell
 cd ai-service
 py -3.15 -m venv .venv
-.venv\Scripts\pip install -r requirements.txt
+.venv\Scripts\pip install -r requirements-dev.txt   # service + training/evaluation/tests
 copy .env.example .env                                         # set AI_SERVICE_TOKEN to the backend value
 .venv\Scripts\python training\download_data.py --accept-licence   # BBC News dataset (research use only)
 .venv\Scripts\python training\train.py

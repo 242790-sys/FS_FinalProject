@@ -1,13 +1,9 @@
-# Sonder AI service - tested with Python 3.15.3 on Windows (binary wheels only).
+# Sonder AI service: what the service needs to run (also the set deployed online).
+# Tested with Python 3.15.3 (binary wheels only). Training, evaluation and tests: requirements-dev.txt.
 fastapi==0.168.0
 uvicorn==0.56.0
 pydantic==2.14.4
 scikit-learn==1.10.0
 scipy==1.18.1
 numpy==2.5.5
-pandas==3.1.2
 joblib==1.6.0
-matplotlib==3.11.2
-# tests
-pytest==9.2.0
-httpx==0.29.0

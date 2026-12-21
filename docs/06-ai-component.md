@@ -83,7 +83,7 @@ See [04-api.md §14](04-api.md#14-internal-ai-service-contract-not-public).
 ```powershell
 cd ai-service
 python -m venv .venv; .venv\Scripts\Activate.ps1
-pip install -r requirements.txt
+pip install -r requirements-dev.txt   # requirements.txt alone runs the service
 python training/train.py      # writes models/classifier.joblib
 python training/evaluate.py   # writes reports/
 uvicorn app.main:app --port 8000

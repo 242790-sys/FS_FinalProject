@@ -1,0 +1,6 @@
+# Everything in requirements.txt plus evaluation reports and tests.
+-r requirements.txt
+pandas==3.1.2
+matplotlib==3.11.2
+pytest==9.2.0
+httpx==0.29.0
