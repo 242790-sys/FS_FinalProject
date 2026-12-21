@@ -17,6 +17,9 @@ export const envValidationSchema = Joi.object({
     .optional(),
   // Hosted database: the provider's CA certificate (PEM) turns on verified TLS.
   DATABASE_CA_CERT: Joi.string().allow('').optional(),
+  // Connections each API process may open (unset: node-postgres default of 10). Serverless
+  // hosts run many small processes, so keep it low there (3 on Vercel).
+  DATABASE_POOL_MAX: Joi.number().integer().min(1).max(100).optional(),
 
   JWT_ACCESS_SECRET: Joi.string().min(32).required(),
   JWT_ACCESS_TTL: Joi.string().pattern(DURATION_PATTERN).default('15m'),

@@ -12,7 +12,8 @@ export type NodeEnv = 'development' | 'production' | 'test';
 export interface AppConfig {
   nodeEnv: NodeEnv;
   port: number;
-  database: { url: string };
+  /** poolMax: DATABASE_POOL_MAX, or undefined for node-postgres' default (10). */
+  database: { url: string; poolMax?: number };
   auth: {
     accessSecret: string;
     accessTtlSeconds: number;
@@ -63,7 +64,12 @@ export default (): AppConfig => {
   return {
     nodeEnv: (env.NODE_ENV ?? 'development') as NodeEnv,
     port: Number(env.PORT ?? 3000),
-    database: { url: env.DATABASE_URL ?? '' },
+    database: {
+      url: env.DATABASE_URL ?? '',
+      poolMax: env.DATABASE_POOL_MAX
+        ? Number(env.DATABASE_POOL_MAX)
+        : undefined,
+    },
     auth: {
       accessSecret: env.JWT_ACCESS_SECRET ?? '',
       accessTtlSeconds: Math.floor(
