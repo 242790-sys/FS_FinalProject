@@ -15,6 +15,8 @@ export const envValidationSchema = Joi.object({
   DATABASE_URL_TEST: Joi.string()
     .uri({ scheme: ['postgres', 'postgresql'] })
     .optional(),
+  // Hosted database: the provider's CA certificate (PEM) turns on verified TLS.
+  DATABASE_CA_CERT: Joi.string().allow('').optional(),
 
   JWT_ACCESS_SECRET: Joi.string().min(32).required(),
   JWT_ACCESS_TTL: Joi.string().pattern(DURATION_PATTERN).default('15m'),

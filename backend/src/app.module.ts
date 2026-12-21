@@ -26,6 +26,7 @@ import { ReviewsModule } from './modules/reviews/reviews.module';
 import { SearchModule } from './modules/search/search.module';
 import { TagsModule } from './modules/tags/tags.module';
 import { UploadsModule } from './modules/uploads/uploads.module';
+import { databaseSsl } from './database/database-ssl';
 import { UsersModule } from './modules/users/users.module';
 import { ArticleVersionsModule } from './modules/versions/article-versions.module';
 import { WorkflowModule } from './modules/workflow/workflow.module';
@@ -44,6 +45,7 @@ import { WorkflowModule } from './modules/workflow/workflow.module';
       useFactory: (config: ConfigService<AppConfig, true>) => ({
         type: 'postgres',
         url: config.get('database', { infer: true }).url,
+        ssl: databaseSsl(config.get('database', { infer: true }).url),
         autoLoadEntities: true,
         synchronize: false,
         migrationsRun: false,

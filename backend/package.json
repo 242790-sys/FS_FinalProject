@@ -19,6 +19,7 @@
     "migration:generate": "typeorm-ts-node-commonjs migration:generate -d src/database/data-source.ts",
     "migration:create": "typeorm-ts-node-commonjs migration:create",
     "seed": "ts-node -r tsconfig-paths/register src/database/seeds/run-seed.ts",
+    "admin:create": "ts-node -r tsconfig-paths/register src/database/admin/create-admin.ts",
     "test": "jest",
     "test:watch": "jest --watch",
     "test:cov": "jest --coverage",

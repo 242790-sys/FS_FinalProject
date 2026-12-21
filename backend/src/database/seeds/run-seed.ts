@@ -8,6 +8,7 @@ import { slugify } from '../../common/utils/slugify';
 import { checkPasswordPolicy } from '../../common/validation/password-policy';
 import { buildArticleContent } from '../../modules/articles/article-content';
 import { normalizeTagList } from '../../modules/tags/tag-normalize';
+import { isLocalDatabase } from '../admin/admin-rules';
 import { buildDataSourceOptions } from '../data-source-options';
 import { loadEnv, requireEnv } from '../load-env';
 import {
@@ -801,6 +802,12 @@ async function main(): Promise<void> {
     process.env.DB_TARGET === 'test'
       ? requireEnv('DATABASE_URL_TEST')
       : requireEnv('DATABASE_URL');
+  // Demo accounts share one known password: never put them on a hosted database.
+  if (!isLocalDatabase(url)) {
+    throw new Error(
+      'The demo seed only runs against a database on this computer. For a hosted database, use npm run admin:create.',
+    );
+  }
   const password = requireEnv('SEED_PASSWORD');
   const problems = checkPasswordPolicy(password);
   if (problems.length) {
