@@ -5,7 +5,8 @@ Every endpoint except /health requires the `X-Internal-Token` header.
 
 Environment:
   AI_SERVICE_TOKEN  shared secret with the API (required; without it every protected call is refused)
-  MODEL_DIR         folder with classifier.joblib + metadata.json (default: ai-service/models)
+  MODEL_DIR         folder with classifier.joblib + metadata.json (default: ai-service/models;
+                    a relative path is read from the ai-service folder, e.g. models-sample)
   GROQ_API_KEY      optional; only /summarise needs it (app/summary.py)
 All may also be put in ai-service/.env (see .env.example).
 """
@@ -43,7 +44,20 @@ def _load_dotenv(path: Path) -> None:
 
 _load_dotenv(Path(__file__).resolve().parents[1] / ".env")
 
-DEFAULT_MODEL_DIR = Path(__file__).resolve().parents[1] / "models"
+SERVICE_DIR = Path(__file__).resolve().parents[1]
+DEFAULT_MODEL_DIR = SERVICE_DIR / "models"
+
+
+def model_dir_from_env() -> Path:
+    """MODEL_DIR, or ai-service/models. Relative paths are read from the ai-service folder,
+    so the same value works wherever the process starts (e.g. on a serverless host)."""
+    raw = os.environ.get("MODEL_DIR", "").strip()
+    if not raw:
+        return DEFAULT_MODEL_DIR
+    path = Path(raw)
+    return path if path.is_absolute() else SERVICE_DIR / path
+
+
 MAX_TITLE = 300
 MAX_TEXT = 100_000
 MAX_TAGS_PER_ARTICLE = 50
@@ -128,7 +142,7 @@ class HealthResponse(BaseModel):
 # --- app state -------------------------------------------------------------------
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    model_dir = Path(os.environ.get("MODEL_DIR", DEFAULT_MODEL_DIR))
+    model_dir = model_dir_from_env()
     app.state.model = load_model(model_dir)  # raises ModelNotFoundError with "run training/train.py"
     n, df = load_tag_df(model_dir)
     app.state.tags = TagExtractor(n, df)

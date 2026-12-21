@@ -10,7 +10,7 @@ Tested with Python 3.15.3 (binary wheels exist for every dependency, nothing is 
 cd ai-service
 py -3.15 -m venv .venv
 .venv\Scripts\Activate.ps1
-pip install -r requirements.txt
+pip install -r requirements-dev.txt   # requirements.txt alone runs the service
 copy .env.example .env      # then set AI_SERVICE_TOKEN to the same value as backend/.env
 ```
 
@@ -62,7 +62,7 @@ The model is loaded once at start-up; if it is missing, start-up fails with a me
 | `GROQ_API_KEY` | no | — | Turns on `/summarise`. Unset → that endpoint answers 503, the rest is unaffected |
 | `GROQ_MODEL` | no | `openai/gpt-oss-120b` | Model for summaries |
 | `SUMMARY_PROVIDER` | no | `groq` | Which class in `PROVIDERS` (`app/summary.py`) writes summaries |
-| `MODEL_DIR` | no | `ai-service/models` | Where the trained model is loaded from |
+| `MODEL_DIR` | no | `ai-service/models` | Where the trained model is loaded from (a relative path is read from `ai-service/`; the hosted service uses `models-sample`) |
 
 Values can be set in the shell or in `ai-service/.env` (real environment variables win).
 
