@@ -71,7 +71,7 @@ src/
 
 - One route `write/:id?`: the first save creates the draft (`POST /articles`) and replaces the URL with `/write/:id` without remounting.
 - Save state in the toolbar: "New draft" → "Unsaved changes" → "Saving…" → "Saved · 2 min ago", or "Couldn't save" with the reason inline. Autosave runs 3 s after the last edit; a draft needs a title before it can be saved.
-- Cover image: checked on the client (JPG/PNG/WebP, ≤ 5 MB), previewed locally, uploaded with the next save; it can be removed before then. Server 413/415 errors are shown next to the field.
+- Cover image: checked on the client (JPG/PNG/WebP, ≤ 4 MB, under Vercel's 4.5 MB request limit), previewed locally, uploaded with the next save; it can be removed before then. Server 413/415 errors are shown next to the field.
 - Locked statuses (In review, Approved, Published, Not accepted) or someone else's story: read-only banner, disabled fields, no autosave. A 409 `ARTICLE_LOCKED` on save reloads the story and switches to read-only.
 - Leaving with unsaved changes: browser prompt on reload/close, and a "Leave without saving?" dialog for in-app navigation (`useBlocker`; this is why `App.tsx` uses `createBrowserRouter`).
 - **Version history** opens `/write/:id/versions` (see M4 below); before the first save it is unavailable with a tooltip. The AI suggestions panel is described under M6 below. Submit for review: see M3 below.

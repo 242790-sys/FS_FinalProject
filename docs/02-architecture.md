@@ -199,13 +199,13 @@ AI_TIMEOUT_MS=3000
 AI_SERVICE_TOKEN=shared-internal-token
 ```
 
-Hosting only (unset locally): `UPLOAD_STORAGE=supabase` with `SUPABASE_URL`, `SUPABASE_SECRET_KEY`, `SUPABASE_BUCKET`; `DATABASE_CA_CERT` for verified database TLS. See [10 Deployment](10-deployment.md).
+Hosting only (unset locally): `UPLOAD_STORAGE=supabase` with `SUPABASE_URL`, `SUPABASE_SECRET_KEY`, `SUPABASE_BUCKET`; `DATABASE_CA_CERT` for verified database TLS; `DATABASE_POOL_MAX` (connections per process, default 10; 3 on Vercel). The web app accepts cover images up to 4 MB whatever `UPLOAD_MAX_BYTES` says, so uploads fit Vercel's 4.5 MB request limit. See [10 Deployment](10-deployment.md).
 
 Frontend: `VITE_API_URL=http://localhost:3000/api/v1`; `VITE_WAKE_CHECK=true` only for hosted builds (waits for a sleeping server).
 
 ## 5. Deployment
 
 - **Local:** `docker compose up` starts postgres, api, ai, web. API runs migrations and seeds on first start in development only.
-- **Hosted (free):** web app on Vercel, API and AI on Render, Postgres and image storage on Supabase; HTTPS terminated by the hosts (NFR-02). Setup, limits and checks: [10 Deployment](10-deployment.md).
+- **Hosted (free):** web app on Vercel, API and AI on Render (or all three on Vercel when Render is not an option), Postgres and image storage on Supabase; HTTPS terminated by the hosts (NFR-02). Setup, limits and checks: [10 Deployment](10-deployment.md).
 - **Backups (NFR-03/09):** nightly `pg_dump` to a separate volume/bucket, 7 daily + 4 weekly kept. A restore drill is part of the final checklist.
 - **Health:** `GET /api/v1/health` (DB and AI ping), `GET /api/v1/health/live` (process only, for the host's checks) and `GET ai:8000/health`.

@@ -58,7 +58,7 @@ Base URL: `/api/v1`. JSON in and out (except image upload: `multipart/form-data`
 | POST | `/articles` | W | `{ title, excerpt?, bodyHtml?, categoryId?, tags?: string[] }` → DRAFT |
 | PATCH | `/articles/:id` | W(own) | Same fields; allowed in DRAFT and CHANGES_REQUESTED only (moves the latter to DRAFT). `status` is not an accepted field |
 | DELETE | `/articles/:id` | W(own, DRAFT) A | Soft delete; 204 |
-| POST | `/articles/:id/cover` | W(own) | multipart `file`: jpg/png/webp ≤ 5 MB |
+| POST | `/articles/:id/cover` | W(own) | multipart `file`: jpg/png/webp ≤ `UPLOAD_MAX_BYTES` (5 MB locally, 4 MB on Vercel; the web app allows 4 MB) |
 | POST | `/articles/:id/views` | Pub | Records a view; de-duplicated per viewer per 30 min; 204 |
 | POST | `/articles/:id/like` | R W E A | Idempotent; 204 |
 | DELETE | `/articles/:id/like` | R W E A | 204 |

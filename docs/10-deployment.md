@@ -124,7 +124,7 @@ The AI service keeps its related-articles index in memory. When it restarts on i
 - [ ] Open the site after 20 quiet minutes: "Starting Sonder…" appears, then the page loads.
 - [ ] Article editor: AI suggestions appear (may take a minute after the AI service wakes).
 - [ ] **Data API is closed:** with the project's public (anon/publishable) key, `curl.exe -H "apikey: <public key>" https://<ref>.supabase.co/rest/v1/users?select=email` must not return any rows.
-- [ ] Upload a cover image just under 5 MB: it must save (Vercel forwards the upload; its size limit for forwarded requests is not documented).
+- [ ] Upload a cover image just under 4 MB (the web app's limit): it must save (Vercel forwards the upload; its size limit for forwarded requests is not documented).
 - [ ] **TRUST_PROXY:** the rate limits must see each visitor's own address. Vercel replaces `X-Forwarded-For` with the visitor's address and Render's proxy adds Vercel's, so start with `2`. Check it by failing sign-in on purpose from two networks (e.g. phone data and Wi-Fi): a lock-out on one must not affect the other. If it does, the value is too low; never use `true`, which lets visitors fake their address. The API's own address (`sonder-api.onrender.com`) stays reachable without Vercel, and requests sent there can choose the address the rate limit sees; sign-in stays protected by bcrypt and the 14-character administrator password.
 - [ ] After 20 quiet minutes, Render shows both services as spun down (Render's own health checks must not keep them awake, or the free hours run out mid-month).
 - [ ] `https://sonder-ai.onrender.com/docs` returns 404 (docs are off in production).
@@ -150,6 +150,10 @@ Render asks new workspaces for a card before it creates any service, even a free
 | Vercel project | Root Directory | Runs |
 |----------------|----------------|------|
 | `sonder-ai` | `ai-service` | FastAPI as a Python function (`app/main.py`) |
+| `sonder-api` | `backend` | NestJS as a Node function (`src/main.ts`) |
+| `sonder` | `frontend` | the static React build; forwards `/api/*` to `sonder-api` |
+
+Order: `sonder-ai`, then `sonder-api` (it needs the AI address), then `sonder` (it needs the API address). Create each with *Add New → Project*, pick the repository and set the Root Directory; leave the framework as detected. Every value marked *Sensitive* is typed straight into Vercel and never into Git, chat or a terminal; `scripts/new-vercel-secrets.ps1` creates `AI_SERVICE_TOKEN`, `JWT_ACCESS_SECRET` and `JWT_REFRESH_SECRET` and puts each on the clipboard without printing it.
 
 ### 7.1 `sonder-ai`
 
@@ -167,4 +171,53 @@ Render asks new workspaces for a card before it creates any service, even a free
 
 - **Check:** `/health` answers `{"status":"ok", …, "recommended_threshold":0.7}`, `/docs` returns 404, and `POST /classify` without the token returns 401.
 - **Related articles:** the index lives in the function's memory. A new instance starts empty and the API refills it (§7.2), so right after a cold start related articles may use the tag fallback.
+
+### 7.2 `sonder-api`
+
+- **Node:** Settings → Build → Node.js version **24.x**.
+- **Database:** use Supabase's **transaction pooler** (Connect → Transaction pooler, port 6543), not the session pooler: every function instance opens its own pool, and the transaction pooler shares a few server connections among many clients. `DATABASE_POOL_MAX=3` keeps each instance small. TLS is verified against `DATABASE_CA_CERT` exactly as on Render (no `sslmode` in the URL). Migrations are not run by Vercel; run them from your computer (§3.2) before a deploy that needs them.
+- **Background indexing:** functions are frozen once a response is sent, so the API hands background reindexing to `waitUntil` (`@vercel/functions`); outside Vercel it does nothing. `AI_REINDEX_ON_START=false` because there is no lasting start-up; the first `GET /api/v1/health` (the site calls it on load) sees the AI's empty index and rebuilds it, and each publish upserts its article.
+- **Environment (Production):**
+
+| Key | Value |
+|-----|-------|
+| `NODE_ENV` | `production` |
+| `DATABASE_URL` | *Sensitive*: transaction pooler URI (port 6543) with the database password |
+| `DATABASE_CA_CERT` | *Sensitive*: the Supabase CA certificate (whole PEM text) |
+| `DATABASE_POOL_MAX` | `3` |
+| `JWT_ACCESS_SECRET`, `JWT_REFRESH_SECRET` | *Sensitive*: two different random values |
+| `CORS_ORIGIN` | the `sonder` address, e.g. `https://sonder.vercel.app` |
+| `TRUST_PROXY` | `1` to start; check it (§7.4) |
+| `UPLOAD_STORAGE` | `supabase` |
+| `UPLOAD_MAX_BYTES` | `4194304` (4 MB: Vercel refuses request bodies over 4.5 MB) |
+| `SUPABASE_URL` | *Sensitive*: `https://<ref>.supabase.co` |
+| `SUPABASE_SECRET_KEY` | *Sensitive*: the project's secret key |
+| `SUPABASE_BUCKET` | `uploads` |
+| `AI_SERVICE_URL` | the `sonder-ai` address |
+| `AI_SERVICE_TOKEN` | *Sensitive*: the same value as in `sonder-ai` |
+| `AI_LOW_CONFIDENCE` | `0.7` |
+| `AI_TIMEOUT_MS` | `10000` (a cold AI function needs a few seconds to load the model) |
+| `AI_REINDEX_ON_START` | `false` |
+
+- **Check:** `/api/v1/health/live` answers ok; `/api/v1/health` reports the database and the AI as up.
+- **Limits of this route:** rate limits and the dashboard cache are kept per function instance, so with several warm instances a limit is somewhat looser. Uploads are 4 MB at most (the web app checks this before sending).
+
+### 7.3 `sonder`
+
+- **Node:** 24.x. No environment variables: `vercel.json` builds with `VITE_WAKE_CHECK=true`.
+- **API forwarding:** `vercel.json` sends `/api/:path*` to the `sonder-api` address. Set it to the address Vercel actually gave the API project, commit, then deploy. The browser only talks to `sonder`'s own origin, so the refresh cookie (`SameSite=Strict`, path `/api/v1/auth`) works as before.
+- Put the final `sonder` address in `sonder-api`'s `CORS_ORIGIN` and redeploy the API.
+
+### 7.4 Checks
+
+- Everything in §4 that is not about Render, with these changes: covers up to 4 MB save and a bigger one is refused with a message; `https://<sonder-ai>/docs` returns 404.
+- **TRUST_PROXY:** fail sign-in on purpose from two networks; a lock-out on one must not affect the other. If both share it, the API sees one address for everyone: report it and adjust the value (never `true`).
+- A cover image still shows after a new API deploy (Supabase Storage).
+- Related articles appear for a published story (they may show tag matches for a minute after a cold start).
+
+### 7.5 Deploys and rollback
+
+- Each project deploys on a push to the main branch; preview deployments are built for other branches. When a change touches several parts, the API reads the AI and the web app reads the API, so a breaking change goes AI → API → web.
+- **Rollback:** Vercel → the project → Deployments → a previous good deployment → *Instant Rollback* (no rebuild). A migration is undone with `npm run migration:revert` (§3.2), only after a backup (§6).
+- Back to Render: `render.yaml` is unchanged, and `frontend/vercel.json` would point `/api` back to the Render address.
 

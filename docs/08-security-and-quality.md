@@ -36,7 +36,7 @@ Covers NFR-02 (security), NFR-03 (reliability), NFR-01 (performance) and the tes
 ## 4. File uploads (Multer)
 
 - Allowed: `image/jpeg`, `image/png`, `image/webp`; check magic bytes (`file-type`), not only the extension or `Content-Type`.
-- Max 5 MB; one file per request.
+- Max `UPLOAD_MAX_BYTES` (5 MB locally, 4 MB on Vercel); the web app checks 4 MB before sending. One file per request.
 - Stored under `UPLOAD_DIR` with a random UUID filename; original name discarded.
 - Served with `X-Content-Type-Options: nosniff`; no SVG uploads (script risk).
 - Optional: re-encode with `sharp` to strip metadata and cap width at 1600 px.
