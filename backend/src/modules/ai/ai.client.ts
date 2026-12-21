@@ -30,6 +30,8 @@ export interface AiArticleSummary {
 export interface AiHealth {
   status: string;
   modelVersion: string | null;
+  /** Articles in the AI's related-articles index; null when the service does not say. */
+  indexed: number | null;
 }
 
 export interface AiIndexDocument {
@@ -100,6 +102,7 @@ export class AiClient {
       status: typeof body.status === 'string' ? body.status : 'unknown',
       modelVersion:
         typeof body.model_version === 'string' ? body.model_version : null,
+      indexed: typeof body.indexed === 'number' ? body.indexed : null,
     };
   }
 

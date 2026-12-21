@@ -11,6 +11,8 @@ const BATCH_SIZE = 200;
 const BACKGROUND_TIMEOUT_MS = 30_000;
 /** Start-up attempts (the AI container may start after the API): now, +5 s, +15 s, +45 s. */
 const STARTUP_DELAYS_MS = [0, 5_000, 15_000, 45_000];
+/** At most one empty-index rebuild per this interval (health checks can be frequent). */
+export const EMPTY_INDEX_RETRY_MS = 60_000;
 
 /**
  * Keeps the AI service's in-memory index of PUBLISHED articles current (docs/06 §4):
@@ -22,6 +24,8 @@ export class AiIndexerService implements OnApplicationShutdown {
   private readonly logger = new Logger(AiIndexerService.name);
   private timer: NodeJS.Timeout | null = null;
   private stopped = false;
+  private rebuilding = false;
+  private lastEmptyRebuild = -Infinity;
 
   constructor(
     @InjectDataSource() private readonly dataSource: DataSource,
@@ -33,6 +37,32 @@ export class AiIndexerService implements OnApplicationShutdown {
   scheduleStartupReindex(): void {
     if (!this.config.get('ai', { infer: true }).reindexOnStart) return;
     this.attemptStartup(0);
+  }
+
+  /**
+   * The AI service keeps its index in memory, so a restart on its own (e.g. a free host
+   * waking from sleep) empties it while the API keeps running. When the AI reports an empty
+   * index, rebuild it in the background: once at a time, at most once a minute.
+   */
+  rebuildIfEmpty(indexed: number | null, now = Date.now()): boolean {
+    if (indexed !== 0 || this.stopped || this.rebuilding) return false;
+    if (now - this.lastEmptyRebuild < EMPTY_INDEX_RETRY_MS) return false;
+    this.lastEmptyRebuild = now;
+    this.rebuilding = true;
+    this.reindexAll()
+      .then((n) => {
+        if (n)
+          this.logger.log(`AI index was empty; rebuilt with ${n} articles.`);
+      })
+      .catch((error: unknown) => {
+        this.logger.warn(
+          `Rebuilding the empty AI index failed: ${error instanceof Error ? error.message : String(error)}`,
+        );
+      })
+      .finally(() => {
+        this.rebuilding = false;
+      });
+    return true;
   }
 
   /** Fire-and-forget upsert of one article after its publish committed. */

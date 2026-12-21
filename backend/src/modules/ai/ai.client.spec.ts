@@ -108,7 +108,10 @@ describe('AiClient', () => {
     await expect(client().health()).resolves.toEqual({
       status: 'ok',
       modelVersion: 'v2',
+      indexed: null,
     });
+    handler = json(200, { status: 'ok', model_version: 'v2', indexed: 0 });
+    await expect(client().health()).resolves.toMatchObject({ indexed: 0 });
   });
 
   it('unreachable host → kind unreachable', async () => {

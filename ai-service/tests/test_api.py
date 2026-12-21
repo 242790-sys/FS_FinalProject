@@ -32,6 +32,16 @@ def test_health_is_public_and_reports_version(client):
     assert body["model_version"].startswith("tfidf-lr-")
     t = body["recommended_threshold"]
     assert t is not None and 0.0 < t < 1.0
+    assert isinstance(body["indexed"], int)
+
+
+def test_health_reports_how_many_articles_are_indexed(client, auth):
+    client.post("/reindex", json={"articles": [], "full": True}, headers=auth)
+    assert client.get("/health").json()["indexed"] == 0
+    client.post("/reindex", json={"articles": [{"id": "a1", "title": "Chips", "text": "New chip design."},
+                                               {"id": "a2", "title": "Votes", "text": "Election results."}],
+                                  "full": True}, headers=auth)
+    assert client.get("/health").json()["indexed"] == 2
 
 
 # --- auth ----------------------------------------------------------------------

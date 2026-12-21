@@ -121,6 +121,8 @@ class HealthResponse(BaseModel):
     model_version: str
     # Low-confidence threshold chosen on validation data (metadata.json); informational.
     recommended_threshold: float | None = None
+    # Published articles in the related-articles index. 0 after a restart: the API then rebuilds it.
+    indexed: int = 0
 
 
 # --- app state -------------------------------------------------------------------
@@ -165,7 +167,8 @@ protected = [Depends(require_token)]
 def health(request: Request) -> HealthResponse:
     model = request.app.state.model
     return HealthResponse(status="ok", model_version=model.version,
-                          recommended_threshold=model.recommended_threshold)
+                          recommended_threshold=model.recommended_threshold,
+                          indexed=len(request.app.state.index))
 
 
 @app.post("/classify", response_model=ClassifyResponse, dependencies=protected)
