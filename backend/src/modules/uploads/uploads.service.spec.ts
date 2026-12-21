@@ -5,6 +5,7 @@ import { join } from 'path';
 import sharp from 'sharp';
 import { AppException } from '../../common/exceptions/app.exception';
 import { AppConfig } from '../../config/configuration';
+import { LocalImageStore, SupabaseImageStore } from './image-store';
 import { UploadsService } from './uploads.service';
 
 describe('UploadsService', () => {
@@ -65,5 +66,34 @@ describe('UploadsService', () => {
     expect(
       service.pathFor('3f2a1b4c-5d6e-4f70-8a9b-0c1d2e3f4a5b.webp'),
     ).toContain(dir);
+  });
+});
+
+describe('UploadsService storage choice', () => {
+  const make = (upload: Record<string, unknown>) =>
+    new UploadsService({
+      get: () => ({ dir: './uploads', maxBytes: 1, ...upload }),
+    } as unknown as ConfigService<AppConfig, true>);
+
+  it('keeps images on local disk unless Supabase is chosen', () => {
+    expect(make({}).store).toBeInstanceOf(LocalImageStore);
+    expect(make({ storage: 'local' }).store).toBeInstanceOf(LocalImageStore);
+    expect(
+      make({
+        storage: 'supabase',
+        supabase: {
+          url: 'https://p.supabase.co',
+          secretKey: 'sb_secret_x',
+          bucket: 'uploads',
+        },
+      }).store,
+    ).toBeInstanceOf(SupabaseImageStore);
+  });
+
+  it('reads only names it could have stored', async () => {
+    const service = make({});
+    const get = jest.spyOn(service.store, 'get').mockResolvedValue(null);
+    expect(await service.read('../.env')).toBeNull();
+    expect(get).not.toHaveBeenCalled();
   });
 });

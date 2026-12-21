@@ -28,7 +28,13 @@ export interface AppConfig {
   throttle: { globalLimit: number };
   /** In-memory cache for editor/admin dashboard aggregates (0 disables it). */
   analytics: { cacheTtlMs: number };
-  upload: { dir: string; maxBytes: number };
+  upload: {
+    dir: string;
+    maxBytes: number;
+    /** 'local' (default): UPLOAD_DIR. 'supabase': a private Supabase Storage bucket. */
+    storage: 'local' | 'supabase';
+    supabase?: { url: string; secretKey: string; bucket: string };
+  };
   ai: {
     url: string;
     timeoutMs: number;
@@ -78,6 +84,15 @@ export default (): AppConfig => {
     upload: {
       dir: env.UPLOAD_DIR ?? './uploads',
       maxBytes: Number(env.UPLOAD_MAX_BYTES ?? 5_242_880),
+      storage: env.UPLOAD_STORAGE === 'supabase' ? 'supabase' : 'local',
+      supabase:
+        env.UPLOAD_STORAGE === 'supabase'
+          ? {
+              url: env.SUPABASE_URL ?? '',
+              secretKey: env.SUPABASE_SECRET_KEY ?? '',
+              bucket: env.SUPABASE_BUCKET ?? 'uploads',
+            }
+          : undefined,
     },
     ai: {
       url: env.AI_SERVICE_URL ?? 'http://localhost:8000',

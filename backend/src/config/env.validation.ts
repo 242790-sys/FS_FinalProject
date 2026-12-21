@@ -27,6 +27,23 @@ export const envValidationSchema = Joi.object({
 
   UPLOAD_DIR: Joi.string().default('./uploads'),
   UPLOAD_MAX_BYTES: Joi.number().integer().positive().default(5_242_880),
+  // Hosting with a disk that is wiped on restart: keep images in Supabase Storage instead.
+  UPLOAD_STORAGE: Joi.string().valid('local', 'supabase').default('local'),
+  SUPABASE_URL: Joi.when('UPLOAD_STORAGE', {
+    is: 'supabase',
+    then: Joi.string()
+      .uri({ scheme: ['https'] })
+      .required(),
+    otherwise: Joi.string().optional(),
+  }),
+  SUPABASE_SECRET_KEY: Joi.when('UPLOAD_STORAGE', {
+    is: 'supabase',
+    then: Joi.string().min(20).required(),
+    otherwise: Joi.string().allow('').optional(),
+  }),
+  SUPABASE_BUCKET: Joi.string()
+    .pattern(/^[a-z0-9][a-z0-9_-]{1,62}$/)
+    .default('uploads'),
 
   AI_SERVICE_URL: Joi.string().uri().default('http://localhost:8000'),
   AI_TIMEOUT_MS: Joi.number().integer().positive().default(3000),

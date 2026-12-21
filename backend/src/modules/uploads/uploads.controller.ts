@@ -8,7 +8,6 @@ import {
 } from '@nestjs/common';
 import { SkipThrottle } from '@nestjs/throttler';
 import { Response } from 'express';
-import { createReadStream, promises as fs } from 'fs';
 import { extname } from 'path';
 import { Public } from '../../common/decorators/public.decorator';
 import { AppException } from '../../common/exceptions/app.exception';
@@ -31,26 +30,18 @@ export class UploadsController {
     @Param('file') file: string,
     @Res({ passthrough: true }) res: Response,
   ): Promise<StreamableFile> {
-    const path = this.uploads.pathFor(file);
-    if (!path) throw fileNotFound();
-    let size: number;
-    try {
-      const stat = await fs.stat(path);
-      if (!stat.isFile()) throw fileNotFound();
-      size = stat.size;
-    } catch {
-      throw fileNotFound();
-    }
+    const data = await this.uploads.read(file).catch(() => null);
+    if (!data) throw fileNotFound();
     const kind = extname(file).slice(1) as ImageKind;
     res.set({
       'Content-Type': IMAGE_MIME[kind],
-      'Content-Length': String(size),
+      'Content-Length': String(data.length),
       'Content-Disposition': 'inline',
       'X-Content-Type-Options': 'nosniff',
       // The web app runs on another origin; helmet's default (same-origin) would block <img>.
       'Cross-Origin-Resource-Policy': 'cross-origin',
       'Cache-Control': 'public, max-age=31536000, immutable',
     });
-    return new StreamableFile(createReadStream(path));
+    return new StreamableFile(data);
   }
 }
