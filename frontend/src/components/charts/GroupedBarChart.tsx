@@ -4,7 +4,7 @@ import './Chart.css';
 export interface ChartSeries<K extends string> {
   key: K;
   label: string;
-  /** `accent`: pale green on dark, publication green on light. `neutral`: muted grey. */
+  /** `accent`: ink (black on light, white on dark). `neutral`: mid grey. */
   tone: 'accent' | 'neutral';
 }
 
@@ -20,7 +20,7 @@ const FILL = { accent: 'var(--chart-accent)', neutral: 'var(--chart-neutral)' } 
 
 /**
  * Small Recharts bar chart following docs/07 §5: neutral grid, muted axes, the accent series in
- * pale green (dark) / publication green (light), no gradients. Always pair it with a table.
+ * ink (black on light, white on dark), no gradients. Always pair it with a table.
  */
 export function GroupedBarChart<K extends string>({
   data,
@@ -51,8 +51,8 @@ export function GroupedBarChart<K extends string>({
               cursor={{ fill: 'var(--surface)' }}
               contentStyle={{
                 background: 'var(--surface)',
-                border: '1px solid var(--border)',
-                borderRadius: 8,
+                border: '1px solid var(--rule)',
+                borderRadius: 0,
                 color: 'var(--text)',
               }}
               labelStyle={{ color: 'var(--text)', fontWeight: 700 }}

@@ -9,7 +9,7 @@
 .search-icon {
   position: absolute;
   left: 14px;
-  color: var(--text-muted);
+  color: var(--text);
   pointer-events: none;
 }
 
@@ -17,11 +17,14 @@
   width: 100%;
   min-height: 40px;
   padding: 0 var(--space-2) 0 40px;
-  background: var(--surface);
+  background: var(--canvas);
   color: var(--text);
   border: 1px solid var(--control-border);
   border-radius: var(--radius-control);
   font-size: var(--text-label);
+  transition:
+    border-color var(--motion-hover) ease,
+    box-shadow var(--motion-hover) ease;
 }
 
 .search-field input::placeholder {
@@ -29,5 +32,6 @@
 }
 
 .search-field input:hover {
-  border-color: var(--text-muted);
+  border-color: var(--edge-hover);
+  box-shadow: var(--hover-glow);
 }

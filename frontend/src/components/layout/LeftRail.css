@@ -1,7 +1,8 @@
 .left-rail {
-  background: var(--rail);
+  background-color: var(--rail);
   color: var(--rail-text);
   padding: var(--space-2) 12px;
+  border-right: 1px solid var(--rail-edge);
   overflow-y: auto;
 }
 
@@ -13,9 +14,10 @@
 
 .rail-group-label {
   padding: 0 12px var(--space-1);
-  font-size: 0.75rem;
-  font-weight: 700;
-  letter-spacing: 0.06em;
+  font-family: var(--font-heading);
+  font-size: var(--text-kicker);
+  font-weight: var(--weight-heading);
+  letter-spacing: 0.12em;
   text-transform: uppercase;
   color: var(--rail-text-muted);
 }
@@ -38,19 +40,27 @@
   border-radius: var(--radius-control);
   color: var(--rail-text);
   text-decoration: none;
-  font-weight: 500;
-  transition: background-color var(--motion-fast) ease;
+  font-family: var(--font-heading);
+  font-size: 1.0625rem;
+  font-weight: var(--weight-nav);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  transition:
+    background-color var(--motion-hover) ease,
+    box-shadow var(--motion-hover) ease;
 }
 
 .rail-link:hover {
-  background: var(--rail-divider);
+  background: var(--rail-hover);
+  box-shadow: var(--hover-glow);
 }
 
-/* Current destination: pale green + aria-current (set by NavLink). */
-.rail-link[aria-current='page'] {
+/* Current destination: inverted white block, bold, + aria-current (set by NavLink). */
+.rail-link[aria-current='page'],
+.rail-link[aria-current='page']:hover {
   background: var(--accent);
   color: var(--on-accent);
-  font-weight: 700;
+  font-weight: var(--weight-heading);
 }
 
 .left-rail.is-collapsed {

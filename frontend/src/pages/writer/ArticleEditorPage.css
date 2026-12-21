@@ -80,8 +80,9 @@
 }
 
 .input.editor-title {
+  font-family: var(--font-display);
   font-size: var(--text-page-title);
-  font-weight: 700;
+  font-weight: var(--weight-display);
   line-height: 1.25;
   min-height: 56px;
 }
@@ -113,8 +114,12 @@
 }
 
 .preview-title {
-  font-size: 2rem;
-  line-height: 1.2;
+  font-family: var(--font-display);
+  font-weight: var(--weight-display);
+  letter-spacing: 0;
+  text-transform: none;
+  font-size: 2.5rem;
+  line-height: 1;
   overflow-wrap: anywhere;
 }
 

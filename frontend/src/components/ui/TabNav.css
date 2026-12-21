@@ -1,14 +1,14 @@
 .tab-nav {
-  border-bottom: 1px solid var(--border);
+  border-bottom: 1px solid var(--rule);
   margin-bottom: var(--space-1);
 }
 
 /* Many categories scroll inside the row, never the page. */
 .tab-nav ul {
   display: flex;
-  gap: var(--space-1);
+  gap: var(--space-3);
   margin: 0;
-  padding: 4px 4px var(--space-1);
+  padding: 4px 4px 0;
   list-style: none;
   overflow-x: auto;
   scrollbar-width: thin;
@@ -17,24 +17,32 @@
 .tab-link {
   display: inline-flex;
   align-items: center;
-  min-height: 36px;
-  padding: 0 14px;
-  border-radius: var(--radius-control);
+  min-height: 40px;
+  padding: 0;
+  border-bottom: 3px solid transparent;
   color: var(--text-muted);
-  font-size: var(--text-label);
-  font-weight: 500;
+  font-family: var(--font-heading);
+  font-size: 1rem;
+  font-weight: var(--weight-nav);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
   text-decoration: none;
   white-space: nowrap;
-  transition: background-color var(--motion-fast) ease;
+  transition:
+    border-color var(--motion-hover) ease,
+    color var(--motion-hover) ease,
+    text-shadow var(--motion-hover) ease;
 }
 
 .tab-link:hover {
-  background: var(--surface);
   color: var(--text);
+  border-bottom-color: var(--border);
+  text-shadow: 0 0 10px var(--glow);
 }
 
+/* Current tab: ink underline + bold (not colour alone). */
 .tab-link[aria-current='page'] {
-  background: var(--accent);
-  color: var(--on-accent);
-  font-weight: 700;
+  color: var(--text);
+  border-bottom-color: var(--ink);
+  font-weight: var(--weight-display);
 }

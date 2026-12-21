@@ -74,7 +74,7 @@
   border-color: var(--text-muted);
 }
 
-/* Selected: pale green + check icon + aria-pressed (not colour alone). */
+/* Selected: solid ink + check icon + aria-pressed (not colour alone). */
 .filter-chip[aria-pressed='true'] {
   background: var(--accent);
   color: var(--on-accent);
@@ -104,7 +104,7 @@
   width: 18px;
   height: 18px;
   margin: 0;
-  accent-color: var(--rail);
+  accent-color: var(--ink);
 }
 
 /* ── Author combobox ────────────────────────────────────────────────────── */
@@ -122,8 +122,8 @@
   margin: 0;
   padding: 4px;
   list-style: none;
-  background: var(--surface);
-  border: 1px solid var(--border);
+  background: var(--canvas);
+  border: 1px solid var(--rule);
   border-radius: var(--radius-input);
   box-shadow: var(--shadow-popover);
   max-height: 260px;
@@ -136,7 +136,7 @@
   justify-content: space-between;
   gap: var(--space-1);
   padding: 6px 10px;
-  border-radius: 6px;
+  border-radius: 0;
   cursor: pointer;
   font-size: var(--text-label);
 }
@@ -186,7 +186,7 @@
   width: 32px;
   height: 32px;
   border: 0;
-  border-radius: 50%;
+  border-radius: 0;
   background: transparent;
   color: inherit;
   cursor: pointer;
@@ -256,7 +256,7 @@
   width: 32px;
   height: 32px;
   border: 1px solid var(--rail-divider);
-  border-radius: 50%;
+  border-radius: 0;
   background: transparent;
   color: var(--rail-text);
   cursor: pointer;

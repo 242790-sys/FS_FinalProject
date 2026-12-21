@@ -12,23 +12,32 @@ ul.tag-links {
   display: inline-flex;
   align-items: center;
   min-height: 32px;
-  padding: 0 12px;
-  border: 1px solid var(--border);
+  padding: 0 10px;
+  border: 1px solid var(--rule);
   border-radius: var(--radius-control);
   font-size: var(--text-label);
+  font-weight: 500;
   text-decoration: none;
   color: var(--text);
+  transition:
+    background-color var(--motion-hover) ease,
+    border-color var(--motion-hover) ease,
+    box-shadow var(--motion-hover) ease;
 }
 
+/* Hover lights the label: a lighter fill, a brighter edge and a soft glow. */
 .tag-link:hover {
   background: var(--surface);
+  border-color: var(--edge-hover);
+  box-shadow: var(--hover-glow);
 }
 
 .on-rail .tag-link {
-  border-color: var(--rail-divider);
+  border-color: var(--rail-text);
   color: var(--rail-text);
 }
 
 .on-rail .tag-link:hover {
-  background: var(--rail-divider);
+  background: var(--rail-hover);
+  border-color: var(--edge-hover);
 }

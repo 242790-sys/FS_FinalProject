@@ -10,7 +10,7 @@ interface RangeSwitchProps {
 
 /**
  * 7 / 30 / 90 days as a segmented control. Native radios give radiogroup semantics and arrow-key
- * movement; the selected segment is pale green and bold, and the checked state is announced.
+ * movement; the selected segment is solid ink and bold, and the checked state is announced.
  */
 export function RangeSwitch({ value, onChange }: RangeSwitchProps) {
   const name = useId();

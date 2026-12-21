@@ -15,21 +15,26 @@
   width: 100%;
   min-height: 40px;
   padding: var(--space-1) 12px;
-  background: var(--surface);
+  background: var(--canvas);
   color: var(--text);
   border: 1px solid var(--control-border);
   border-radius: var(--radius-input);
   font-size: var(--text-body);
   line-height: 1.4;
-  transition: border-color var(--motion-fast) ease;
+  transition:
+    border-color var(--motion-hover) ease,
+    box-shadow var(--motion-hover) ease;
 }
 
 .input:hover {
-  border-color: var(--text-muted);
+  border-color: var(--edge-hover);
+  box-shadow: var(--hover-glow);
 }
 
+/* Invalid: a heavier edge plus the icon-and-words error below (never colour alone). */
 .input[aria-invalid='true'] {
   border-color: var(--danger);
+  border-width: 2px;
 }
 
 .input:disabled {
@@ -58,6 +63,7 @@
   gap: 6px;
   color: var(--danger);
   font-size: var(--text-label);
+  font-weight: 700;
   line-height: 1.4;
 }
 
@@ -69,10 +75,10 @@
 
 .form-error {
   padding: 12px var(--space-2);
-  border: 1px solid var(--border);
-  border-left: 3px solid var(--danger);
+  border: 1px solid var(--rule);
+  border-left: 4px solid var(--danger);
   border-radius: var(--radius-input);
-  background: var(--surface);
+  background: var(--canvas);
   color: var(--text);
 }
 

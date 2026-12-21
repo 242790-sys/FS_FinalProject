@@ -32,7 +32,7 @@
 }
 
 .dashboard-section h3 {
-  font-size: var(--text-body);
+  font-size: 1.125rem;
 }
 
 /* Two halves side by side on wide screens (a list and a chart), stacked below 768 px. */
@@ -156,7 +156,7 @@
 .skeleton-block {
   display: block;
   height: 14px;
-  border-radius: 4px;
+  border-radius: 0;
   background: var(--border);
 }
 

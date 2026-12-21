@@ -1,13 +1,9 @@
 /* Chart rules (docs/07 §5): neutral grid, muted axes, accent series, no gradients. */
 .chart {
-  --chart-accent: var(--rail);
-  --chart-neutral: var(--text-muted);
+  --chart-accent: var(--ink);
+  --chart-neutral: var(--neutral-mid);
   margin: 0;
   min-width: 0;
-}
-
-:root[data-theme='dark'] .chart {
-  --chart-accent: var(--accent);
 }
 
 .chart-plot {
@@ -33,7 +29,7 @@
 .chart-swatch {
   width: 12px;
   height: 12px;
-  border-radius: 2px;
+  border-radius: 0;
 }
 
 .chart-swatch.is-accent {
@@ -105,7 +101,12 @@ svg.chart-swatch .swatch-hatch {
 }
 
 .stats-table thead th {
-  color: var(--text-muted);
+  color: var(--text);
+  border-bottom: 2px solid var(--rule);
+  font-family: var(--font-heading);
+  font-size: var(--text-kicker);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
   font-weight: 700;
   white-space: nowrap;
 }

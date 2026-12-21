@@ -7,8 +7,8 @@
   gap: var(--space-2);
   height: var(--topbar-height);
   padding: 0 var(--space-2);
-  background: var(--canvas);
-  border-bottom: 1px solid var(--border);
+  background-color: var(--canvas);
+  border-bottom: 1px solid var(--rule);
 }
 
 .topbar-start {
@@ -26,6 +26,7 @@
 .logo img {
   height: 32px;
   width: auto;
+  filter: var(--logo-glow);
 }
 
 .topbar-search {

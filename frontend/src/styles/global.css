@@ -22,6 +22,24 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
+/* Static translucent checkerboard. Fixed to the viewport so every region (top bar, rails,
+   main column) shares one continuous grid; each region tints it with its own --checker-ink. */
+body,
+.topbar,
+.shell-main,
+.left-rail,
+.right-rail,
+.drawer {
+  background-image: conic-gradient(
+    var(--checker-ink) 25%,
+    transparent 0 50%,
+    var(--checker-ink) 0 75%,
+    transparent 0
+  );
+  background-size: calc(var(--checker-size) * 2) calc(var(--checker-size) * 2);
+  background-attachment: fixed;
+}
+
 h1,
 h2,
 h3,
@@ -29,16 +47,40 @@ p {
   margin: 0;
 }
 
+/* Page titles: heavy condensed block capitals. */
 h1 {
+  font-family: var(--font-display);
   font-size: var(--text-page-title);
-  line-height: 1.2;
-  font-weight: 700;
+  line-height: 1;
+  font-weight: var(--weight-display);
+  letter-spacing: 0.005em;
+  text-transform: uppercase;
+  text-shadow: var(--title-glow);
 }
 
+/* Section heads in the reading column catch the same soft light. */
+.shell-main h2 {
+  text-shadow: var(--title-glow);
+}
+
+/* Section heads: condensed and bold, a clear step below the page title. */
 h2 {
-  font-size: 1.25rem;
-  line-height: 1.3;
-  font-weight: 700;
+  font-family: var(--font-heading);
+  font-size: 1.5rem;
+  line-height: 1.15;
+  font-weight: var(--weight-heading);
+  letter-spacing: 0.01em;
+}
+
+h3 {
+  font-family: var(--font-heading);
+  font-weight: var(--weight-heading);
+  line-height: 1.2;
+}
+
+::selection {
+  background: var(--ink);
+  color: var(--on-ink);
 }
 
 a {
@@ -70,8 +112,29 @@ svg.lucide {
   outline-offset: 2px;
 }
 
+/* Inside the black rail the selection colours invert: white item, black text. */
 .on-rail {
-  --focus-ring: var(--accent);
+  --accent: var(--rail-text);
+  --on-accent: var(--rail);
+  --focus-ring: var(--rail-text);
+  --checker-ink: var(--checker-ink-rail);
+  --glow: var(--glow-rail);
+  --edge-hover: var(--rail-text);
+  --accent-hover: var(--rail-text);
+}
+
+/* The right rail is a white contextual column: its "rail" tokens point back at the canvas,
+   so every component that reads --rail-* renders black on white there. */
+.on-rail.right-rail {
+  --rail: var(--canvas);
+  --rail-text: var(--text);
+  --rail-text-muted: var(--text-muted);
+  --rail-divider: var(--border);
+  --rail-hover: var(--surface);
+  --checker-ink: var(--checker-ink-canvas);
+  --glow: var(--glow-canvas);
+  --edge-hover: var(--edge-hover-canvas);
+  --accent-hover: var(--ink-hover);
 }
 
 .visually-hidden {
@@ -92,8 +155,8 @@ svg.lucide {
   top: -100px;
   z-index: 100;
   padding: var(--space-1) var(--space-2);
-  background: var(--accent);
-  color: var(--on-accent);
+  background: var(--ink);
+  color: var(--on-ink);
   border-radius: var(--radius-control);
   font-weight: 700;
   text-decoration: none;
@@ -120,7 +183,7 @@ svg.lucide {
   justify-content: space-between;
   gap: var(--space-2);
   padding-bottom: var(--space-3);
-  border-bottom: 1px solid var(--border);
+  border-bottom: 2px solid var(--rule);
   margin-bottom: var(--space-3);
 }
 
@@ -234,8 +297,9 @@ svg.lucide {
 
 .page-header .page-kicker {
   margin: 0 0 4px;
-  font-size: var(--text-label);
-  font-weight: 700;
-  letter-spacing: 0.06em;
+  font-family: var(--font-heading);
+  font-size: var(--text-kicker);
+  font-weight: var(--weight-heading);
+  letter-spacing: 0.12em;
   text-transform: uppercase;
 }

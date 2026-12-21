@@ -81,7 +81,7 @@ export function HomePage() {
       <RightRailContent>
         <PopularTags />
         {canWrite ? (
-          <section className="rail-section">
+          <section className="rail-section rail-cta">
             <h2>Start writing</h2>
             <p>Have an idea? Start a draft — only you can see it until you submit it.</p>
             <ButtonLink to="/write" variant="primary" size="sm" className="rail-action">
@@ -89,7 +89,7 @@ export function HomePage() {
             </ButtonLink>
           </section>
         ) : !user ? (
-          <section className="rail-section">
+          <section className="rail-section rail-cta">
             <h2>Start writing</h2>
             <p>Create a writer account to draft stories and send them to our editors.</p>
             <ButtonLink to="/register" variant="primary" size="sm" className="rail-action">

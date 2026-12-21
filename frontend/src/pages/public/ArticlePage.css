@@ -29,9 +29,14 @@
   color: var(--text);
 }
 
+/* Long headlines stay in sentence case; the block weight carries the presence. */
 .article-title {
-  font-size: 2.25rem;
-  line-height: 1.15;
+  font-family: var(--font-display);
+  font-weight: var(--weight-display);
+  letter-spacing: 0;
+  text-transform: none;
+  font-size: 3rem;
+  line-height: 1;
   overflow-wrap: anywhere;
 }
 
@@ -101,6 +106,6 @@
 
 @media (max-width: 767px) {
   .article-title {
-    font-size: 1.75rem;
+    font-size: 2.25rem;
   }
 }

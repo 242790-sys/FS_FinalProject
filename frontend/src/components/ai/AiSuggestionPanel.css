@@ -1,4 +1,4 @@
-/* AI suggestion panel: sits on the green right rail (docs/07 §4.2). */
+/* AI suggestion panel: sits on the white right rail (docs/07 §4.2). */
 .ai-panel .ai-help,
 .ai-panel .ai-note {
   margin-top: var(--space-1);
@@ -103,7 +103,7 @@
   justify-content: center;
   width: 24px;
   height: 24px;
-  border-radius: 50%;
+  border-radius: 0;
 }
 
 .ai-chip-add {

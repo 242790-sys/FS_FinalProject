@@ -272,4 +272,4 @@ API calls live in `src/api/analytics.ts` (`recordArticleView`, `getWriterAnalyti
 
 ## Brand assets
 
-`public/brand/` holds the Sonder logo pack (copied from `Design/Sonder_Logo_Pack`). The favicon is `sonder-favicon.svg`.
+`public/brand/` holds the logo files the app uses, copied from `Design/Sonder_Logo_Pack` and recoloured to the monochrome palette (see `docs/07-ui-spec.md` §1). The favicon is `sonder-favicon.svg`. `public/intro/` holds the first-visit feather animation (see `DESIGN.md` → First-visit intro).

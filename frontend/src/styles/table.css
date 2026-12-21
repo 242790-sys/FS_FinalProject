@@ -28,9 +28,13 @@
 .data-table th {
   text-align: left;
   font-weight: 700;
-  color: var(--text-muted);
+  font-family: var(--font-heading);
+  font-size: var(--text-kicker);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text);
   padding: var(--space-1) 12px var(--space-1) 0;
-  border-bottom: 1px solid var(--border);
+  border-bottom: 2px solid var(--rule);
   white-space: nowrap;
 }
 

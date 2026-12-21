@@ -14,8 +14,14 @@
   white-space: nowrap;
   cursor: pointer;
   transition:
-    background-color var(--motion-fast) ease,
-    border-color var(--motion-fast) ease;
+    background-color var(--motion-hover) ease,
+    border-color var(--motion-hover) ease,
+    box-shadow var(--motion-hover) ease;
+}
+
+/* Hover illumination for every button: a soft outer glow and a brighter edge. */
+.btn:hover:not(:disabled) {
+  box-shadow: var(--hover-glow);
 }
 
 .btn svg {
@@ -35,23 +41,31 @@
 .btn-primary {
   background: var(--accent);
   color: var(--on-accent);
+  border-color: var(--accent);
 }
 
+/* Hover brightens the block slightly; the glow comes from .btn:hover. */
 .btn-primary:hover:not(:disabled) {
-  border-color: var(--on-accent);
+  background: var(--accent-hover);
+  border-color: var(--edge-hover);
 }
 
 .btn-secondary,
 .btn-danger {
   background: transparent;
   color: var(--text);
-  border-color: var(--border);
+  border-color: currentColor;
 }
 
 .btn-secondary:hover:not(:disabled),
 .btn-danger:hover:not(:disabled) {
   background: var(--surface);
-  border-color: var(--text-muted);
+  border-color: var(--edge-hover);
+}
+
+/* Destructive actions are marked by wording and a heavier edge, not by a colour. */
+.btn-danger {
+  border-width: 2px;
 }
 
 .btn-ghost {
@@ -60,7 +74,7 @@
   padding: 0;
   background: transparent;
   color: inherit;
-  border-radius: 50%;
+  border-radius: 0;
 }
 
 .btn-ghost:hover:not(:disabled) {
@@ -68,5 +82,5 @@
 }
 
 .on-rail .btn-ghost:hover:not(:disabled) {
-  background: var(--rail-divider);
+  background: var(--rail-hover);
 }

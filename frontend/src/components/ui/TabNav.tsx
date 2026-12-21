@@ -9,7 +9,7 @@ export interface TabNavItem {
 
 /**
  * A row of feed/status tabs that are links (the URL holds the choice, so it can be
- * shared and survives a reload). The current tab is pale green + aria-current.
+ * shared and survives a reload). The current tab has an ink underline, bold text + aria-current.
  */
 export function TabNav({
   items,

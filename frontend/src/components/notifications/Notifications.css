@@ -73,7 +73,7 @@
   width: 8px;
   height: 8px;
   margin-right: 6px;
-  border-radius: 50%;
+  border-radius: 0;
   background: currentColor;
   vertical-align: 1px;
 }
@@ -115,8 +115,8 @@
   flex-direction: column;
   width: min(380px, calc(100vw - 32px));
   max-height: min(520px, calc(100vh - var(--topbar-height) - 24px));
-  background: var(--surface);
-  border: 1px solid var(--border);
+  background: var(--canvas);
+  border: 1px solid var(--rule);
   border-radius: var(--radius-panel);
   box-shadow: var(--shadow-popover);
   animation: notification-panel-in var(--motion-fast) ease-out;

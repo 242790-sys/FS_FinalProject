@@ -1,6 +1,6 @@
 import type { ChartTone } from './chartTheme';
 
-/** Legend key that matches the bar: solid green, solid grey, or diagonal hatch. */
+/** Legend key that matches the bar: solid ink, solid grey, or diagonal hatch. */
 export function ChartSwatch({ tone }: { tone: ChartTone }) {
   return (
     <svg className={`chart-swatch is-${tone}`} width="12" height="12" aria-hidden="true">

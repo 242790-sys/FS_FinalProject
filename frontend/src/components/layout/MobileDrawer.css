@@ -11,7 +11,7 @@
   flex-direction: column;
   width: min(300px, 85vw);
   height: 100%;
-  background: var(--rail);
+  background-color: var(--rail);
   color: var(--rail-text);
   animation: drawer-in var(--motion-base) ease-out;
 }

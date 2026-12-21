@@ -22,7 +22,7 @@ export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
 }
 
 /**
- * primary: pale green pill · secondary: transparent with border ·
+ * primary: solid ink block · secondary: transparent with border ·
  * danger: neutral, relies on explicit wording + ConfirmDialog ·
  * ghost: icon-only, needs aria-label, 40×40 target.
  */

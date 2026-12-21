@@ -12,6 +12,11 @@
   border-radius: 50%;
   background: transparent;
   cursor: pointer;
+  transition: box-shadow var(--motion-hover) ease;
+}
+
+.avatar-button:hover {
+  box-shadow: var(--hover-glow);
 }
 
 .avatar {
@@ -22,8 +27,8 @@
 .avatar-initials {
   display: inline-grid;
   place-items: center;
-  background: var(--rail);
-  color: var(--rail-text);
+  background: var(--ink);
+  color: var(--on-ink);
   font-size: 0.8125rem;
   font-weight: 700;
 }
@@ -35,8 +40,8 @@
   z-index: 40;
   min-width: 240px;
   padding: var(--space-1) 0;
-  background: var(--surface);
-  border: 1px solid var(--border);
+  background: var(--canvas);
+  border: 1px solid var(--rule);
   border-radius: var(--radius-panel);
   box-shadow: var(--shadow-popover);
 }
@@ -73,7 +78,7 @@
 
 .menu-item:hover,
 .menu-item:focus-visible {
-  background: var(--canvas);
+  background: var(--surface);
 }
 
 .menu-item:focus-visible {

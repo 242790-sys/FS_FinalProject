@@ -27,7 +27,7 @@ import './Chart.css';
 export interface BarSeries<K extends string> {
   key: K;
   label: string;
-  /** accent: green · neutral: muted grey · hatched: diagonal lines (told apart without colour). */
+  /** accent: ink · neutral: mid grey · hatched: diagonal lines (told apart without colour). */
   tone: ChartTone;
 }
 

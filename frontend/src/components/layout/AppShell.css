@@ -27,7 +27,7 @@
 
 .shell-main {
   min-width: 0;
-  background: var(--canvas);
+  background-color: var(--canvas);
 }
 
 .shell-main:focus {
@@ -67,7 +67,7 @@
   .shell[data-right-open] .right-rail {
     transform: none;
     visibility: visible;
-    box-shadow: var(--shadow-popover);
+    border-left: 2px solid var(--rule);
     transition:
       transform var(--motion-base) ease,
       visibility 0s;
@@ -88,5 +88,11 @@
 
   .shell-main {
     flex: 1;
+  }
+
+  /* Stacked below the feed: a heavy rule replaces the side border. */
+  .right-rail {
+    border-left: 0;
+    border-top: 2px solid var(--rule);
   }
 }

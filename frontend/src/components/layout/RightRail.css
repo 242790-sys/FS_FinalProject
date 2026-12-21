@@ -1,10 +1,8 @@
 .right-rail {
-  background: var(--rail);
+  background-color: var(--rail);
   color: var(--rail-text);
   padding: var(--space-3);
-  /* Hints and errors outside inputs sit on green: use the rail-safe variants. */
-  --text-muted: var(--rail-text-muted);
-  --danger: var(--danger-on-rail);
+  border-left: 1px solid var(--border);
 }
 
 .right-rail-close {
@@ -23,9 +21,40 @@
   border-top: 1px solid var(--rail-divider);
 }
 
+/* Section heads read like newspaper kickers: small caps over a heavy rule. */
 .rail-section h2 {
-  font-size: 1rem;
+  margin-bottom: 12px;
+  padding-bottom: 6px;
+  border-bottom: 2px solid var(--rail-text);
+  font-family: var(--font-heading);
+  font-size: var(--text-kicker);
+  font-weight: var(--weight-heading);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+/* Call-to-action block (Start writing): a bordered rectangle with a black button. */
+.rail-section.rail-cta {
+  padding: var(--space-2);
+  border: 2px solid var(--rail-text);
+}
+
+.rail-section.rail-cta h2 {
+  font-family: var(--font-display);
+  font-size: 1.75rem;
+  font-weight: var(--weight-display);
+  line-height: 1;
+  letter-spacing: 0.005em;
+  text-transform: uppercase;
+  text-shadow: var(--title-glow);
+  border-bottom: 0;
+  padding-bottom: 0;
   margin-bottom: var(--space-1);
+}
+
+.rail-section + .rail-section.rail-cta {
+  border-top-width: 2px;
+  padding-top: var(--space-2);
 }
 
 .rail-section p,

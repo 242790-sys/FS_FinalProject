@@ -11,37 +11,41 @@ Visual rules live in [`DESIGN.md`](../DESIGN.md) ("The Independent Editorial Des
 |-----|------|
 | Top bar, light theme | `sonder-primary-horizontal.svg` |
 | Top bar, dark theme | `sonder-primary-horizontal-dark-bg.svg` |
-| Collapsed rail / mobile header | `sonder-quill-mark-white.svg` (on green) or `sonder-monogram.svg` |
+| Collapsed rail / mobile header | `sonder-quill-mark-white.svg` (on the black rail) or `sonder-monogram.svg` |
 | Footer | `sonder-footer-lockup.svg` |
 | Favicon / PWA | `sonder-favicon.svg`, `sonder-app-icon.svg` |
 
-- **Palette reconciliation [Decision]:** the logo pack uses forest `#17351F` and sage `#B9CBAE`; `DESIGN.md` uses publication green `#184118` and pale green `#DFF0D8`. The **UI uses `DESIGN.md` tokens**. Logo files keep their own colours; they are close enough that they read as one brand. Do not add the logo-pack colours as extra UI tokens.
+- **Palette reconciliation [Decision]:** the interface is monochrome (see `DESIGN.md`). The copies of the logo pack in `frontend/public/brand/` are recoloured to match: forest `#17351F` → ink `#111111`, sage `#B9CBAE` → grey `#9A9A9A`, cream `#F6F2E9` → white. The original green pack in `Design/` stays as the source. Do not add logo colours as extra UI tokens.
 
 ## 2. Tokens
 
 Generate `frontend/src/styles/tokens.css` from the `DESIGN.md` front matter:
 
 ```css
-:root[data-theme="dark"] {
-  --canvas: #171717; --surface: #1F1F1F;
-  --text: #F2F2F2;   --text-muted: #A6A6A6; --border: #383838;
-}
 :root[data-theme="light"] {
-  --canvas: #FFFFFF; --surface: #F7F7F7;
-  --text: #242424;   --text-muted: #6B6B6B; --border: #E5E5E5;
+  --canvas: #FFFFFF; --surface: #F4F4F4; --text: #111111; --text-muted: #5C5C5C;
+  --border: #E0E0E0; --rule: #111111;   --ink: #111111;  --on-ink: #FFFFFF; --rail: #111111;
+}
+:root[data-theme="dark"] {
+  --canvas: #111111; --surface: #1B1B1B; --text: #F2F2F2; --text-muted: #A6A6A6;
+  --border: #333333; --rule: #F2F2F2;   --ink: #F2F2F2;  --on-ink: #111111; --rail: #000000;
 }
 :root {
-  --rail: #184118; --rail-text: #F2F2F2; --accent: #DFF0D8; --on-accent: #184118;
-  --radius-control: 999px; --radius-panel: 12px; --radius-image: 4px;
+  --rail-text: #FFFFFF; --rail-text-muted: #A6A6A6;
+  --accent: var(--ink); --on-accent: var(--on-ink);   /* .on-rail inverts to white/black */
+  --radius-control: 0; --radius-panel: 0; --radius-image: 0; --radius-input: 0;
   --space-1: 8px; --space-2: 16px; --space-3: 24px; --space-4: 32px;
-  --font-sans: Arial, Helvetica, sans-serif;
-  --font-wordmark: Georgia, 'Times New Roman', serif;
+  --font-sans: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif;
+  --font-display: 'Barlow Condensed', 'Arial Narrow', 'Roboto Condensed', sans-serif;
+  --font-heading: var(--font-display);   /* weights: display 800, heading 700, nav 600 */
 }
 ```
 
-**Addition [Decision]:** `DESIGN.md` has no error colour. Validation and failure messages need one functional token: `--danger: #B3261E` (light) / `#F2B8B5` (dark), used **only** for error text and the error icon, always with words. It is not a decorative accent.
+The right rail is white: it re-points the `--rail-*` tokens at the canvas values, so components written for "the rail" render black on white there.
 
-Dark is the default theme; a toggle in the profile menu switches to light and is remembered.
+**Errors [Decision]:** there is no error hue. `--danger` equals the text colour; validation and failure messages always carry an icon, words and bold weight, and invalid inputs get a 2 px edge.
+
+The theme follows the OS setting until the user picks one; a toggle in the profile menu switches to light and is remembered.
 
 ## 3. App shell
 
@@ -50,7 +54,7 @@ Dark is the default theme; a toggle in the profile menu switches to light and is
 │ ☰  Sonder        [ 🔍 Search Sonder        ]        [Write]  🔔3  (avatar) │
 ├────────────┬───────────────────────────────────────────┬─────────────────┤
 │ Left rail  │ Main column (neutral canvas)               │ Right rail      │
-│ (green)    │                                           │ (green)         │
+│ (black)    │                                           │ (white)         │
 │ Home       │                                           │ contextual      │
 │ Library    │                                           │                 │
 │ Stories    │                                           │                 │
@@ -58,7 +62,7 @@ Dark is the default theme; a toggle in the profile menu switches to light and is
 └────────────┴───────────────────────────────────────────┴─────────────────┘
 ```
 
-- **Left rail items by role** (current item: pale-green background + `aria-current="page"`):
+- **Left rail items by role** (current item: white block with black bold text + `aria-current="page"`):
 
 | Reader | Writer adds | Editor adds | Admin adds |
 |--------|-------------|-------------|------------|
@@ -75,7 +79,7 @@ Dark is the default theme; a toggle in the profile menu switches to light and is
 | Route | Screen | Main column | Right rail |
 |-------|--------|-------------|------------|
 | `/` | Home feed | Tabs: **Latest · Popular · {category}**; feed items (avatar, author, date → title → excerpt → thumbnail right → reading time, likes, comments); pagination "Load more" | Popular tags, Top writers, "Start writing" prompt for Readers |
-| `/article/:slug` | Article | Cover, title, author line, body at max ~70ch, tags, like and save buttons, comments (one-level replies; `#comment-<id>` opens the page at that comment, marked with a green line). A 3 px green line under the top bar shows progress through the body only; hidden when the body fits on screen | Author card, Related articles (AI), article info |
+| `/article/:slug` | Article | Cover, title, author line, body at max ~70ch, tags, like and save buttons, comments (one-level replies; `#comment-<id>` opens the page at that comment, marked with an ink line). A 3 px ink line under the top bar shows progress through the body only; hidden when the body fits on screen | Author card, Related articles (AI), article info |
 | `/library` | Library (logged in) | The reader's saved stories, last saved first: feed items with a Saved toggle, numbered pages. A story removed here stays until reload so it can be saved again. Empty state: "No saved stories yet. Choose Save on a story to keep it here." | — |
 | `/search?q=` | Search | Search field + filter row (Category, Tags, Author, Date range, Sort), results reuse feed item, result count, empty state with suggestions | Active filters summary |
 | `/category/:slug`, `/tag/:slug` | Topic pages | Feed filtered | Related tags; on categories also a link to the communities on that topic |
@@ -129,14 +133,16 @@ Dark is the default theme; a toggle in the profile menu switches to light and is
 | `/admin/ai` | AI metrics | Model version, offline evaluation summary, live acceptance rates |
 | `/admin/settings` | Settings | Site name, default theme, comments on/off, max tags |
 
+**First-visit intro [Decision]:** the first visit to `/` shows the feather GIF on a black screen once, then fades into the home page; see `DESIGN.md` → First-visit intro. It is `components/intro/FirstVisitIntro.tsx`, mounted next to `<App />` in `main.tsx`; it changes no route.
+
 ## 5. Shared components
 
 | Component | Behaviour notes |
 |-----------|-----------------|
 | `FeedItem` | Divider below, no card. Title is the strongest element. Thumbnail right on ≥ 768 px, below title on mobile. Whole title is the link; engagement icons have `aria-label`s |
-| `StatusBadge` | Icon + text label from [05 §6](05-editorial-workflow.md#6-writer-facing-status-language). Published/Approved use pale-green fill; others neutral outline. Never colour alone |
-| `Button` | Variants: `primary` (pale green / green text, pill), `secondary` (transparent, border), `danger` (neutral with explicit wording + confirm dialog), `ghost` (icon only, needs `aria-label`, ≥ 40×40 px target) |
-| `SearchField` | Pill, icon, placeholder "Search Sonder"; `/` focuses it; Enter goes to `/search` |
+| `StatusBadge` | Icon + text label from [05 §6](05-editorial-workflow.md#6-writer-facing-status-language). Published/Approved use a solid ink fill; others an ink outline. Never colour alone |
+| `Button` | Variants: `primary` (solid ink block, inverts on hover), `secondary` (transparent, border), `danger` (neutral with explicit wording + confirm dialog), `ghost` (icon only, needs `aria-label`, ≥ 40×40 px target) |
+| `SearchField` | Square, thin ink border, icon, placeholder "Search Sonder"; `/` focuses it; Enter goes to `/search` |
 | `Pagination` | Feed: "Load more"; tables: numbered pages with page size |
 | `EmptyState` | One sentence + one action; no illustrations |
 | `ConfirmDialog` | Used for Reject, Publish, Restore, Delete, role changes. Title says the action; button repeats the verb ("Reject article") |
@@ -151,8 +157,8 @@ Dark is the default theme; a toggle in the profile menu switches to light and is
 
 ## 7. Accessibility
 
-- WCAG 2.1 AA contrast for text on canvas and on the green rails (muted `#A6A6A6` on `#184118` ≈ 4.8:1 — OK for normal text; do not go lighter-green on green).
-- Visible focus ring: 2 px `--accent` outline + offset, on every interactive element.
+- WCAG 2.1 AA contrast for text on canvas and on the black rail (muted `#5C5C5C` on white ≈ 6.7:1; `#A6A6A6` on `#111111` ≈ 7.9:1).
+- Visible focus ring: 2 px `--focus-ring` (ink on the canvas, white in the black rail) outline + offset, on every interactive element.
 - Keyboard: full navigation; dialogs trap focus and close on Esc; drawer returns focus to the menu button.
 - Landmarks: `header`, `nav` (left rail), `main`, `aside` (right rail).
 - Form fields have visible labels; errors linked with `aria-describedby`.
@@ -161,9 +167,9 @@ Dark is the default theme; a toggle in the profile menu switches to light and is
 ## Review checklist
 
 Before a screen is "done":
-- [ ] Rails green, main column neutral, in both themes.
-- [ ] Pale green only on selection, focus, primary actions.
-- [ ] No cards around feed items; dividers instead. No gradients, glow, glass, neon.
+- [ ] Monochrome only: black left rail, white canvas and right rail, no hue anywhere in the chrome.
+- [ ] Square geometry; ink fills only on selection, focus and primary actions.
+- [ ] No cards around feed items; dividers instead. No glass or neon; the only gradient is the static low-contrast checkerboard, and glow stays soft (titles, logo, hovered controls).
 - [ ] Title > excerpt > metadata hierarchy holds.
 - [ ] Statuses and errors have text, not only colour.
 - [ ] Works at 375, 768, 1280, 1440 px; no horizontal scroll.

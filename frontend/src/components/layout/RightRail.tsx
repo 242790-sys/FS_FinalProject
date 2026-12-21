@@ -12,7 +12,7 @@ interface RightRailProps {
   onClose: () => void;
 }
 
-/** Contextual green rail. Pages fill it with <RightRailContent>. */
+/** Contextual white rail. Pages fill it with <RightRailContent>. */
 export function RightRail({ slotRef, open, onClose }: RightRailProps) {
   return (
     <aside

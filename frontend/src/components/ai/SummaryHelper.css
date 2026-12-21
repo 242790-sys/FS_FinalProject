@@ -1,4 +1,4 @@
-/* Optional summary on the green right rail of the review workspace (docs/07 §4.3). */
+/* Optional summary on the right rail of the review workspace (docs/07 §4.3). */
 .summary-helper,
 .summary-result {
   display: flex;
@@ -16,7 +16,7 @@
   overflow-wrap: anywhere;
 }
 
-/* .btn takes its colours from the centre column; this one sits on the green rail. */
+/* .btn takes its colours from the centre column; this one sits on the right rail. */
 .summary-helper .summary-button {
   align-self: flex-start;
   border-color: var(--rail-text-muted);

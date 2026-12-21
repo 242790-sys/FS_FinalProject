@@ -34,8 +34,14 @@
   text-decoration: none;
 }
 
+/* Category reads as a small editorial kicker inside the metadata row. */
 .feed-category {
   color: var(--text);
+  font-family: var(--font-heading);
+  font-size: var(--text-kicker);
+  font-weight: var(--weight-heading);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
   text-decoration: none;
 }
 
@@ -45,9 +51,12 @@
 }
 
 .feed-title {
-  font-size: 1.25rem;
-  line-height: 1.25;
-  font-weight: 700;
+  font-family: var(--font-display);
+  font-size: 1.625rem;
+  line-height: 1.05;
+  font-weight: var(--weight-display);
+  letter-spacing: 0;
+  text-shadow: var(--title-glow);
   overflow-wrap: anywhere;
 }
 
@@ -108,7 +117,7 @@
   }
 
   .feed-thumb {
-    width: 160px;
+    width: 176px;
     margin-top: 28px;
   }
 }

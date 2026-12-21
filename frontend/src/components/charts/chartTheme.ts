@@ -14,8 +14,8 @@ export const SERIES_FILL: Record<Exclude<ChartTone, 'hatched'>, string> = {
 export const TOOLTIP_PROPS = {
   contentStyle: {
     background: 'var(--surface)',
-    border: '1px solid var(--border)',
-    borderRadius: 8,
+    border: '1px solid var(--rule)',
+    borderRadius: 0,
     color: 'var(--text)',
     fontVariantNumeric: 'tabular-nums',
   },

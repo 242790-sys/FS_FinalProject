@@ -21,7 +21,7 @@ const ICONS: Record<ArticleStatus, LucideIcon> = {
 };
 
 /**
- * Icon + text label (docs/05 §6). Published/Approved use the pale-green fill;
+ * Icon + text label (docs/05 §6). Published/Approved use the solid ink fill;
  * every other status is a neutral outline. Never colour alone.
  */
 export function StatusBadge({ status }: { status: ArticleStatus }) {

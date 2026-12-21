@@ -126,3 +126,7 @@
     grid-template-columns: 1fr;
   }
 }
+
+.auth-header .logo img {
+  filter: var(--logo-glow);
+}
