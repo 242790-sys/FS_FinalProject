@@ -1,6 +1,6 @@
 # Vercel deployment progress
 
-Branch `feat/vercel-hosting` (from main 832a831). Not pushed, not merged, nothing deployed.
+Branch `feat/vercel-hosting` (from main 832a831). Pushed; not merged; nothing deployed.
 Your files `ai-service/models/metadata.json` and `ai-service/reports/evaluation.md` stay modified and unstaged.
 
 ## Stage 1: sonder-ai (done)
@@ -30,10 +30,10 @@ Commits: 50345c1 (4 MB cover limit), a7efe06 (secrets script), efbd73f (docs).
 - Docs: `docs/10-deployment.md` §7 (three projects, environment variables, transaction pooler, sample model, limits, checks, deploys and rollback); `docs/02`, `docs/04`, `docs/08` and `frontend/README.md` now give the new limit.
 - `scripts/new-vercel-secrets.ps1` creates AI_SERVICE_TOKEN, JWT_ACCESS_SECRET and JWT_REFRESH_SECRET and copies each to the clipboard. It never prints or saves them.
 
-## Decisions needing your approval
-1. **`UPLOAD_MAX_BYTES=4194304` instead of `4000000`.** The server measures and reports megabytes in binary units (1 MB = 1,048,576 bytes), and the web app's limit is exactly 4 MB in those units. With 4000000, a 3.9 MB file would pass the browser check and then be refused with "The limit is 3.8 MB". 4194304 plus the multipart overhead still fits under Vercel's 4.5 MB limit.
-2. Push `feat/vercel-hosting`.
-3. Authorise Vercel on GitHub, then deploy sonder-ai, sonder-api and sonder in that order.
+## Decisions
+- Approved 2026-12-22: `UPLOAD_MAX_BYTES=4194304` on Vercel. The server measures megabytes in binary units, and the web app's 4 MB limit is exactly 4,194,304 bytes. Local default unchanged (5242880).
+- Approved and done 2026-12-22: `feat/vercel-hosting` pushed to GitHub. Not merged into main.
+- Still needs approval: authorise Vercel on GitHub, then deploy sonder-ai, sonder-api and sonder in that order.
 
 ## To verify during deployment
 - Whether Vercel's Python runtime runs the FastAPI lifespan. If it doesn't, the model must load lazily; that is a code change, reported before it is made.
