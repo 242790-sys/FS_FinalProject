@@ -1,6 +1,7 @@
 import { Injectable, Logger, OnApplicationShutdown } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { InjectDataSource } from '@nestjs/typeorm';
+import { waitUntil } from '@vercel/functions';
 import { DataSource } from 'typeorm';
 import { AppConfig } from '../../config/configuration';
 import { AiClient, AiIndexDocument } from './ai.client';
@@ -18,6 +19,10 @@ export const EMPTY_INDEX_RETRY_MS = 60_000;
  * Keeps the AI service's in-memory index of PUBLISHED articles current (docs/06 §4):
  * a full reindex after start-up and an upsert after each publish. Everything here runs in
  * the background; failures are only logged and never affect a request.
+ *
+ * Work started while handling a request is handed to Vercel's `waitUntil`, so a serverless
+ * function stays alive until it finishes. Outside Vercel `waitUntil` does nothing and the
+ * promise simply runs on, as on any long-running server.
  */
 @Injectable()
 export class AiIndexerService implements OnApplicationShutdown {
@@ -49,7 +54,7 @@ export class AiIndexerService implements OnApplicationShutdown {
     if (now - this.lastEmptyRebuild < EMPTY_INDEX_RETRY_MS) return false;
     this.lastEmptyRebuild = now;
     this.rebuilding = true;
-    this.reindexAll()
+    const rebuild = this.reindexAll()
       .then((n) => {
         if (n)
           this.logger.log(`AI index was empty; rebuilt with ${n} articles.`);
@@ -62,17 +67,22 @@ export class AiIndexerService implements OnApplicationShutdown {
       .finally(() => {
         this.rebuilding = false;
       });
+    waitUntil(rebuild);
     return true;
   }
 
   /** Fire-and-forget upsert of one article after its publish committed. */
   reindexOneInBackground(articleId: string): void {
     if (this.stopped) return;
-    this.reindexOne(articleId).catch((error: unknown) => {
-      this.logger.warn(
-        `Reindex after publish failed for ${articleId}: ${error instanceof Error ? error.message : String(error)}`,
-      );
-    });
+    const upsert = this.reindexOne(articleId).then(
+      () => undefined,
+      (error: unknown) => {
+        this.logger.warn(
+          `Reindex after publish failed for ${articleId}: ${error instanceof Error ? error.message : String(error)}`,
+        );
+      },
+    );
+    waitUntil(upsert);
   }
 
   /** Sends every published article with full=true (replaces the AI index). Returns the count. */
