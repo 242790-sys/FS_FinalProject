@@ -25,9 +25,9 @@ Activity logging (FR-12) is cheap to wire in from M1 via `ActivityLogService.rec
 |---|-------------|--------|-------|
 | I1 | Comment links and touch size (FR-06) | Done | A comment notification opens the story at that comment, fetching older pages when needed; if the comment is gone it opens the comments section. Comment actions are 44px tall on phones |
 | I2 | Optional article summary for editors | Done | On request, a hosted model (Groq, `openai/gpt-oss-120b`) summarises a submitted story in the review workspace. Daily limits, one retry, works without a key, provider kept behind one interface ([06 §10](06-ai-component.md#10-optional-article-summary-for-editors)). The classifier is unchanged |
-| I3 | Communities (FR-13) | C1, C2 done | C1 communities, membership, roles, transfer · C2 posts, comments, notifications, search inside a community · C3 private communities, join requests, removing and blocking members · C4 reports and moderation · C5 sample data, Postman, final check |
+| I3 | Communities (FR-13) | C1, C2 done; C2 in review | C1 communities, membership, roles, transfer · C2 posts, comments, notifications, search inside a community. Communities stay public. Further phases wait for approval after the C2 review |
 
-Later, not planned in detail: upvotes on community posts.
+Postponed, not part of the current work: C3 private communities, join requests, removing and blocking members · C4 reports on posts and comments · C5 sample data and final pass for communities · upvotes on community posts.
 
 ## 2. Advanced-feature coverage (brief §8, needs 4–5)
 

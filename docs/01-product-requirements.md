@@ -182,8 +182,8 @@ Small discussion groups inside Sonder, each about one category. Built in phases 
 | FR-13.5 | Posts and comments | Active members write plain-text posts (title up to 150, text up to 5,000 characters) and comments with one level of replies. Authors edit and delete their own; the community administrator, moderators, site admins and (in public communities) site editors hide, restore and delete others'. Feeds are paged (newest or recently active). Sending the same text again within 5 minutes counts once. Archived communities are read-only | Done (C2) |
 | FR-13.5a | Post notifications | A reply notifies the parent comment's author; a comment notifies the post's author (once, never yourself, only active members). The link opens the exact comment. Notifications never quote the post or comment. Sonder has no notification settings, so there are no preferences to respect yet | Done (C2) |
 | FR-13.5b | Post search | Keyword search over visible posts (title weighted above text), optional community filter, best match, newest or recently active, paged. Only communities the reader may open are searched, using the same rule as opening one | Done (C2) |
-| FR-13.6 | Private communities | Joining by request, removing and blocking members. Posts never reach non-members: not by address, API, search, notification or preview | Planned (C3). Until then the API refuses to create one |
-| FR-13.7 | Reports | Members report posts and comments; moderators handle them | Planned (C4) |
+| FR-13.6 | Private communities | Joining by request, removing and blocking members. Posts never reach non-members: not by address, API, search, notification or preview | Postponed (C3). Until then the API refuses to create one; every community is public |
+| FR-13.7 | Reports | Members report posts and comments; moderators handle them | Postponed (C4) |
 
 **Privacy.** Joining shows your name to the other members. Site administrators can open every community, including private ones, for moderation and safety; site editors cannot. The Communities pages say this.
 
