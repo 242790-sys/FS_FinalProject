@@ -142,3 +142,29 @@ The AI service keeps its related-articles index in memory. When it restarts on i
 
 - Before and after each deploy that adds migrations: `pg_dump --format=custom` with the session pooler URL, kept outside Git. After a migration that adds tables, run the `REVOKE` statements of §3.2 again (they are safe to repeat).
 - A bad API or AI deploy: Render → the service → Deploys → *Rollback* to the last good one. A migration is undone with `npm run migration:revert` (same PowerShell setup as §3.2), only after a backup.
+
+## 7. All on Vercel (no payment card)
+
+Render asks new workspaces for a card before it creates any service, even a free one. This route keeps everything on Vercel Hobby (no card; a team over a limit is paused, not billed) with the same Supabase project. `render.yaml` stays for the Render route.
+
+| Vercel project | Root Directory | Runs |
+|----------------|----------------|------|
+| `sonder-ai` | `ai-service` | FastAPI as a Python function (`app/main.py`) |
+
+### 7.1 `sonder-ai`
+
+- **Dependencies:** Vercel installs `requirements.txt`, which holds only what the service needs (about 280 MB installed, under the 500 MB limit for Python functions). Training, evaluation and test packages are in `requirements-dev.txt`.
+- **Python:** `.python-version` (3.15).
+- **Model:** `models-sample/` holds the classifier trained on the bundled sample corpus (licence-clean, the same model the Render build trains: `python training/train.py --data data/sample --out models-sample`). Retrain it with the scikit-learn version pinned in `requirements.txt`; `tests/test_deploy.py` checks both. The BBC-trained files in `models/` are git-ignored and listed in `.vercelignore` and `vercel.json` `excludeFiles`, so they are never uploaded.
+- **Environment (Vercel → Settings → Environment Variables, Production):**
+
+| Key | Value |
+|-----|-------|
+| `MODEL_DIR` | `models-sample` (a relative path is read from the `ai-service` folder) |
+| `AI_ENV` | `production` (turns off `/docs`) |
+| `AI_SERVICE_TOKEN` | a long random value, marked *Sensitive*; the API gets the same value |
+| `GROQ_API_KEY` | optional, *Sensitive*; blank turns summaries off |
+
+- **Check:** `/health` answers `{"status":"ok", …, "recommended_threshold":0.7}`, `/docs` returns 404, and `POST /classify` without the token returns 401.
+- **Related articles:** the index lives in the function's memory. A new instance starts empty and the API refills it (§7.2), so right after a cold start related articles may use the tag fallback.
+

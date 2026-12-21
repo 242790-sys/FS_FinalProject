@@ -1,0 +1,12 @@
+# Never upload to Vercel (applies to Git and CLI deployments).
+# The BBC-trained model and dataset have a research-only licence: the online service
+# loads the sample-trained model in models-sample/ (MODEL_DIR=models-sample).
+models/
+data/
+training/
+tests/
+reports/
+.env
+.venv/
+__pycache__/
+.pytest_cache/
