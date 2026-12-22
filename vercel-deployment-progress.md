@@ -8,9 +8,9 @@ Your files `ai-service/models/metadata.json` and `ai-service/reports/evaluation.
 
 | Project | Root | Framework | Address | State |
 |---------|------|-----------|---------|-------|
-| `sonder-ai` | `ai-service` | FastAPI | https://sonder-ai-242790.vercel.app | Live. Protected calls answer 401 until `AI_SERVICE_TOKEN` is set |
-| `sonder-api` | `backend` | NestJS | https://sonder-api-242790.vercel.app | Builds. Stops at start-up: its secrets are not set |
-| `sonder` | `frontend` | Vite | https://sonder-242790.vercel.app | Live. Waits on "Starting Sonder…" until the API runs |
+| `sonder-ai` | `ai-service` | FastAPI | https://sonder-ai-242790.vercel.app | Live |
+| `sonder-api` | `backend` | NestJS | https://sonder-api-242790.vercel.app | Live (secrets entered by you) |
+| `sonder` | `frontend` | Vite | https://sonder-242790.vercel.app | Live, with the sample content |
 
 - Each project uses Node 24.x (the AI uses Python 3.15). Each is connected to `242790-sys/FS_FinalProject`, and its Production branch is `feat/vercel-hosting`. A push to that branch redeploys all three.
 - `sonder-ai.vercel.app` and similar names belong to other Vercel users, so each project has a free `-242790.vercel.app` name. Vercel also made its own names: project-2s2bm, project-0cj3g and project-0wq05 `.vercel.app`.
@@ -34,7 +34,9 @@ Your files `ai-service/models/metadata.json` and `ai-service/reports/evaluation.
   - `AI_REINDEX_ON_START=false`
 - **sonder:** none.
 
-## What you still need to do: enter the secrets
+## Secrets (done by you)
+
+You entered the secrets and redeployed; the API and database work. The steps below are kept for reference.
 
 Claude may not type passwords, keys or connection strings into a website. In each project, go to Settings → Environment Variables → Add, choose type **Secret** and environment **Production**.
 
@@ -54,6 +56,37 @@ Claude may not type passwords, keys or connection strings into a website. In eac
    - `https://sonder-242790.vercel.app` loads stories.
 
 Nothing touches the database schema: the API runs with `migrationsRun: false` and `synchronize: false`, and no migration was run.
+
+## Sample content copied to production (2026-12-22)
+
+Approved by you after the dry run. Full method in `docs/10-deployment.md` §7.6.
+
+- **Backups first**, both verified and kept outside Git in `C:\Users\Haris Mobeen\Documents\sonder-backups\`. Each was read back with `pg_restore --list` (20 tables), and the JSON row counts matched live production:
+  - `supabase-prod-2026-12-22T10-54-03.dump` / `.json`: before the dry run
+  - `supabase-prod-2026-12-22T10-59-10.dump` / `.json`: just before the insert
+- **The insert:** one transaction, insert-only. Every count matched the dry run, and the 3 existing accounts, including the administrator, are unchanged (row fingerprints compared before commit).
+- **Production after the copy:**
+  - users 3 → 11
+  - articles 0 → 40, categories 0 → 5, tags 0 → 64, article_tags 0 → 109
+  - article_versions 0 → 108, article_reviews 0 → 4, comments 0 → 15, article_likes 0 → 54
+  - ai_suggestions 0 → 8, notifications 0 → 16, article_views 0 → 1,637
+  - activity_logs 17 → 59
+- **Left out:**
+  - the 7 test articles and their only unique tag (`healthcare`)
+  - the test community
+  - bookmarks
+  - login logs and IP hashes
+  - the demo admin, whose 3 editorial actions are credited to editor Elena Park
+  - your local account on a real address
+- **Demo accounts:** they have unusable random passwords, so nobody can sign in as them.
+- **Live checks:**
+  - the API returns 30 published articles, 5 categories and popular tags
+  - the article page works by slug, with comments (one shows "Removed by a moderator", as locally)
+  - the Technology tab lists its 6 stories
+  - search for "software" returns 10 results
+  - related articles come from the tag/category fallback
+- **Not checked by Claude:** signing in as the administrator, which needs your password. Its row was proven unchanged.
+- **Note:** the AI service's related-articles index is empty (`indexed: 0`). That was already so before the copy: on Vercel the index is held in memory per instance and `AI_REINDEX_ON_START=false`. The app's tag/category fallback covers it.
 
 ## Fixed during deployment
 

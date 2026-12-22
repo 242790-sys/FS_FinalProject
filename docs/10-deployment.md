@@ -222,3 +222,66 @@ Order: `sonder-ai`, then `sonder-api` (it needs the AI address), then `sonder` (
 - **Rollback:** Vercel → the project → Deployments → a previous good deployment → *Instant Rollback* (no rebuild). A migration is undone with `npm run migration:revert` (§3.2), only after a backup (§6).
 - Back to Render: `render.yaml` is unchanged, and `frontend/vercel.json` would point `/api` back to the Render address.
 
+### 7.6 Sample content on the production database
+
+The demo seed (`npm run seed`) refuses hosted databases, because every demo account shares one known password. On 2026-12-22 the sample content of the local database was copied to Supabase instead, insert-only, with a one-off tool kept outside the repository.
+
+**Copied:**
+
+| Table | Rows |
+|---|---:|
+| `users` | 8 |
+| `categories` | 5 |
+| `tags` | 64 |
+| `articles` | 40 |
+| `article_tags` | 109 |
+| `article_versions` | 108 |
+| `article_reviews` | 4 |
+| `comments` | 15 |
+| `article_likes` | 54 |
+| `ai_suggestions` | 8 |
+| `notifications` | 16 |
+| `article_views` | 1,637 |
+| `activity_logs` | 42 |
+
+- **Accounts:** the 8 demo accounts are the 2 editors, 3 writers and 3 readers. They keep their `@sonder.test` addresses, names and bios.
+- **Passwords:** each account has a bcrypt hash of a random value that was never stored, so nobody can sign in as them.
+- **Tokens and log-ins:** no refresh token or last-login time was copied.
+- **Demo admin:** `admin@sonder.test` was not copied. Its 3 editorial actions (1 publish, 1 review, 1 moderation) are credited to the demo editor `editor1@sonder.test`.
+- **Articles:** the 40 seed articles are 30 published, 4 drafts and 6 in the review states. Their ids, timestamps and current versions are kept.
+
+**Not copied:**
+- the 7 local test articles (`[API test]`, `[M9 test]`, "TestStory", and 5 already deleted)
+- the only tag unique to them (`healthcare`)
+- the test community and its post, comment and members
+- bookmarks, AI summaries (none), login and other non-article activity logs, and IP hashes
+- the one local account with a real address
+
+The `[M9 test]` cover image exists only in the local `uploads` folder.
+
+**How it ran:**
+1. **Check the schema.** Production already had all 14 migrations, and every table's columns matched local. No migration or schema change was run.
+2. **Back up.** Production was backed up before the read-only dry run, and again just before the insert. The `pg_dump --format=custom` copy (session pooler, CA-verified TLS) was read back with `pg_restore --list` (20 tables). The JSON export of every table was re-read, and its row counts matched live production. Both are kept outside Git in the owner's `Documents\sonder-backups` folder. They contain password hashes, so keep them private.
+3. **Dry run.** A read-only transaction worked out every insert and skip, and checked for conflicts:
+   - a demo email already in production
+   - a taken id
+   - an article slug already used
+   - a category or tag that already exists (it would be reused by slug or name, not duplicated)
+4. **Insert.** One transaction, using `INSERT … SELECT FROM json_populate_recordset(…) ON CONFLICT DO NOTHING`. Views and logs have serial ids, so they use `WHERE NOT EXISTS` on their natural key. Nothing is updated or deleted, except recounting `like_count`, `comment_count` and `view_count` on the 40 new articles. The transaction rolls back if:
+   - any insert count differs from the plan
+   - any table has fewer rows afterwards
+   - any production `users` row that existed before (fingerprinted with `md5` of the row) changed
+5. **Rehearse first.** The tool ran end to end on the e2e test database, which every e2e run truncates. A second run inserted 0 rows.
+
+**Production counts after the copy:**
+- users 11 (3 existing + 8)
+- articles 40, categories 5, tags 64, comments 15
+- article_tags 109, article_versions 108, article_reviews 4, article_likes 54
+- ai_suggestions 8, notifications 16, article_views 1,637
+- activity_logs 59 (17 existing + 42)
+- communities, bookmarks and AI summaries 0
+
+All 3 accounts that existed before, including the administrator, are byte-for-byte unchanged.
+
+**To undo:** restore the latest dump in that folder with `pg_restore --data-only` into a fresh database, or delete the copied rows by their ids. Do either only after taking a new backup.
+
